@@ -62,10 +62,10 @@ Why now     The scanners in 5 of 14 warehouses need a new interface.
             Forecast 1,310,000 instead of 1,200,000 (+9.2%, limit 5%).
             The interface must be ordered by 15 May.
 
-Options                       Cost        Go-live       Consequence
-A  Everything as planned      +110,000    +5 weeks      Hits peak season
-B  Reporting in phase 2       +40,000     on time       Old reports until spring
-C  Only 9 warehouses first    +10,000     on time       Two systems for 6 months
+Options                       Cost      Go-live       Consequence
+A  Everything as planned      +110,000  +5 weeks      Hits peak season
+B  Reporting in phase 2       +40,000   on time       Old reports until spring
+C  Only 9 warehouses first    +10,000   on time       Two systems for 6 months
 
 I recommend B. The old reports continue to work. Warehouse staff
 notice no difference. Leila and finance have agreed.
