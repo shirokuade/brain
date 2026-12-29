@@ -172,7 +172,16 @@ function sideNav(current, sideEl) {
       ps.map(p => `<a href="${Brain.url(p.slug)}" class="${p.slug === current ? "on" : ""}">${esc(p.title)}</a>`).join("");
   }).join("");
   const on = sideEl.querySelector("a.on");
-  if (on) on.scrollIntoView({ block: "center" });
+  // Scroll only the list, never the page itself, so an article opens at its title.
+  const phone = matchMedia("(max-width:820px)").matches;
+  if (phone) {
+    const list = document.createElement("details");
+    list.innerHTML = "<summary>All pages</summary>";
+    while (sideEl.firstChild) list.appendChild(sideEl.firstChild);
+    sideEl.appendChild(list);
+  } else if (on) {
+    sideEl.scrollTop += on.getBoundingClientRect().top - sideEl.getBoundingClientRect().top - sideEl.clientHeight / 2;
+  }
 }
 
 /* mini force graph of the page's neighbourhood */
