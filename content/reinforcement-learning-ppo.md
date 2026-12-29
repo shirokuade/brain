@@ -4,8 +4,10 @@ group: research
 summary: Learning by trying, explained for people who run systems: states, actions and rewards, how far ahead an agent looks, why large steps break it, PPO with numbers you can check, and when not to use it at all.
 order: 3
 tags: reinforcement learning, rl, ppo, q-learning, policy gradient, actor critic, mdp, reward shaping, frame stacking
-links: vera-mdp-reward, vera-paper, era-kth, multi-agent-systems, kubernetes
+links: reinforcement-learning-by-hand, vera-mdp-reward, vera-paper, era-kth, multi-agent-systems, kubernetes
 ---
+
+*This page is the overview. A deep dive follows: [[reinforcement-learning-by-hand|a learning agent in sixty lines]].*
 
 At KTH I used **Q-learning** in simulations ([[multi-agent-systems]]) and **PPO** in my research on memory for Kubernetes ([[vera-paper]]). This page explains the ideas without assuming a background in machine learning.
 

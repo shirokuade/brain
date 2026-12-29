@@ -4,8 +4,10 @@ group: research
 summary: A ray tracer about 528 times faster on a GPU. What such a number means and what it hides, how the hardware thinks, one kernel to read, a profiling method, and the calculation that explains why language models are limited by memory.
 order: 4
 tags: cuda, gpu, nvidia, nsight, parallel programming, ray tracing, dd2360, hpc, warps, memory coalescing
-links: era-kth, llm-serving-vllm, ai-platform-architecture, kubernetes
+links: cuda-optimisation-practice, era-kth, llm-serving-vllm, ai-platform-architecture, kubernetes
 ---
+
+*This page is the overview. A deep dive follows: [[cuda-optimisation-practice|how a ray tracer becomes fast, one measurement at a time]].*
 
 In KTH's course *Applied GPU Programming* (DD2360) I optimised a **ray tracer in CUDA**, profiled it with **NVIDIA Nsight**, and reached about **528 times** the speed of the CPU version ([[era-kth]]).
 

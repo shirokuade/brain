@@ -966,6 +966,34 @@
    "text": " A deep dive that continues cross tenant migration cross tenant Azure migration . I designed such a migration for a document platform with 51 resources era ai platform . This page isn't that plan. It's a runbook as it could typically look, for an invented platform a web application, a database of 400 GB, 6 TB of files, 14 customers. The cross tenant migration overview explains why you would often rebuild in the new directory. That's what happens here. 1. What will customers notice? Work backwards from this question. There are three things 1. A pause. How long, and when? 2. Sign in. Does an administrator at the customer have to agree to something? 3. Addresses. Do they have rules in their firewall with our IP addresses? Do they send data to a fixed name? The first can be reduced by technology. The other two can only be reduced by time . A large customer needs four to eight weeks for a new consent and a changed firewall rule, because they have a process of their own. So the letter to the customers goes out before the first server is built. 2. Three speeds The secret is in the left hand box. What's done there takes weeks and disturbs nobody. In the evening, only whatever can't be done beforehand should be left. 3. Files 6 TB before anyone notices There are three ways of carrying blobs into another directory Way Good for Note AzCopy Simple, full control You start it yourself, several times Storage Mover https //learn.microsoft.com/en us/azure/storage mover/azure cross tenant blob migration Large quantities without a machine of your own Both sides must allow it. Archived files must be brought back first Object replication https //learn.microsoft.com/en us/azure/storage/blobs/object replication overview Keeps itself in step Needs versioning on both sides. For accounts created since December 2023, copying across directories is switched off by default With the third, the evening is short, since only the last seconds are missing. But look at two details. By default only new files are copied, and older ones only if you say so. And afterwards the switch that allows it across directories has to be set back. Check with numbers and not by feeling number of files, sum of the sizes, and for a random sample of 200 the checksum. 4. The database 2.3 hours or two minutes The simple way is to export and import. At 50 MB a second The better way is a copy that follows active geo replication . The new server receives every change, for days. In the evening it's made the main one within a minute or two. Microsoft's documentation https //learn.microsoft.com/en us/azure/azure sql/database/active geo replication overview?view=azuresql permits this across directories, with conditions that you have to know beforehand It has to be set up with SQL logins and T SQL commands. Sign in with Entra doesn't work here. If a server is set to \"Entra only\", that needs to be changed for the time of the move. It's a security decision, so with an approval and an end date. Setting it up through a private endpoint doesn't work. The public access has to be open for a moment, limited to one address, and closed again. And afterwards users in the database that came from the old directory are empty shells. Create the new ones by script, and test this script on the copy. 5. Names prepare them without anybody noticing The most frequent fear is \"We can only bind the name when it already points to us, and by then the customers will see an error.\" It's not so. For App Service there's a documented way https //learn.microsoft.com/en us/azure/app service/manage custom dns migrate domain 1. Weeks before place a TXT record asuid.www with the identifier of the new application. It proves ownership and changes nothing for visitors. 2. Bind the name to the new application. It's now waiting there, while everybody still arrives at the old one. 3. Certificate Microsoft's free one can only be issued after the name has moved. For a few minutes this would mean a warning in the browser. So bring your"
   },
   {
+   "slug": "cuda-optimisation-practice",
+   "title": "CUDA deep dive: how a ray tracer becomes fast, one measurement at a time",
+   "group": "research",
+   "summary": "A method for making a GPU program fast. Three questions before any change, fewer tests with a tree, why neighbouring rays waste two thirds of the GPU (with a small experiment), data laid out for 32 threads, copies that eat the gain, a log of changes with Amdahl's law, and seven interview questions.",
+   "years": "",
+   "order": 4.1,
+   "tags": [
+    "cuda",
+    "gpu",
+    "nsight",
+    "optimisation",
+    "bvh",
+    "ray tracing",
+    "warp divergence",
+    "simt",
+    "coalescing",
+    "structure of arrays",
+    "occupancy",
+    "amdahl",
+    "speed-up",
+    "benchmarking",
+    "dd2360",
+    "interview questions"
+   ],
+   "words": 2065,
+   "text": " A deep dive that continues gpu cuda raytracer GPU programming with CUDA . At KTH I optimised a ray tracer in CUDA in the course Applied GPU Programming , profiled it with NVIDIA Nsight and reached about 528 times the speed of the CPU version. The overview explains what this number means. This page explains the method how one finds out what to change. It doesn't describe the changes in my project. The experiments in sections 2 and 3 were counted on a CPU for this page in December 2026, and the log in section 6 is invented. 1. Three questions before the first change Is the picture still right? Save a reference image. After each change, compare. A fast program with a wrong result is easy to write. With random numbers, two images are never exactly equal, so compare the average difference per pixel and set a limit. Is the clock right? A kernel call returns before the work is done. NVIDIA's guide asks for a synchronisation before starting and before stopping https //docs.nvidia.com/cuda/pdf/CUDA C Best Practices Guide.pdf a CPU timer Measure ten times and leave out the first run, since it includes start up work. What is it waiting for? A kernel is held up by one of three things, and each has another cure NVIDIA's triage guide https //docs.nvidia.com/nsight compute/ComputeTriage/ follows this order. First it checks that the numbers are believable, then whether the GPU is full, then what the limit is. Its first rule deserves a frame the duration is the truth. A percentage in the profiler can fall while the program gets faster. 2. The biggest gain is work you don't do A simple ray tracer asks every ball in the scene \"Does this ray hit you?\" With 488 balls, that's 488 tests for each ray and each reflection. A BVH bounding volume hierarchy puts balls into boxes, and boxes into larger boxes. If a ray misses a large box, everything inside it is settled with one test. For this page, the tests of 3,000 rays from the camera were counted in a scene with 488 balls Method Tests per ray Ask every ball 488 balls Tree, on average 24 boxes + 3 balls = 27 Tree, highest values seen 57 boxes, 11 balls This is 18 times less work, on any processor. The gain grows with the scene twice as many balls cost the simple method twice as much, and the tree about one more level. But read the last row. The worst ray needs more than twice as many tests as the average. On a CPU nobody cares. On a GPU, this ray stops 31 others. 3. Thirty two threads in one boat A warp is 32 threads that execute the same instruction together. If one ray is reflected eight times and its 31 neighbours once, all 32 wait for the eighth reflection. How bad is it? In the same scene, with simplified materials, the steps of each ray were counted 320 × 192 pixels, on average 2.75 steps per ray, at most 50. Then the pixels were put into groups of 32 in different ways, and the useful share was calculated Which 32 pixels share a warp? Useful work 32 in a row 36% A tile of 8 × 4 38% Random pixels 27% Tile, with at most 10 steps 46% Newly grouped after each step 99% Useful work = steps really needed ÷ steps for which the warp was occupied. It's a model that counts only steps, and not real running time. What can be learned from this? Neighbours resemble each other. Tiles and rows are much better than chance, because rays that lie side by side usually hit the same thing. This is why kernels are launched with blocks such as 8 × 8. A few long rays are expensive. Limiting them to 10 steps changes the image very little and gives eight percentage points. Regrouping solves it almost entirely. After each step, the rays still alive are collected and put into full warps. This is the idea behind wavefront path tracing https //research.nvidia.com/publication/2013 07 megakernels considered harmful wavefront path tracing gpus , which NVIDIA researchers described in 2013. It isn't free collecting costs time and memory traffic. It pays off especially if the materials are complicated. In Nsight Compute, this is one "
+  },
+  {
    "slug": "data-center-migration-playbook",
    "title": "Data-center migration playbook",
    "group": "practice",
@@ -1602,8 +1630,8 @@
     "warps",
     "memory coalescing"
    ],
-   "words": 1015,
-   "text": " In KTH's course Applied GPU Programming DD2360 I optimised a ray tracer in CUDA , profiled it with NVIDIA Nsight , and reached about 528 times the speed of the CPU version era kth . What does 528 mean? First, how demanding it is. Amdahl's law says that the part you can't parallelise limits everything So 99.8% of the running time had to move to the GPU. Few programs allow this. A ray tracer does, because every pixel can be calculated without asking its neighbour. Second, what it hides. Compared with which CPU version? One thread on one core is the usual baseline in courses. A CPU program using 16 cores and vector instructions might be 50 to 100 times faster than that by itself. The honest sentence always contains the baseline, and mine still has to be written in the box below. How a GPU thinks A CPU is a few experts who finish each task quickly. A GPU is a stadium of people doing the same simple thing. Latency per person is poor, and the total is enormous. The warp explains most behaviour. Thirty two threads execute the same instruction at the same time. If half of them take the if and half the else , both paths run one after the other, and each half waits while the other works. In a ray tracer this happens constantly one ray hits glass, and its neighbour flies into the sky. The kernel, simplified Three things in it are worth more than they look 1. trace is a loop, not a recursion. Classic ray tracing calls itself for each reflection. On a GPU every thread needs its own stack, and thousands of deep stacks are a disaster. Use a loop with a fixed number of bounces. 2. Single precision everywhere. Writing 2.0 instead of 2.0f silently calculates in double precision, which on consumer cards can be 32 or 64 times slower. 3. The random state is local during the loop. Reading and writing global memory for each sample would dominate the time. Where the time goes Memory Size Relative speed Registers Small, per thread Immediate Shared memory Tens of kilobytes per block Very fast Global memory Gigabytes Hundreds of cycles The CPU's memory, over PCIe Large Far away Coalescing is the rule for global memory. It is read in blocks, so 32 threads reading 32 neighbouring values need one or two trips, and 32 scattered values need up to 32. Profile, then change one thing Nsight Systems shows the whole timeline is the GPU even busy, or is it waiting for copies? Nsight Compute looks inside one kernel why do threads wait? Work in this order, because a kernel made twice as fast is worth nothing if the program spends its time copying. A classic mistake is timing the launch rather than the work. A kernel call returns at once, while the GPU has barely started. Synchronise before you stop the clock. Why this matters for language models To produce one token, a model reads practically all of its weights from GPU memory. That gives an upper limit without knowing anything about the model's cleverness No amount of extra arithmetic helps, because calculation isn't the limit. The formula also shows the cures smaller weights 4 bits doubles the limit and sharing each read among many users , which is what batching does. Two ideas from a course project, and half of llm serving vllm explained. remember Same work, neighbouring data, stay on the card Threads that do the same , on data that lies together , and that never leaves the GPU. gap Interview the copy of me Which optimisations gave the biggest jumps BVH? shared memory? fewer transfers ? Which GPU did we run on, and what was the CPU baseline? References NVIDIA, CUDA C++ Programming Guide docs.nvidia.com https //docs.nvidia.com/cuda/cuda c programming guide/ NVIDIA 2018 , Accelerated Ray Tracing in One Weekend in CUDA developer.nvidia.com https //developer.nvidia.com/blog/accelerated ray tracing cuda/ Shirley, P., Ray Tracing in One Weekend raytracing.github.io https //raytracing.github.io/ Amdahl, G. 1967 . Validity of the single processor approach to achieving large scale computing capabilities. AFIPS '67 doi.or"
+   "words": 1035,
+   "text": " This page is the overview. A deep dive follows cuda optimisation practice how a ray tracer becomes fast, one measurement at a time . In KTH's course Applied GPU Programming DD2360 I optimised a ray tracer in CUDA , profiled it with NVIDIA Nsight , and reached about 528 times the speed of the CPU version era kth . What does 528 mean? First, how demanding it is. Amdahl's law says that the part you can't parallelise limits everything So 99.8% of the running time had to move to the GPU. Few programs allow this. A ray tracer does, because every pixel can be calculated without asking its neighbour. Second, what it hides. Compared with which CPU version? One thread on one core is the usual baseline in courses. A CPU program using 16 cores and vector instructions might be 50 to 100 times faster than that by itself. The honest sentence always contains the baseline, and mine still has to be written in the box below. How a GPU thinks A CPU is a few experts who finish each task quickly. A GPU is a stadium of people doing the same simple thing. Latency per person is poor, and the total is enormous. The warp explains most behaviour. Thirty two threads execute the same instruction at the same time. If half of them take the if and half the else , both paths run one after the other, and each half waits while the other works. In a ray tracer this happens constantly one ray hits glass, and its neighbour flies into the sky. The kernel, simplified Three things in it are worth more than they look 1. trace is a loop, not a recursion. Classic ray tracing calls itself for each reflection. On a GPU every thread needs its own stack, and thousands of deep stacks are a disaster. Use a loop with a fixed number of bounces. 2. Single precision everywhere. Writing 2.0 instead of 2.0f silently calculates in double precision, which on consumer cards can be 32 or 64 times slower. 3. The random state is local during the loop. Reading and writing global memory for each sample would dominate the time. Where the time goes Memory Size Relative speed Registers Small, per thread Immediate Shared memory Tens of kilobytes per block Very fast Global memory Gigabytes Hundreds of cycles The CPU's memory, over PCIe Large Far away Coalescing is the rule for global memory. It is read in blocks, so 32 threads reading 32 neighbouring values need one or two trips, and 32 scattered values need up to 32. Profile, then change one thing Nsight Systems shows the whole timeline is the GPU even busy, or is it waiting for copies? Nsight Compute looks inside one kernel why do threads wait? Work in this order, because a kernel made twice as fast is worth nothing if the program spends its time copying. A classic mistake is timing the launch rather than the work. A kernel call returns at once, while the GPU has barely started. Synchronise before you stop the clock. Why this matters for language models To produce one token, a model reads practically all of its weights from GPU memory. That gives an upper limit without knowing anything about the model's cleverness No amount of extra arithmetic helps, because calculation isn't the limit. The formula also shows the cures smaller weights 4 bits doubles the limit and sharing each read among many users , which is what batching does. Two ideas from a course project, and half of llm serving vllm explained. remember Same work, neighbouring data, stay on the card Threads that do the same , on data that lies together , and that never leaves the GPU. gap Interview the copy of me Which optimisations gave the biggest jumps BVH? shared memory? fewer transfers ? Which GPU did we run on, and what was the CPU baseline? References NVIDIA, CUDA C++ Programming Guide docs.nvidia.com https //docs.nvidia.com/cuda/cuda c programming guide/ NVIDIA 2018 , Accelerated Ray Tracing in One Weekend in CUDA developer.nvidia.com https //developer.nvidia.com/blog/accelerated ray tracing cuda/ Shirley, P., Ray Tracing in One Weekend raytracing.github.io https //raytracing.git"
   },
   {
    "slug": "gpu-infrastructure",
@@ -3297,6 +3325,33 @@
    "text": " Part 4 of the ai platform architecture AI platform chapter . Previous ai platform kubernetes inference on Kubernetes . Next ai use cases interview use cases and interview . A model knows the public internet up to a certain day. It does not know your travel policy. Retrieval augmented generation RAG searches the right passages first and gives them to the model together with the question. Imagine an open book exam the student is good, and the result depends on whether they open the right page. The overview is in rag and agents . This page is typical practice. 1. Reading where most mistakes begin A PDF is a picture of a page, and not a text. Tables become a row of numbers without headings. Two columns are read across. Scans contain no text at all. The best hour you can invest take 20 documents, look at the extracted text, and read it. If you cannot answer the question from this text, no model can. Store with each piece title, section, version, valid from and until , owner, and who may read it . Without the date, the system quotes the policy from 2019 with full confidence. 2. Cutting Size of pieces Advantage Danger Small 100 to 300 tokens Exact hits The condition stands in the next piece Medium 300 to 800 Good beginning for most texts Large over 1,000 Much context The meaning becomes a mixture, few fit into the question Cut at headings and not after a number of characters. Put the path in front of each piece \"Travel policy 2026 International Deadlines\" . The sentence \"The deadline is 14 days\" is useless without it, for the search as for the model. 3. Two kinds of search By meaning. An embedding model turns text into a list of numbers. Similar meaning gives similar numbers. \"How early must I ask for a trip?\" finds \"travel requests shall be submitted 14 days in advance\", without a common word. By words. The classic method is called BM25 . It finds \"form FIN 207\" or a part number. The search by meaning is bad at this, because such a number has no meaning. You need both. But how do you combine two lists with different points? Reciprocal rank fusion uses only the place in each list Piece By meaning By words Points A 1 20 1/61 + 1/80 = 0.0289 B 3 4 1/63 + 1/64 = 0.0315 B wins. Good in both lists beats excellent in only one. Then a re ranker reads the question together with each of the 50 candidates and sorts them again. It is slower and much more exact. Search wide, then choose narrowly. How large does it become? 200,000 documents with 20 pieces each are 4 million pieces. With 1,024 numbers of 4 bytes, this is about 16 GB , plus the index. A normal PostgreSQL server with the extension pgvector can do it, and your team already knows how to back it up. A special database can come later. 4. Permissions, and a trap The rule the search returns only what this person may open. An instruction like \"do not reveal confidential things\" is no protection. What the model does not receive, it cannot say. It looks right, and it has a trap. With an approximate index HNSW , the database first takes the nearest candidates, by default 40, and filters afterwards . If a person may read 5% of all documents, then of 40 candidates about 2 remain. The person receives poor answers and nobody sees an error. It hits precisely those with few rights, while the administrators who test it have all rights. Since version 0.8, pgvector can continue searching until enough are found So test with accounts that have few rights. Also think about the removal of rights if a person loses access today, does the index know it today? remember Right page, right person, right version Three conditions for each passage before the model sees it. The right page search , for the right person permissions , in the right version validity . 5. The answer Three sentences in the instruction do most of the work Answer only from the passages. Give the source for each statement. If the passages do not contain the answer, say so. Show the sources as links. It is the best way to build trust, and peo"
   },
   {
+   "slug": "reinforcement-learning-by-hand",
+   "title": "Reinforcement learning deep dive: a learning agent in sixty lines, and what it teaches",
+   "group": "research",
+   "summary": "A small agent that learns to set a memory limit, written in plain Python and really run. One learning step by hand, a comparison with a well-chosen rule, five runs with different luck, what happens if a crash doesn't end the game, how to read a learning curve, the way from here to PPO, and seven interview questions.",
+   "years": "",
+   "order": 3.1,
+   "tags": [
+    "reinforcement learning",
+    "q-learning",
+    "python",
+    "numpy",
+    "exploration",
+    "reward",
+    "random seeds",
+    "evaluation",
+    "baseline",
+    "ppo",
+    "gymnasium",
+    "stable-baselines3",
+    "kubernetes",
+    "memory limit",
+    "interview questions"
+   ],
+   "words": 2530,
+   "text": " A deep dive that continues reinforcement learning ppo reinforcement learning and PPO, explained simply . At KTH, I used Q learning in simulations and PPO in the research on memory for Kubernetes vera paper . This page builds a tiny version of such a problem, so small that you can read all of it. It isn't VERA. VERA sees 14 values, uses PPO and learned from recorded jobs. Here, the agent sees two values and learns from invented jobs. The code was run for this page in December 2026, and all results below come from it. 1. The game A job uses 0.30 of its memory. At some moment, nobody knows when, its use climbs to 0.80 within ten steps. The limit starts at 1.0. In each step, the agent may lower the limit by 10%, keep it or raise it by 10%. One point per step , minus the unused memory. A limit just above the use brings nearly 1. If the use exceeds the limit , the job is killed minus 1, and the game is over. The most important design decision is see . The agent doesn't get the raw numbers. It gets \"level 0 to 9, how full is the limit\" and \"rising yes or no\". So there are only 10 × 2 = 20 situations and three moves in each. A table with 60 numbers is enough. That's the whole \"brain\". 2. One learning step, by hand The table Q contains one estimate for each situation and move how many points will I still collect if I do this now? After each step, the estimate is corrected a little That's Q learning . The word surprise is the heart of it. If everything goes as expected, nothing changes. A detail with large consequences if the job was killed, there is no \"next situation\". Then only the points of this step count. In the code it's the small expression 0 if end . At the start, the agent makes nearly only random moves curious . It has to, because a move that was never tried has no honest estimate. Later, it uses what it knows more and more often. 20,000 jobs take a few seconds on a laptop. 3. Is it better than a simple rule? This question must come before the enthusiasm. The opponent is a rule that everybody understands \"below 60% full shrink. Above 80%, or if it's rising grow. Otherwise keep.\" How would you report this? There are two true sentences \"The agent leaves up to 20% less memory unused than the best rule.\" 0.24 instead of 0.30 \"The agent kills up to thirty times more jobs than the best rule.\" up to 2.9% instead of 0.1% If you say only the first, you're advertising. The agent did nothing wrong. It collected more points than the rule, exactly as asked. We told it that a crash costs one point and the rest of the game. For that price, some crashes are worth it. So the price was raised to 10 and 40 points, with five runs each A crash costs Crashed, five runs Unused memory 1 0.4 to 2.9% 0.24 to 0.26 10 0.2 to 3.4% 0.23 to 0.34 40 0.1 to 1.5% 0.31 to 0.34 At 40, the agent is nearly as careful as the rule, and wastes at least as much. In this small game, the rule is just as good , and you can explain it in one sentence. For this game, the rule is the better choice. When is learning worth it, then? When there are too many situations for one rule many kinds of jobs, more than two signals, different speeds. This is the claim that research has to prove each time, against a good opponent and not against a bad one. The comparison in our paper, with its limits, is in vera methods results . 4. The same code, five different results All five runs use the same code. Only the random seed is different, so the order of the jobs and the random moves. The crash rate still varies between 0.4% and 2.9%, by a factor of seven. If I had made one run, I'd have reported one of these numbers as \"the result\". The documentation of Stable Baselines3, a widely used library, therefore advises several runs with different seeds https //stable baselines3.readthedocs.io/en/master/guide/rl tips.html , and a separate environment for testing. Three habits follow 1. At least five seeds , and report the range and not the best. 2. Test with new jobs and without curiosity. Whil"
+  },
+  {
    "slug": "reinforcement-learning-ppo",
    "title": "Reinforcement learning and PPO, explained simply",
    "group": "research",
@@ -3314,8 +3369,8 @@
     "reward shaping",
     "frame stacking"
    ],
-   "words": 988,
-   "text": " At KTH I used Q learning in simulations multi agent systems and PPO in my research on memory for Kubernetes vera paper . This page explains the ideas without assuming a background in machine learning. Three ways to teach Suppose a program should set the memory limit of a container. Rules a person writes \"add 15% to yesterday's peak\". This is clear, and blind to anything unexpected. Supervised learning show it thousands of examples with the right answer. But who knows the right answer for every second? Reinforcement learning let it try, and tell it afterwards how good the result was . You don't need the answer. You need a way to score it. Looking ahead An action now may pay off later. Raising memory costs a little at once and prevents a crash in a minute. So the agent maximises the sum of future rewards , with later ones counting less, by a factor γ per step. γ is an engineering decision in disguise. If the danger builds up over ten minutes and the horizon is three, the agent can't learn to care. Two families Learn the value of actions Learn the policy directly Question How good is each action here? What should I do here? Examples Q learning, DQN REINFORCE, PPO Good for A few separate choices Continuous choices, such as \"plus 3.7%\" Actor critic methods, including PPO, use both. The actor chooses. The critic estimates how good the situation was anyway. The difference is the advantage was this action better than usual here? Without a critic, an agent praises itself for a good result that would have happened regardless. Why PPO takes small steps Learning from experience has a dangerous loop. A bad update makes a worse policy, which collects worse experience, which leads to a worse update. In supervised learning the data stays good while you make mistakes. Here you spoil your own data. PPO limits how much one update can change behaviour. It compares how likely an action is now with how likely it was before, and clips the benefit beyond 20% Beyond 1.2 there is nothing more to gain, so the update has no reason to go further. Taking the smaller value makes the agent pessimistic about its own improvement, a healthy attitude when a crash is rare and expensive. Four lines carry the idea. Popularity came from this simplicity PPO isn't the most sample efficient method, but it is hard to break. It also became known for tuning language models with human feedback InstructGPT https //arxiv.org/abs/2203.02155 . The difficult part is the reward An agent does what you reward , not what you mean . Reward low memory use, and it will discover that a dead container uses none. In our work, a crash would have been worth it if the agent could go on collecting points afterwards. The remedy and the general lesson are in vera mdp reward . A useful habit before training, ask what the laziest or nastiest way to a high score would be. Two other lessons One picture shows no movement. Memory at 80% is fine if falling and alarming if rising. So the agent needs a sense of direction a trend value, or several recent observations frame stacking . In our work, the trend was enough, and stacking did not help consistently. Train where mistakes are free. We replayed recorded traces, so that crashes cost nothing. The price is a gap between simulator and reality, and only a live test can measure it. When not to use it Situation Better A simple rule gets 95% of the benefit The rule You have examples with correct answers Supervised learning Mistakes are dangerous and there is no simulator A rule plus a person You must explain each single decision Something you can read Reinforcement learning earns its complexity when decisions follow one another , the effect is delayed , and you can practise safely . Always compare it with the best simple rule. That comparison is where many published gains disappear. remember State, action, reward, and a short leash PPO's leash is 20%. Small safe steps beat brilliant leaps when falling is expensive. References Schulman, J. et al. 2017 . Pr"
+   "words": 1003,
+   "text": " This page is the overview. A deep dive follows reinforcement learning by hand a learning agent in sixty lines . At KTH I used Q learning in simulations multi agent systems and PPO in my research on memory for Kubernetes vera paper . This page explains the ideas without assuming a background in machine learning. Three ways to teach Suppose a program should set the memory limit of a container. Rules a person writes \"add 15% to yesterday's peak\". This is clear, and blind to anything unexpected. Supervised learning show it thousands of examples with the right answer. But who knows the right answer for every second? Reinforcement learning let it try, and tell it afterwards how good the result was . You don't need the answer. You need a way to score it. Looking ahead An action now may pay off later. Raising memory costs a little at once and prevents a crash in a minute. So the agent maximises the sum of future rewards , with later ones counting less, by a factor γ per step. γ is an engineering decision in disguise. If the danger builds up over ten minutes and the horizon is three, the agent can't learn to care. Two families Learn the value of actions Learn the policy directly Question How good is each action here? What should I do here? Examples Q learning, DQN REINFORCE, PPO Good for A few separate choices Continuous choices, such as \"plus 3.7%\" Actor critic methods, including PPO, use both. The actor chooses. The critic estimates how good the situation was anyway. The difference is the advantage was this action better than usual here? Without a critic, an agent praises itself for a good result that would have happened regardless. Why PPO takes small steps Learning from experience has a dangerous loop. A bad update makes a worse policy, which collects worse experience, which leads to a worse update. In supervised learning the data stays good while you make mistakes. Here you spoil your own data. PPO limits how much one update can change behaviour. It compares how likely an action is now with how likely it was before, and clips the benefit beyond 20% Beyond 1.2 there is nothing more to gain, so the update has no reason to go further. Taking the smaller value makes the agent pessimistic about its own improvement, a healthy attitude when a crash is rare and expensive. Four lines carry the idea. Popularity came from this simplicity PPO isn't the most sample efficient method, but it is hard to break. It also became known for tuning language models with human feedback InstructGPT https //arxiv.org/abs/2203.02155 . The difficult part is the reward An agent does what you reward , not what you mean . Reward low memory use, and it will discover that a dead container uses none. In our work, a crash would have been worth it if the agent could go on collecting points afterwards. The remedy and the general lesson are in vera mdp reward . A useful habit before training, ask what the laziest or nastiest way to a high score would be. Two other lessons One picture shows no movement. Memory at 80% is fine if falling and alarming if rising. So the agent needs a sense of direction a trend value, or several recent observations frame stacking . In our work, the trend was enough, and stacking did not help consistently. Train where mistakes are free. We replayed recorded traces, so that crashes cost nothing. The price is a gap between simulator and reality, and only a live test can measure it. When not to use it Situation Better A simple rule gets 95% of the benefit The rule You have examples with correct answers Supervised learning Mistakes are dangerous and there is no simulator A rule plus a person You must explain each single decision Something you can read Reinforcement learning earns its complexity when decisions follow one another , the effect is delayed , and you can practise safely . Always compare it with the best simple rule. That comparison is where many published gains disappear. remember State, action, reward, and a short leash PPO's leash i"
   },
   {
    "slug": "risk-in-numbers",
@@ -4443,8 +4498,37 @@
     "tiering",
     "little's law"
    ],
-   "words": 1079,
-   "text": " Storage products change every few years. The questions underneath them do not. How is the data addressed? What may break without losing it? How long does one request take? I worked on platforms with 2 PB of hybrid storage and later all flash systems netapp ontap , and the estate that I oversaw held about 3 PB of storage and 1 PB of backup. Object storage is covered in object storage s3 . Three ways to address data Block File Object You ask for Block 4711 of a disk /finance/2026/report.xlsx Key finance/2026/report.xlsx in a bucket Who keeps the file system The server The storage Nobody. There are only keys Protocols Fibre Channel, iSCSI, NVMe NFS, SMB HTTP with the S3 API Change one byte in the middle Yes Yes No, the object is replaced Usual latency Well under 1 ms on flash About 1 ms or less on flash Tens of milliseconds Suits Databases, virtual machines Shared folders, applications Backups, archives, data for analysis and AI remember Blocks for brains, files for folks, objects for oceans Databases are the brains, people share files, and oceans of data go into objects. The line that decides most design questions is \"change one byte\". A database rewrites small pieces of a large file all day, which object storage cannot do. A backup is written once and read rarely, which suits object storage well. Three measures of speed Latency how long one request takes. Users feel this. IOPS how many requests are completed per second. Throughput how many megabytes per second. They are connected Throughput = IOPS × request size. 50,000 IOPS at 8 KB is about 400 MB/s. The same 400 MB/s needs only 400 IOPS at 1 MB. A data sheet with \"1 million IOPS\" and one with \"20 GB/s\" may describe the same machine. Requests in progress = IOPS × latency , which is Little's law. With 32 requests in progress at 1 ms, you get at most 32,000 IOPS. If latency rises to 4 ms, the same server gets 8,000. That is why a slow array looks like a lazy application in the monitoring the application is waiting. Surviving broken disks Scheme Survives Usable share Small random writes cost RAID 10, mirrored 1 in each pair 50% 2 operations RAID 5, one parity 1 n − 1 ÷ n 4 operations RAID 6, two parities 2 n − 2 ÷ n 6 operations Erasure coding 8 + 3 3 fragments 8 ÷ 11 = 73% Many, over the network RAID 5 needs four operations for a small write, because it reads the old data and old parity, then writes both new ones. Modern systems such as ONTAP avoid this by collecting many small writes into full stripes ontap internals . Why one parity is no longer enough Rebuilding a 20 TB disk at 150 MB/s takes 20,000,000 ÷ 150 = 133,000 seconds, or 37 hours . During that time a RAID 5 group has no protection left. It must also read all remaining disks completely. With an error rate of one unreadable sector per 10¹⁵ bits, reading seven disks of 20 TB 1.1 × 10¹⁵ bits makes at least one error more likely than not. A second parity turns this from data loss into a log entry. RAID is not a backup. It protects against a broken disk and nothing else. From raw to usable You buy 24 SSDs of 15.36 TB, which the data sheet calls 368 TB. Step TB Raw 368.6 One spare 353.3 Two parity drives 322.6 File system reserve, assumed 10% 290.3 Leave 20% free for good performance 232 Shown in TiB, as many tools do 211 TiB Data reduction then works in your favour. With a ratio of 2 1, you could store about 460 TB of application data. But plan on a ratio that the vendor will guarantee , and leave encrypted and already compressed data out of it. How to size a system 1. Measure the existing one request size, share of reads, peak hour, latency at that hour. Use AWR for Oracle, Performance Monitor for SQL Server and vCenter for virtual machines. 2. State the target as a sentence \"60,000 IOPS at 8 KB, 70% reads, below 1 ms\". 3. Ask vendors for results at that latency , not for the maximum. 4. Add growth and the failure case. One controller must carry the load alone. 5. Test with your own data before acceptance tender rfp eva"
+   "words": 1097,
+   "text": " This page is the overview. A deep dive follows storage in practice measuring honestly, five workloads, and how disks really fail . Storage products change every few years. The questions underneath them do not. How is the data addressed? What may break without losing it? How long does one request take? I worked on platforms with 2 PB of hybrid storage and later all flash systems netapp ontap , and the estate that I oversaw held about 3 PB of storage and 1 PB of backup. Object storage is covered in object storage s3 . Three ways to address data Block File Object You ask for Block 4711 of a disk /finance/2026/report.xlsx Key finance/2026/report.xlsx in a bucket Who keeps the file system The server The storage Nobody. There are only keys Protocols Fibre Channel, iSCSI, NVMe NFS, SMB HTTP with the S3 API Change one byte in the middle Yes Yes No, the object is replaced Usual latency Well under 1 ms on flash About 1 ms or less on flash Tens of milliseconds Suits Databases, virtual machines Shared folders, applications Backups, archives, data for analysis and AI remember Blocks for brains, files for folks, objects for oceans Databases are the brains, people share files, and oceans of data go into objects. The line that decides most design questions is \"change one byte\". A database rewrites small pieces of a large file all day, which object storage cannot do. A backup is written once and read rarely, which suits object storage well. Three measures of speed Latency how long one request takes. Users feel this. IOPS how many requests are completed per second. Throughput how many megabytes per second. They are connected Throughput = IOPS × request size. 50,000 IOPS at 8 KB is about 400 MB/s. The same 400 MB/s needs only 400 IOPS at 1 MB. A data sheet with \"1 million IOPS\" and one with \"20 GB/s\" may describe the same machine. Requests in progress = IOPS × latency , which is Little's law. With 32 requests in progress at 1 ms, you get at most 32,000 IOPS. If latency rises to 4 ms, the same server gets 8,000. That is why a slow array looks like a lazy application in the monitoring the application is waiting. Surviving broken disks Scheme Survives Usable share Small random writes cost RAID 10, mirrored 1 in each pair 50% 2 operations RAID 5, one parity 1 n − 1 ÷ n 4 operations RAID 6, two parities 2 n − 2 ÷ n 6 operations Erasure coding 8 + 3 3 fragments 8 ÷ 11 = 73% Many, over the network RAID 5 needs four operations for a small write, because it reads the old data and old parity, then writes both new ones. Modern systems such as ONTAP avoid this by collecting many small writes into full stripes ontap internals . Why one parity is no longer enough Rebuilding a 20 TB disk at 150 MB/s takes 20,000,000 ÷ 150 = 133,000 seconds, or 37 hours . During that time a RAID 5 group has no protection left. It must also read all remaining disks completely. With an error rate of one unreadable sector per 10¹⁵ bits, reading seven disks of 20 TB 1.1 × 10¹⁵ bits makes at least one error more likely than not. A second parity turns this from data loss into a log entry. RAID is not a backup. It protects against a broken disk and nothing else. From raw to usable You buy 24 SSDs of 15.36 TB, which the data sheet calls 368 TB. Step TB Raw 368.6 One spare 353.3 Two parity drives 322.6 File system reserve, assumed 10% 290.3 Leave 20% free for good performance 232 Shown in TiB, as many tools do 211 TiB Data reduction then works in your favour. With a ratio of 2 1, you could store about 460 TB of application data. But plan on a ratio that the vendor will guarantee , and leave encrypted and already compressed data out of it. How to size a system 1. Measure the existing one request size, share of reads, peak hour, latency at that hour. Use AWR for Oracle, Performance Monitor for SQL Server and vCenter for virtual machines. 2. State the target as a sentence \"60,000 IOPS at 8 KB, 70% reads, below 1 ms\". 3. Ask vendors for results at that latency , not for the maximum. 4. Add"
+  },
+  {
+   "slug": "storage-in-practice",
+   "title": "Storage basics in practice: measuring honestly, five workloads, and how disks really fail",
+   "group": "infra",
+   "summary": "A real measurement that shows when more load makes storage slower, why an average of 1 ms can hide 8 ms, a test plan that a vendor can't bend, how long SSDs last, disks that fail together, promising more than you have, one worked choice, and seven interview questions.",
+   "years": "",
+   "order": 14.1,
+   "tags": [
+    "storage",
+    "fio",
+    "iops",
+    "latency",
+    "percentiles",
+    "queue depth",
+    "benchmark",
+    "ssd",
+    "endurance",
+    "dwpd",
+    "thin provisioning",
+    "raid",
+    "rebuild",
+    "correlated failures",
+    "acceptance test",
+    "sizing",
+    "interview questions"
+   ],
+   "words": 2414,
+   "text": " A deep dive that continues storage fundamentals storage fundamentals . I built a platform with 2 PB of hybrid storage, later delivered all flash storage for a service management project, and oversaw an estate of about 3 PB of storage and 1 PB of backup project nonerp platform , project itsm private cloud . This page is about the skill that remained useful through all generations asking storage the right questions, and not believing the first answer . The measurement in section 1 is real and was made for this page. The other cases and numbers are invented unless a source is given. 1. A measurement more pressure, less speed The tool fio creates load. For this page, it read random blocks of 8 KB from the disk of a small cloud machine December 2026 . Only one thing was changed how many requests are waiting at the same time , the queue depth. Waiting at once IOPS Average 99% faster than 99.9% faster than 1 25,500 0.03 ms 0.08 ms 0.17 ms 4 74,500 0.05 ms 0.11 ms 0.21 ms 16 142,900 0.11 ms 0.21 ms 0.40 ms 64 196,000 0.32 ms 0.52 ms 0.63 ms 256 158,500 1.61 ms 3.82 ms 7.05 ms Read it from top to bottom, and it tells the whole story of storage performance From 1 to 16 , more pressure is good. The system has several workers, and they were idle. From 16 to 64 , there's a third more work, and everybody waits three times longer. From 64 to 256 , less gets done, and the wait is five times longer. This is overload. Little's law from the overview can be checked here 196,000 × 0.00032 s = 63 requests under way. It fits. So which number goes into the brochure? 196,000 IOPS. Which one does your database feel? If it issues one request after the other, it's the first row. Never speak about IOPS without the latency at that moment. remember The knee Every storage system has a knee. Before it, load costs nearly nothing. After it, everything waits. A good design works at half the distance to the knee , so that the loss of one controller doesn't push it over. 2. The average is a polite lie A hybrid system has fast flash in front of slow disks. A hit in the cache takes 0.2 ms and a miss takes 8 ms Hits Average What a report says 99% 0.28 ms Excellent 95% 0.59 ms Very good 90% 0.98 ms \"Below 1 ms, target met\" 80% 1.76 ms \"Slightly raised\" With 90% hits, the target is met, and every tenth request takes 8 ms. A screen that needs 200 reads one after the other waits 20 × 8 = 160 ms for the misses alone. Between \"excellent\" and \"slightly raised\" lies only this the active data has outgrown the cache. Nobody has changed anything. This is why hybrid systems become slow suddenly , usually at the end of a month. Three numbers belong in every report the median, the 99th percentile, and the time of day at which the 99th percentile was worst. 3. A test the vendor can't bend Before you accept a new system, it has to prove its promise. Six rules make the test honest 1. More data than cache. If the test file fits into the cache, you're measuring memory. Use at least three times the size of the cache. 2. Fill it first. An empty SSD system is a sports car on a closed road. The industry's test standard from SNIA first writes twice the entire capacity https //www.snia.org/sites/default/files/2025 02/SNIA SSS PTS 2.0.2.pdf and then measures until the values are steady , meaning that they stay within 20% over five rounds. 3. Data like yours. Test tools like to write zeros or repetitions, which a modern system removes instead of storing. In fio, buffer compress percentage sets how compressible the data is. 4. Your mix. For example 70% reading, blocks of 8 KB, plus the backup reading large blocks at the same time . The backup is what spoils the night in real life. 5. Several hours , not ten minutes. Housekeeping inside the system starts later. 6. Break something. Pull a disk, switch off a controller, and write down the latency during it. Write the result as a sentence that belongs in the contract A vendor who agrees to this sentence is serious. A vendor who wants to change it "
   },
   {
    "slug": "tender-in-practice",
@@ -6629,6 +6713,10 @@
   },
   {
    "source": "capacity-forecast-practice",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "capacity-forecast-practice",
    "target": "tender-rfp-evaluation"
   },
   {
@@ -6742,6 +6830,10 @@
   {
    "source": "capacity-planning",
    "target": "rac-design-performance"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "reinforcement-learning-by-hand"
   },
   {
    "source": "capacity-planning",
@@ -7238,6 +7330,46 @@
   {
    "source": "cross-tenant-runbook",
    "target": "terraform-in-practice"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "era-kth"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "gpu-cuda-raytracer"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "gpu-infrastructure"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "gpu-server-operations"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "linux-performance"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "llm-serving-vllm"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "reinforcement-learning-by-hand"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "sre-bridge"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "cuda-optimisation-practice",
+   "target": "vllm-internals-tuning"
   },
   {
    "source": "data-center-migration-playbook",
@@ -8037,6 +8169,10 @@
   },
   {
    "source": "era-kth",
+   "target": "reinforcement-learning-by-hand"
+  },
+  {
+   "source": "era-kth",
    "target": "reinforcement-learning-ppo"
   },
   {
@@ -8629,6 +8765,10 @@
   },
   {
    "source": "kubernetes-memory-internals",
+   "target": "reinforcement-learning-by-hand"
+  },
+  {
+   "source": "kubernetes-memory-internals",
    "target": "reinforcement-learning-ppo"
   },
   {
@@ -8866,6 +9006,10 @@
   {
    "source": "linux-database-tuning",
    "target": "sql-server-internals"
+  },
+  {
+   "source": "linux-database-tuning",
+   "target": "storage-in-practice"
   },
   {
    "source": "linux-database-tuning",
@@ -9133,6 +9277,10 @@
   },
   {
    "source": "multi-agent-systems",
+   "target": "reinforcement-learning-by-hand"
+  },
+  {
+   "source": "multi-agent-systems",
    "target": "reinforcement-learning-ppo"
   },
   {
@@ -9197,6 +9345,10 @@
   },
   {
    "source": "netapp-ontap",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "netapp-ontap",
    "target": "vdi-horizon"
   },
   {
@@ -9246,6 +9398,10 @@
   {
    "source": "netapp-operations",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "netapp-operations",
+   "target": "storage-in-practice"
   },
   {
    "source": "netapp-operations",
@@ -9426,6 +9582,10 @@
   {
    "source": "object-storage-s3",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "object-storage-s3",
+   "target": "storage-in-practice"
   },
   {
    "source": "observability-opentelemetry",
@@ -10129,6 +10289,10 @@
   },
   {
    "source": "project-itsm-private-cloud",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "project-itsm-private-cloud",
    "target": "terraform-iac"
   },
   {
@@ -10198,6 +10362,10 @@
   {
    "source": "project-nonerp-platform",
    "target": "splunk-observability"
+  },
+  {
+   "source": "project-nonerp-platform",
+   "target": "storage-in-practice"
   },
   {
    "source": "project-nonerp-platform",
@@ -10322,6 +10490,26 @@
   {
    "source": "rag-deep-dive",
    "target": "vllm-internals-tuning"
+  },
+  {
+   "source": "reinforcement-learning-by-hand",
+   "target": "reinforcement-learning-ppo"
+  },
+  {
+   "source": "reinforcement-learning-by-hand",
+   "target": "vera-interview"
+  },
+  {
+   "source": "reinforcement-learning-by-hand",
+   "target": "vera-mdp-reward"
+  },
+  {
+   "source": "reinforcement-learning-by-hand",
+   "target": "vera-methods-results"
+  },
+  {
+   "source": "reinforcement-learning-by-hand",
+   "target": "vera-paper"
   },
   {
    "source": "reinforcement-learning-ppo",
@@ -10481,6 +10669,10 @@
   },
   {
    "source": "san-fibre-channel",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "san-fibre-channel",
    "target": "vmware-vsphere"
   },
   {
@@ -10494,6 +10686,10 @@
   {
    "source": "san-troubleshooting",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "san-troubleshooting",
+   "target": "storage-in-practice"
   },
   {
    "source": "san-troubleshooting",
@@ -10829,6 +11025,10 @@
   },
   {
    "source": "sql-server-ha-performance",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "sql-server-ha-performance",
    "target": "vmware-vsphere"
   },
   {
@@ -10909,6 +11109,10 @@
   },
   {
    "source": "storage-fundamentals",
+   "target": "storage-in-practice"
+  },
+  {
+   "source": "storage-fundamentals",
    "target": "tender-in-practice"
   },
   {
@@ -10930,6 +11134,10 @@
   {
    "source": "storage-fundamentals",
    "target": "vsphere-internals"
+  },
+  {
+   "source": "storage-in-practice",
+   "target": "tender-in-practice"
   },
   {
    "source": "tender-in-practice",

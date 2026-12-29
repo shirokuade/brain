@@ -4,8 +4,10 @@ group: infra
 summary: Block, file and object, what RAID and erasure coding really cost, and how latency, IOPS and throughput fit together. With worked sizing for usable capacity and rebuild risk.
 order: 14
 tags: storage, block, file, object, raid, erasure coding, iops, latency, throughput, san, nas, tiering, little's law
-links: netapp-ontap, san-fibre-channel, object-storage-s3, capacity-planning, oracle-database-rac, sql-server, vmware-vsphere, netbackup-backup
+links: storage-in-practice, netapp-ontap, san-fibre-channel, object-storage-s3, capacity-planning, oracle-database-rac, sql-server, vmware-vsphere, netbackup-backup
 ---
+
+*This page is the overview. A deep dive follows: [[storage-in-practice|measuring honestly, five workloads, and how disks really fail]].*
 
 Storage products change every few years. The questions underneath them do not. How is the data addressed? What may break without losing it? How long does one request take?
 
