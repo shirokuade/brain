@@ -1,132 +1,15 @@
 ---
 title: Data Guard deep dive 3: design decisions and sizing
 group: erp
-summary: How to choose protection mode, transport, topology and automation for a real system. Bandwidth from redo rate, commit-latency budget from distance, Far Sync, Fast-Start Failover and observer placement, RAC plus Data Guard, licensing, and three reference designs with trade-offs.
+summary: Six decisions that turn business wishes into a Data Guard design. Distance as a cost for each commit, bandwidth including recovery after an outage, a relay for long distances, automatic failover and its limits, licences, and three complete designs.
 order: 5.3
 tags: data guard, design, sizing, bandwidth, redo rate, latency, protection mode, far sync, fast-start failover, observer, rac, maa, licensing, rpo, rto
 links: oracle-data-guard, data-guard-internals, data-guard-build, data-guard-operations, bcp-dr-fundamentals, oracle-licensing, oracle-database-rac, sap-infrastructure, project-erp-migration
 ---
 
-*Part 3 of the [[oracle-data-guard|Data Guard chapter]]. Previous: [[data-guard-build|building a standby]]. Next: [[data-guard-operations|operations and troubleshooting]].*
+*Part 3 of the [[oracle-data-guard|Data Guard chapter]]. Previous: [[data-guard-build|building a standby]]. Next: [[data-guard-operations|operations]].*
 
-Data Guard has few knobs, but each one trades **data loss, commit latency, cost and complexity** against the others. This page is the decision guide an architect works through, ending in three reference designs.
-
-## Decision 1: what RPO and RTO does the business need?
-
-Start from the business, not the technology ([[bcp-dr-fundamentals]]). For an ERP system the questions are concrete: *if the primary site vanished at month-end close, how many minutes of posted invoices could we lose and re-enter (RPO), and how long can finance be down (RTO)?*
-
-| Business answer | What it implies |
-|---|---|
-| RPO = 0 ("we can't lose a posted document") | SYNC or FASTSYNC transport to a standby the commit can wait for, or Far Sync |
-| RPO = seconds to minutes | ASYNC is fine; size bandwidth so transport lag stays low |
-| RTO = minutes | Fast-Start Failover, role-based services, applications that reconnect automatically |
-| RTO = hours | Manual failover with a rehearsed runbook is acceptable |
-
-## Decision 2: protection mode
-
-| Mode | Transport | Primary behaviour if the standby is unreachable | When to use |
-|---|---|---|---|
-| **Maximum Protection** | SYNC AFFIRM | **Shuts down** rather than commit without a standby copy | Rare. Only with two or more SYNC standbys, so one failure doesn't stop production |
-| **Maximum Availability** | SYNC AFFIRM or FASTSYNC | Stalls briefly (`NetTimeout`), then continues unprotected and resynchronises later | Zero data loss in normal operation for metro pairs; the MAA default for critical systems |
-| **Maximum Performance** | ASYNC | Unaffected | Long distance, or when commit latency is sacred |
-
-::: remember The modes in one breath
-**Protection** stops the primary to save the data. **Availability** saves the data unless saving it would stop the primary. **Performance** never slows the primary.
-:::
-
-## Decision 3: can the commit afford the distance?
-
-With SYNC or FASTSYNC, every commit waits for one network round-trip (and, with AFFIRM, a standby disk write). The budget is easy to estimate:
-
-- Fibre carries light at roughly 200,000 km/s, so **round-trip time is about 1 ms per 100 km** of fibre route, before switching and routing overhead. Fibre routes are usually longer than the straight-line distance.
-- Oracle's MAA tuning guide warns that SYNC latency **above about 5 ms** starts to hurt redo throughput.
-
-**Worked example** (illustrative numbers). An ERP database commits 2,000 times per second at peak, and local commit time is 0.5 ms.
-
-| Standby distance | Added RTT | Commit time | Effect |
-|---|---|---|---|
-| Same campus, 2 km | ~0.05 ms | ~0.55 ms | Invisible |
-| Metro, 60 km | ~0.6 ms (plus ~0.3 ms network gear) | ~1.4 ms | Noticeable on chatty batch jobs, usually acceptable |
-| Other city, 800 km | ~8 ms | ~8.5 ms | Batch jobs that commit row by row slow down 10× or more. Use ASYNC or Far Sync |
-
-The test that settles it: replay a peak hour against a SYNC configuration in a test environment and compare the `log file sync` wait time with ASYNC.
-
-## Decision 4: bandwidth from the redo rate
-
-Bandwidth is driven by **peak redo generation**, not database size. Measure it from AWR over at least a week that includes month-end, using the query in Oracle's MAA guide on the `Redo Generated Per Sec` metric in `DBA_HIST_SYSMETRIC_HISTORY`. Then:
-
-```text
-Required bandwidth (Mbit/s) ≈ peak redo (MB/s) × 8 × headroom
-```
-
-Practitioners commonly use 1.3 to 1.5 as headroom so the link can also **catch up after an outage** without saturating. **Example:** peak redo of 25 MB/s at month-end gives 25 × 8 = 200 Mbit/s, so plan for about 300 Mbit/s **dedicated** to redo, not shared with backup traffic.
-
-Three things change the numbers:
-
-1. **Redo compression** shrinks traffic but requires the **Advanced Compression** option and costs CPU on both sides.
-2. **Several standbys** multiply the traffic leaving the primary (a cascading standby or Far Sync can relay instead).
-3. **RAC** adds the redo of every instance together.
-
-For latency and throughput tuning (TCP socket buffers, SDU size), Oracle's MAA network assessment uses the `oratcptest` tool to measure the link before go-live.
-
-## Decision 5: topology
-
-```mermaid
-flowchart LR
-  subgraph A["Site A"]
-    P[(Primary)]
-  end
-  subgraph A2["Near site A, under 100 km"]
-    FS[Far Sync instance<br/>no data files]
-  end
-  subgraph B["Site B, far away"]
-    S[(Standby)]
-  end
-  subgraph C["Third site"]
-    OB[Observer]
-  end
-  P -- SYNC --> FS
-  FS -- ASYNC --> S
-  OB -.-> P
-  OB -.-> S
-```
-
-| Pattern | What it gives | Cost |
-|---|---|---|
-| **One local SYNC + one remote ASYNC standby** | Zero data loss for local failures, protection from a regional disaster | Two full copies of the database |
-| **Far Sync** (Active Data Guard licence) | Zero data loss over long distance: the primary commits against a nearby lightweight instance that holds only control file and redo logs, which forwards ASYNC to the far standby | ADG licence, plus a small server near the primary |
-| **Cascading standby** | A standby forwards redo to others, offloading the primary's network | Downstream standbys lag slightly more |
-| **Snapshot standby for testing** | The DR copy doubles as a realistic read-write test system, then flashes back | No protection while it is a snapshot (redo is still received, but not applied) |
-
-## Decision 6: automate failover or not?
-
-**Fast-Start Failover (FSFO)** lets the Broker fail over without a human. An **observer** process (on a third site, so it can tell "primary down" from "network split") watches both databases. The key properties and their defaults in Oracle's documentation:
-
-- `FastStartFailoverThreshold`, default **30 s**: how long the observer and the target standby must lose contact with the primary before failing over.
-- `FastStartFailoverLagLimit`, default **30 s** in Maximum Performance: FSFO is refused if the standby is further behind than this. This caps the data loss automation may accept.
-- Automatic **reinstatement** of the old primary when it comes back, if Flashback Database is on.
-- Up to three observers can be registered (one active, others on standby) from 12.2.
-
-| For FSFO | Against FSFO |
-|---|---|
-| RTO of minutes without waiting for an on-call DBA to wake up | Needs a genuinely independent third site for the observer |
-| Removes human hesitation at 3 a.m. | Application servers must follow the primary automatically too, or the database fails over and the application doesn't |
-| Built-in safeguards (lag limit, observer quorum) prevent split brain | Some organisations require a human decision for a site failover for regulatory or business reasons |
-
-## Decision 7: licensing
-
-Data Guard itself is **included in Enterprise Edition**. **Active Data Guard** (real-time query, Far Sync, automatic block repair, DML redirection, DBMS_ROLLING upgrades) is a separately licensed option, and it must be licensed on the primary **and** on the standby. The standby's processors must be licensed for Enterprise Edition whenever it runs. Details in [[oracle-licensing]]. SAP customers often buy Oracle through SAP, with its own rules about which options are included; check the relevant SAP note before designing on ADG features.
-
-## Three reference designs
-
-| | A. Metro DR for ERP | B. Long-distance DR, low budget | C. Zero data loss over distance |
-|---|---|---|---|
-| Sites | Two data centres 30–60 km apart | Two cities 800+ km apart | Two cities plus a node near the primary |
-| Transport / mode | FASTSYNC, Maximum Availability | ASYNC, Maximum Performance | SYNC to Far Sync, ASYNC onward, Maximum Availability |
-| RPO / RTO target | 0 / ~15 min | Seconds / 1–2 h | 0 / ~15 min |
-| Automation | FSFO with observer at a third location | Manual failover, rehearsed twice a year | FSFO |
-| Licences | EE (+ ADG if the standby serves reports) | EE only | EE + ADG |
-| Main risk | Both sites in the same disaster zone | Data loss of in-flight redo | Complexity, cost |
+Data Guard offers few switches. Each of them exchanges one good thing for another: less loss for slower commits, faster failover for more complexity. A design is the written reason for every switch.
 
 ::: gap Interview the copy of me
 - Which of these three was closest to our ERP design? What were the distance and RTT between sites?
@@ -134,20 +17,129 @@ Data Guard itself is **included in Enterprise Edition**. **Active Data Guard** (
 - Was failover manual or FSFO? Who had authority to declare a disaster?
 :::
 
+## Decision 1: what may be lost, and for how long may we stop?
+
+Ask with a picture and not with abbreviations: *"The building is gone at 17:00 on the last day of the month. Which invoices are you willing to enter again? When must finance work again?"*
+
+| Answer | Consequence |
+|---|---|
+| "None at all" | The commit must wait: SYNC, or a relay |
+| "The last seconds" | ASYNC is enough, with a good line |
+| "Within minutes" | Automatic failover, and applications that follow |
+| "Within some hours" | A person decides, with a rehearsed runbook |
+
+## Decision 2: can commits afford the distance?
+
+An invented database: 0.5 ms for a local commit.
+
+| Distance of the cable | Added | New commit time | Judgement |
+|---|---|---|---|
+| 2 km | about 0.05 ms | 0.55 ms | Nobody notices |
+| 60 km | 0.6 + 0.3 for equipment | 1.4 ms | Good, after checking batch jobs |
+| 800 km | about 8.5 ms | 9 ms | Too slow for SYNC |
+
+Cables do not run in straight lines. Sixty kilometres on the map may be ninety in the ground. Measure with a real test and compare the wait event `log file sync` before and after.
+
+Distance has another side. Two sites 20 km apart may share the same flood, the same power network and the same strike. **Zero loss wants to be near, safety wants to be far.** If both matter, you need three places.
+
+## Decision 3: how wide must the line be?
+
+Take the highest hour of redo, including a month-end:
+
+```sql
+SELECT TO_CHAR(begin_time,'YYYY-MM-DD HH24') hour, ROUND(MAX(value)/1024/1024) mb_per_s
+FROM   dba_hist_sysmetric_history
+WHERE  metric_name = 'Redo Generated Per Sec'
+GROUP  BY TO_CHAR(begin_time,'YYYY-MM-DD HH24') ORDER BY 2 DESC;
+```
+
+(With RAC, add the instances. AWR views need the Diagnostics Pack licence.)
+
+A peak of 25 MB/s equals 200 Mbit/s. But a line of exactly this size can never *catch up*. Suppose that it was interrupted for 2 hours at 25 MB/s. Then 180 GB are waiting:
+
+| Line | Left for catching up at peak | Time |
+|---|---|---|
+| 200 Mbit/s | 0 | Never, while the peak continues |
+| 300 Mbit/s | 12.5 MB/s | 4 hours |
+| 1 Gbit/s | 100 MB/s | 30 minutes |
+
+During those hours, your real recovery point is hours old. So the question for the business is not "how wide?" but "**how soon must we be protected again after an interruption?**" Keep backups off the same line, or give redo priority.
+
+## Decision 4: the arrangement
+
+```mermaid
+flowchart LR
+  P[(Primary)] ==>|SYNC, near| F[Far Sync<br/>logs only]
+  F -->|ASYNC, far| S[(Standby)]
+  O[Observer<br/>third place] -.-> P
+  O -.-> S
+```
+
+| Arrangement | Gives | Costs |
+|---|---|---|
+| **One far standby**, ASYNC | Simple protection against loss of the site | Seconds of loss |
+| **One near, one far** | Zero loss for a failed building, *and* protection from a regional disaster | Three complete copies |
+| **Far Sync** | Zero loss over long distance, with a small relay that keeps only logs | Active Data Guard licences |
+
+Far Sync protects from the loss of the *primary*. If the relay's site is destroyed at the same time, the last moments are lost. Its place therefore needs separate power and a separate building.
+
+## Decision 5: person or observer?
+
+**Fast-Start Failover** uses an *observer*, a small process at a third place. If the observer *and* the standby lose the primary for longer than a threshold (30 seconds by default), the standby takes over.
+
+What prevents two primaries? The old primary knows the rules as well. If it has lost both partners for that time, it stops by default. It assumes that it has been replaced.
+
+| For automation | Against |
+|---|---|
+| No waiting for a tired person at 03:00 | Needs a truly independent third place |
+| Clear rules, tested in advance | The application must also move by itself |
+| A limit for the loss: in ASYNC, no automatic failover above the allowed lag | A company may require a human decision for moving a whole site |
+
+A good compromise exists for many ERP systems: automatic failover *within* one site or city, and a human decision for the far site. There, the database is only one of a hundred things that must move.
+
+Release 19c allows three registered observers, and 21c four. `VALIDATE FAST_START FAILOVER` (from 21c) finds mistakes in the settings.
+
+## Decision 6: licences
+
+- Data Guard is part of **Enterprise Edition**. It is not available in Standard Edition.
+- The standby server needs **full licences**. It is constantly working, so it does not count as a spare.
+- **Options** used on the primary, such as partitioning, are needed on the standby too.
+- **Active Data Guard** is an extra option for both sides.
+
+This often decides about hardware. A standby with half the cores costs half the licences, but can it carry month-end? Either prove it in a test, or agree on reduced service in writing ([[oracle-licensing]]).
+
+## Three complete designs
+
+| | A. Two sites in one region | B. Two distant cities | C. Zero loss, far away |
+|---|---|---|---|
+| Distance | 30 to 60 km | 800 km | 800 km and a relay at 40 km |
+| Transport | FASTSYNC | ASYNC | SYNC to the relay, then ASYNC |
+| Mode | Maximum Availability | Maximum Performance | Maximum Availability |
+| Loss | 0 while synchronised | Seconds | 0 while synchronised |
+| Return to service | About 15 to 30 minutes for the application | 2 to 4 hours | 2 to 4 hours |
+| Failover | Automatic or by a person | Person | Person |
+| Licences | Enterprise | Enterprise | Enterprise and Active Data Guard |
+| Weakness | Same region, same storm | The last seconds | Cost, more parts |
+
+For most companies, **B with a well-tested runbook** beats **C without tests**. If money is limited, spend it first on the yearly test.
+
+::: remember Loss, distance, line, relay, who, price
+Six questions in order: what may be **lost**, how far is the **distance**, how wide the **line**, is a **relay** needed, **who** decides, what is the **price**?
+:::
+
 ```flashcards
-Which protection mode can shut down the primary? | Maximum Protection.
-What does Maximum Availability do if the standby disappears? | Waits up to NetTimeout, then continues unprotected and resyncs later.
-Bandwidth sizing input? | Peak redo rate from AWR (Redo Generated Per Sec), times 8, plus headroom.
-What is a Far Sync instance? | A lightweight relay near the primary (control file and redo logs only) that receives SYNC and forwards ASYNC; needs ADG.
-FastStartFailoverThreshold default? | 30 seconds.
-FastStartFailoverLagLimit default in Maximum Performance? | 30 seconds.
-Where should the observer run? | On a third site, independent of primary and standby.
-Is Data Guard separately licensed? | No, it is included in EE; Active Data Guard is a separate option on primary and standby.
+Why is a line exactly as wide as the redo peak too small? | It can never catch up after an interruption while the load continues.
+180 GB waiting, 12.5 MB/s to spare: how long? | 4 hours.
+What does a Far Sync instance store? | Logs and a control file, but no data files.
+What does the old primary do when it loses both observer and standby? | By default it stops after the threshold, so there are never two primaries.
+Default threshold of Fast-Start Failover? | 30 seconds.
+Does the standby need licences? | Yes, complete ones, including the options in use.
+Why can two sites be too near? | One regional event may hit both.
 ```
 
 ## References
 
-- Oracle, *Data Guard Concepts and Administration 19c*, [Protection Modes](https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/oracle-data-guard-protection-modes.html).
-- Oracle, *Data Guard Broker*, [FastStartFailoverThreshold](https://docs.oracle.com/en/database/oracle/oracle-database/26/dgbkr/faststartfailoverthreshold.html) and [FastStartFailoverLagLimit](https://docs.oracle.com/en/database/oracle/oracle-database/26/dgbkr/faststartfailoverlaglimit.html) property references; [Managing Fast-Start Failover](https://docs.oracle.com/en/database/oracle/oracle-database/26/dgbkr/managing-fast-start-failover.html).
-- Oracle, *High Availability Overview and Best Practices 19c*, [Plan an Oracle Data Guard Deployment](https://docs.oracle.com/en/database/oracle/oracle-database/19/haovw/plan-oracle-data-guard-deployment.html) and [Redo Transport Troubleshooting and Tuning](https://docs.oracle.com/en/database/oracle/oracle-database/19/haovw/redo-transport-troubleshooting-and-tuning.html).
-- Oracle, *Database Licensing Information User Manual 19c*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/index.html).
+- Oracle, *Managing Fast-Start Failover*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/26/dgbkr/managing-fast-start-failover.html)
+- Oracle, *Plan a Data Guard deployment*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/haovw/plan-oracle-data-guard-deployment.html)
+- Oracle, *Redo transport tuning* (redo rate query): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/haovw/redo-transport-troubleshooting-and-tuning.html)
+- Oracle, *Database Licensing Information User Manual*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/index.html)

@@ -1,93 +1,15 @@
 ---
 title: Oracle Data Guard and Active Data Guard (ODG / ADG)
 group: erp
-summary: Chapter hub and quick recall. Physical standby, redo transport, protection modes, switchover vs failover, Fast-Start Failover and what Active Data Guard adds. The backbone of Oracle DR and minimal-downtime migration.
+summary: A second database that repeats every change of the first. The whole idea on one page: how redo travels, three protection modes, planned and unplanned role changes, what the Active option adds, and measured recovery times.
 order: 5
 tags: data guard, active data guard, odg, adg, standby, redo, switchover, failover, fast-start failover, broker, far sync, maa
 links: data-guard-internals, data-guard-build, data-guard-design, data-guard-operations, data-guard-interview, oracle-rman-backup, project-erp-migration, project-bcp-chargeback, oracle-database-rac, oracle-licensing, bcp-dr-fundamentals, data-center-migration-playbook, sql-server, netapp-ontap
 ---
 
-**Oracle Data Guard (ODG)** keeps one or more **standby databases** synchronised with a primary by shipping and applying **redo** (the database's change log). **Active Data Guard (ADG)** is a separately licensed option that lets the standby be used while it applies redo. Both are central to the ERP DR site I designed and to minimal-downtime migration ([[project-erp-migration]]).
+Every serious database writes a diary before it changes anything. Oracle calls it **redo**. **Data Guard** sends that diary to another place, where a second database reads it and makes the same changes. If the first is lost, the second already knows everything that arrived.
 
-## This chapter
-
-This page is the **quick-recall summary**. The full chapter goes much deeper:
-
-| Part | What you'll learn |
-|---|---|
-| 1. [[data-guard-internals|How redo moves]] | LGWR, NSS/TT, RFS, MRP, standby redo logs, SYNC vs ASYNC vs FASTSYNC, gaps, transport vs apply lag |
-| 2. [[data-guard-build|Building a standby step by step]] | A worked 19c example: prepare, RMAN duplicate, Broker, validate, switchover |
-| 3. [[data-guard-design|Design decisions and sizing]] | RPO/RTO, protection modes, latency budget, bandwidth from redo rate, Far Sync, FSFO, licensing, three reference designs |
-| 4. [[data-guard-operations|Operations and troubleshooting]] | Monitoring queries, six real failure modes, failover and reinstatement, DR tests, standby-first patching |
-| 5. [[data-guard-interview|Interview questions with full answers]] | Twelve senior-level questions, model answers and traps |
-
-## What I did (from my CV)
-
-- Designed the **SAP ERP DR site and new primary site** on Oracle SPARC/Solaris, with Oracle Data Guard / Active Data Guard as part of my ERP infrastructure work ([[project-erp-migration]]).
-- Migrated ERP to the new data centre **with minimal downtime**. ✏️ Whether that used a Data Guard switchover, storage replication or backup/restore is still an open question below.
-- Migrated ERP to the new data centre **with minimal downtime**.
-
-Everything else in this chapter (commands, parameters, failure modes) is **standard Oracle practice from the documentation**, labelled as such, so I can explain the system at the depth a senior interview needs. The red boxes are the details I still need to recall from my own projects.
-
-## The mental model in three sentences
-
-Oracle never changes a block without first writing a **redo record** describing the change, and a commit is durable once that redo is on disk. Data Guard simply **streams the same redo** to another copy of the database that is permanently in recovery and replays it, so the copy stays a block-for-block twin. Every Data Guard choice is about **when the primary waits for that redo to arrive** (data loss vs commit latency) and **who decides to promote the copy** (people vs the Broker's observer).
-
-## How it works
-
-```mermaid
-flowchart LR
-  subgraph P[Primary site]
-    PDB[(Primary DB)] --> LGWR[Redo generated]
-  end
-  LGWR -- "SYNC (zero data loss)<br/>or ASYNC (performance)" --> RFS
-  subgraph S[Standby site]
-    RFS[Standby redo logs] --> MRP[Redo Apply<br/>managed recovery] --> SDB[(Physical standby)]
-  end
-  OBS[Observer<br/>Fast-Start Failover] -.watches.-> PDB & SDB
-  SDB -. ADG: open read-only<br/>for queries & reports .-> R[Reporting users]
-```
-
-## Protection modes
-
-| Mode | Transport | Data loss on failover | Trade-off |
-|---|---|---|---|
-| **Maximum Protection** | SYNC, primary stops if no standby acknowledges | Zero | Availability depends on the standby |
-| **Maximum Availability** | SYNC, falls back if standby is unreachable | Zero in normal operation | Latency between sites matters |
-| **Maximum Performance** (default) | ASYNC | Seconds (whatever redo was in flight) | No impact on primary latency |
-
-::: remember Pick the mode by distance
-**Same metro (< ~100 km): Maximum Availability with SYNC. Far away: Maximum Performance with ASYNC**, or put a **Far Sync** instance near the primary to get zero data loss over distance (Far Sync requires ADG).
-:::
-
-## Switchover vs failover
-
-| | Switchover | Failover |
-|---|---|---|
-| When | Planned: maintenance, **migration**, DR tests | Unplanned: primary is lost |
-| Data loss | None | None in SYNC modes; possible in ASYNC |
-| Old primary | Becomes the new standby immediately | Must be **reinstated** (Flashback Database makes this fast) |
-| Command (Broker) | `SWITCHOVER TO <db>` | `FAILOVER TO <db>` |
-
-**This is how "minimal downtime" migrations work**: build a standby in the new data center, let it catch up, then switch over during a short window. The old site becomes the standby, which doubles as the rollback plan. See [[data-center-migration-playbook]].
-
-## Standby types
-
-- **Physical standby**: block-for-block copy via Redo Apply. Most common.
-- **Logical standby**: SQL Apply; can have different structures; more restrictions.
-- **Snapshot standby**: temporarily opened read-write for testing, then flashed back and resynchronised. Great for **DR tests without touching production**.
-
-## What Active Data Guard adds (licensed option)
-
-- **Real-time query**: standby open read-only while applying redo (offload reporting and backups).
-- **Automatic block repair** between primary and standby.
-- **Far Sync** instances for zero data loss over long distances.
-- **DML redirection** (19c+) for occasional writes on the standby.
-- Fast incremental backups on the standby (block change tracking).
-
-## Data Guard Broker and Fast-Start Failover
-
-The **Broker** (`dgmgrl`) manages the configuration as one unit. **Fast-Start Failover (FSFO)** adds an **Observer** process (ideally at a third site) that triggers automatic failover when the primary is lost and conditions are safe.
+Data Guard and Active Data Guard belong to my ERP infrastructure work, together with the recovery site and the primary site that I designed on SPARC and Solaris ([[project-erp-migration]]). The details that I still need to write down are in the box. The rest of the chapter is Oracle's documented practice.
 
 ::: gap Interview the copy of me
 - Which protection mode did we run between primary and DR, and why (distance, latency)?
@@ -96,17 +18,116 @@ The **Broker** (`dgmgrl`) manages the configuration as one unit. **Fast-Start Fa
 - Did we use snapshot standby for DR tests?
 :::
 
+## This chapter
+
+| Part | Page | What you get |
+|---|---|---|
+| 1 | [[data-guard-internals|How redo moves]] | Processes, logs, waiting or not waiting, two kinds of delay |
+| 2 | [[data-guard-build|Building a standby]] | A complete example with commands |
+| 3 | [[data-guard-design|Design and sizing]] | Distance, bandwidth, automation, licences, three reference designs |
+| 4 | [[data-guard-operations|Operations]] | Monitoring, six failures, tests, patches |
+| 5 | [[data-guard-interview|Questions and answers]] | Twelve senior questions |
+
+## The idea in one picture
+
+```mermaid
+flowchart LR
+  U[Users] --> P[(Primary)]
+  P -->|redo, continuous| L[Standby redo logs]
+  L --> S[(Standby<br/>repeats each change)]
+  O[Observer<br/>at a third place] -.-> P
+  O -.-> S
+  S -.->|Active option| R[Reports]
+```
+
+Only two questions remain, and they decide everything:
+
+1. **Does the primary wait** until the diary has arrived? Then nothing is lost, but each commit takes longer.
+2. **Who decides** that the primary is dead? A person or the observer?
+
+## Three protection modes
+
+| Mode | Waits for the standby | If the standby disappears |
+|---|---|---|
+| **Maximum Performance** (default) | No | Nothing happens |
+| **Maximum Availability** | Yes | Continues alone, and catches up later |
+| **Maximum Protection** | Yes | The primary **stops** |
+
+::: remember The name tells what is kept at any price
+**Performance** keeps the speed. **Availability** keeps the service. **Protection** keeps the data, even if the service must stop for it.
+:::
+
+"Maximum Availability means zero loss" is almost right. It means zero loss *while the two are synchronised*. If the network fails at 10:00 and the primary dies at 10:20, those twenty minutes are gone.
+
+## Two ways to change roles
+
+| | Switchover | Failover |
+|---|---|---|
+| Situation | Planned: maintenance, migration, test | The primary is lost |
+| Loss | None | What had not arrived |
+| Old primary | Becomes a standby at once | Must be *reinstated*, and never simply started |
+| Command | `SWITCHOVER TO 'PRD_B'` | `FAILOVER TO 'PRD_B'` |
+
+A switchover is also the best tool for a move. Build the standby in the new data center weeks before, let it follow, and exchange roles on the night. The old site becomes the standby, so returning is one more switchover ([[data-center-migration-playbook]]).
+
+### How long does it take?
+
+Oracle publishes its own observations. A single database changed roles in less than 20 to 30 seconds. Clusters needed between 20 seconds and 7 minutes. One planned change took **355 seconds with initial settings and 81 after tuning**. A failover fell from 533 seconds to 52.
+
+These times contain only the database. Sign-in, application start, checks and decisions are added. If someone promises "one minute", ask *which clock* they are reading.
+
+## Kinds of standby
+
+- **Physical:** an exact copy. The normal choice.
+- **Snapshot:** a physical standby that is opened for writing for a while, and then returns and catches up. Perfect for tests with real data.
+- **Logical:** the changes are repeated as SQL. For special cases, such as upgrades.
+
+## Included or extra?
+
+| Included in Enterprise Edition | Needs the Active Data Guard option |
+|---|---|
+| Transport, apply, all modes | Reading from the standby *while* it applies |
+| Switchover, failover, automatic failover | Automatic repair of damaged blocks |
+| Snapshot standby | Far Sync for zero loss over long distances |
+| | Automated rolling upgrades |
+
+The standby server needs its own Enterprise Edition licences, and the option must be licensed on both sides ([[oracle-licensing]]).
+
+Be careful: opening a standby for reading and forgetting to stop the apply process uses the paid option at once. Oracle records the use in the database. This is a classic finding in audits.
+
+## Why not copy the disks instead?
+
+| | Data Guard | Storage replication |
+|---|---|---|
+| Understands the database | Checks each block | Copies damage faithfully |
+| Amount of data | Redo only | Each changed block, including temporary data |
+| Other files | No | **Yes** |
+| Many small databases | One set-up for each | One for all |
+
+They complete each other. Data Guard for the database, storage replication for the files around it ([[sap-ha-dr]]).
+
+## Common misunderstandings
+
+| Belief | Better |
+|---|---|
+| "The standby is our backup" | A wrong `DELETE` arrives there within seconds |
+| "It is synchronised, so we are safe" | Only a tested role change proves it |
+| "20 minutes behind means 20 minutes lost" | Perhaps the redo has arrived and is only waiting to be applied ([[data-guard-internals]]) |
+
 ```flashcards
-What does Data Guard ship? | Redo (change vectors) from primary to standby.
-Default protection mode? | Maximum Performance (ASYNC).
-Switchover or failover for a planned migration? | Switchover: planned role swap, no data loss.
-What does ADG's real-time query allow? | Open the physical standby read-only while redo is applied.
-Which component automates failover? | The Observer, with Fast-Start Failover (via Broker).
-Standby type for safe read-write testing? | Snapshot standby.
+What does Data Guard send? | Redo: the record of every change.
+Which mode stops the primary to protect the data? | Maximum Protection.
+When does Maximum Availability not mean zero loss? | When the standby was already disconnected before the primary failed.
+Switchover or failover: which one loses nothing by design? | Switchover.
+Which licence is needed to read from the standby during apply? | Active Data Guard, on both sides.
+Is a snapshot standby included in Enterprise Edition? | Yes.
+What did Oracle measure for a failover before and after tuning? | 533 seconds and 52 seconds.
+Why does Data Guard not replace a backup? | Mistakes are repeated on the standby within seconds.
 ```
 
 ## References
 
-- Oracle Data Guard Concepts and Administration (19c): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/index.html)
-- Oracle Data Guard Broker (19c): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/index.html)
-- Oracle, *Active Data Guard* technical overview: [oracle.com](https://www.oracle.com/database/data-guard/)
+- Oracle, *Data Guard Concepts and Administration*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/index.html)
+- Oracle, *Protection modes*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/oracle-data-guard-protection-modes.html)
+- Oracle, *Data Guard performance observations*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/26/haovw/data-guard-performance-observations.html)
+- Oracle, *Active Data Guard FAQ*: [oracle.com](https://www.oracle.com/database/technologies/faq-active-data-guard.html)
