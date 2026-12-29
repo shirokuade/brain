@@ -1,51 +1,81 @@
 ---
-title: VDI with VMware Horizon
+title: Virtual desktops with VMware Horizon
 group: infra
-summary: Virtual desktops, how Horizon brokers them, persistent vs non-persistent pools, and why storage IOPS decide whether users are happy.
+summary: Chapter hub and quick recall. What VDI is for, how Horizon connects a person to a desktop, dedicated versus floating pools, and what growing from 30 to 300 desktops changes.
 order: 3
-tags: vdi, horizon, virtual desktop, connection server, uag, instant clone, persistent, boot storm, omnissa
-links: project-itsm-private-cloud, project-nonerp-platform, vmware-vsphere, netapp-ontap, capacity-planning
+tags: vdi, horizon, omnissa, virtual desktop, connection server, unified access gateway, blast, pcoip, dedicated, floating, instant clone, full clone
+links: vdi-design-operations, project-itsm-private-cloud, project-nonerp-platform, vmware-vsphere, vsphere-internals, netapp-ontap, capacity-planning, zero-trust-security
 ---
 
-**Virtual Desktop Infrastructure (VDI)** runs users' desktops as VMs in the data center and streams the screen to any device. I launched a stable VDI service on the [[project-nonerp-platform|non-ERP platform]] and later scaled it **ten times, from 30 to 300 dedicated desktops**, so developers could work on proprietary code that never left the data center ([[project-itsm-private-cloud]]).
+I launched a VDI service on the [[project-nonerp-platform|non-ERP platform]] and later scaled it from **30 to 300 dedicated desktops**, so that developers could work on proprietary code that never left the data centre ([[project-itsm-private-cloud]]).
 
-```mermaid
-flowchart LR
-  U[User device<br/>Horizon Client / browser] -->|Blast / PCoIP| UAG[Unified Access Gateway<br/>DMZ, external access]
-  UAG --> CS[Connection Server<br/>broker, entitlement, AD auth]
-  U -. internal .-> CS
-  CS --> P1[Pool: dedicated<br/>persistent desktops]
-  CS --> P2[Pool: floating<br/>instant clones]
-  P1 --- ESX[vSphere cluster] --- ST[(Flash storage)]
-  P2 --- ESX
-```
+**Virtual desktop infrastructure** runs each person's desktop as a virtual machine and sends only pixels to the device in front of them. It is worth its cost for one of three reasons: **data must not leave**, **people work from devices you don't control**, or **the same desktop must be rebuilt perfectly every day**. If none applies, a managed laptop is cheaper and nicer to use.
 
-## Persistent vs non-persistent
-
-| | Dedicated (persistent) | Floating (non-persistent) |
-|---|---|---|
-| User gets | The same VM every time; installs survive | A fresh VM from a golden image each login |
-| Good for | Developers, power users with custom tools | Task workers, call centres, labs |
-| Storage | Higher (full disks per user) | Lower (clones + profile management) |
-| Patching | Per VM (or tooling) | Update the golden image once |
-
-Developers usually need **persistent** desktops, which is consistent with the "dedicated desktops" on my CV.
-
-## What makes VDI succeed (typical practice)
-
-- **IOPS, not capacity**: *boot storms* and *login storms* (everyone at 8 am) hit storage hard. All-flash or flash caching is now the norm.
-- **Right-size vCPU/RAM** per persona, and watch CPU ready time on hosts.
-- **Profile and app management** (Dynamic Environment Manager, App Volumes) for non-persistent pools.
-- **Security**: disable clipboard, USB and drive redirection where data must stay inside; segment the network.
-- **User experience monitoring**: login time and protocol latency are the KPIs users feel.
-
-::: remember VDI pain = "the 3 L's"
-**Login storms, Latency, Licensing.** Solve the first with flash, the second with protocol tuning and proximity, the third early in the business case.
+::: tip Go deeper
+[[vdi-design-operations|VDI design and operations]] has the sizing arithmetic, the protocol and port map, golden-image practice, a guide to slow logons, security controls and interview answers.
 :::
 
-## Industry context
+## How a person reaches a desktop
 
-Broadcom sold VMware's End-User Computing division (Horizon, Workspace ONE) to KKR in 2024; it now operates as **Omnissa**. Horizon is the same product under a new owner.
+```mermaid
+sequenceDiagram
+  participant U as User device
+  participant G as Unified Access Gateway
+  participant C as Connection Server
+  participant A as Active Directory
+  participant D as Desktop VM
+  U->>G: Connect over HTTPS 443
+  G->>C: Pass on the request
+  C->>A: Check the user and groups
+  C-->>U: List of desktops this user may open
+  U->>G: Open one: display session (Blast)
+  G->>D: Blast to the desktop, port 22443
+  D-->>U: Pixels out, keyboard and mouse in
+```
+
+Two connections matter: the first decides **who you are and what you get**, the second carries **the screen**. Most "I can log in but I get a black screen" calls are the second one being blocked by a firewall.
+
+From inside the office, the display session normally goes straight from the device to the desktop, so a Connection Server restart doesn't disconnect people who are already working.
+
+## Dedicated or floating
+
+| | Dedicated | Floating |
+|---|---|---|
+| The user gets | The same machine every time | Any free machine, reset after use |
+| Suits | Developers, people with special tools | Call centres, training rooms, standard office work |
+| Built as | Usually full clones | Instant clones from a golden image |
+| Patching | Each machine, like a fleet of PCs | Replace the image once |
+| Main cost | Storage and per-desktop care | Work on images, profiles and applications |
+| Backup | Needed, since user state lives inside | Not needed; protect the image and the profiles |
+
+Developers generally need dedicated desktops, because their tool chains and local state don't survive a nightly reset. The operational consequence is easy to miss: 300 dedicated desktops are **300 individual PCs to patch**, only in a better building.
+
+## What changes from 30 to 300
+
+| At 30 | At 300 |
+|---|---|
+| Spare capacity on a server cluster is enough | Desktops need their own cluster; they disturb servers and are licensed differently |
+| Everybody logs in when they like | A login storm at 08:00 is a design input |
+| Images are fixed by hand | Images are versioned, tested and rolled back |
+| One Connection Server | At least two, load balanced, with their own recovery plan |
+| Problems arrive by phone | Login time and session latency are measured |
+
+::: remember Three L's of VDI pain
+**Login storms, Latency, Licensing.** Storage and profiles answer the first, distance and protocol the second, and an early business case the third.
+:::
+
+## Who owns the product now
+
+Broadcom sold VMware's End-User Computing business to KKR in 2024, and it now trades as **Omnissa**. Horizon continues under that name, with documentation at docs.omnissa.com. The hypervisor underneath stayed with Broadcom, so a Horizon renewal today can mean two vendors and two negotiations ([[vmware-broadcom-changes]]).
+
+```flashcards
+Three good reasons for VDI? | Data must stay inside, unmanaged devices, or desktops that must be rebuilt identically.
+Login works but the screen is black. Suspect? | The display connection blocked by a firewall (22443 for Blast to the desktop).
+Which pool type suits developers? | Dedicated, because tools and local state must persist.
+Which pool type needs backup? | Dedicated, because user state lives inside the VM.
+Does restarting a Connection Server drop direct internal sessions? | Normally no; the display session goes straight to the desktop.
+Who owns Horizon? | Omnissa, formerly VMware's End-User Computing business.
+```
 
 ::: gap Interview the copy of me
 - Why did demand jump from 30 to 300? Who were the users?
@@ -53,14 +83,8 @@ Broadcom sold VMware's End-User Computing division (Horizon, Workspace ONE) to K
 - Which redirection policies did we lock down to protect code?
 :::
 
-```flashcards
-Horizon component that brokers sessions? | Connection Server.
-Component for secure external access? | Unified Access Gateway (UAG), in the DMZ.
-Boot storm? | Many desktops booting or logging in at once, spiking storage IOPS.
-Who owns Horizon now? | Omnissa (spun out of Broadcom's VMware EUC business, 2024).
-```
-
 ## References
 
-- Omnissa Horizon documentation: [docs.omnissa.com](https://docs.omnissa.com/)
-- KKR completes acquisition of VMware EUC (Omnissa), July 2024: [omnissa.com](https://www.omnissa.com/)
+- Omnissa Tech Zone, *Horizon 8 Architecture*: [techzone.omnissa.com](https://techzone.omnissa.com/resource/horizon-architecture)
+- Omnissa Tech Zone, *Network Ports in Horizon 8*: [techzone.omnissa.com](https://techzone.omnissa.com/resource/network-ports-horizon-8)
+- Omnissa, product documentation: [docs.omnissa.com](https://docs.omnissa.com/)

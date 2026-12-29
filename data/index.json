@@ -262,6 +262,34 @@
    "text": " Part 1 of the bcp dr fundamentals business continuity and DR chapter . Next dr test playbook planning and running a DR test . Every DR design I worked on, from the SAP ERP DR site to the secondary data centre's BCP project erp migration , project bcp chargeback , started with the same tension the business asks for \"zero downtime, zero data loss\" and finance asks why DR costs so much. A business impact analysis BIA is how you resolve that tension with evidence. 1. What a BIA produces ISO 22301 clause 8.2.2 requires organisations to analyse the impact of disrupting their activities over time. ISO/TS 22317 gives detailed guidance. A good BIA delivers, for each business process Output Meaning Example finance, month end close Impact over time Financial, legal/regulatory, customer, reputational, safety impact at 1 h, 4 h, 1 day, 3 days, 1 week Day 1 late reporting; day 3 regulatory breach MTPD maximum tolerable period of disruption When impact becomes unacceptable 2 days MBCO minimum business continuity objective The reduced level of service acceptable during disruption Post invoices and payments; no reporting RTO Target time to resume, set safely below MTPD 8 hours RPO Maximum tolerable data loss 15 minutes of postings Dependencies People, sites, IT systems, suppliers, data SAP FI, banking interface, AD, network, two key staff remember Business sets the numbers, IT proves them MTPD and MBCO come from the business. RTO and RPO are derived from them and must be achievable by IT. If IT can't meet them, that's a funding or risk acceptance decision for the business, not a technical footnote. 2. Running a BIA in practice typical practice 1. Scope and sponsor an executive sponsor and a list of in scope business units. 2. Process inventory workshops or questionnaires with process owners finance, procurement, supply chain, HR, operations . 3. Impact rating a consistent scale e.g. 1–5 per impact type, per time interval. The same scale for every department, or results can't be compared. 4. Dependency mapping for each critical process, the applications, infrastructure, data, people and suppliers it needs. This is where IT joins map processes to applications , then applications to infrastructure services database, storage, network, identity . 5. Validate challenge outliers \"everything is critical\" is the usual first answer and get sign off from business leadership. 6. Translate to IT tiers group applications into recovery tiers with RTO/RPO targets. 3. The cost of downtime, roughly A simple model to make the trade off concrete Illustrative example if an ERP outage stops invoicing worth 2 million per day of cash flow financing cost of delay , idles 1,500 staff, and risks penalties after 24 hours, the BIA may show that an RTO of 4 hours instead of 24 hours avoids far more exposure than the extra DR cost. Or it may show the opposite then the business should consciously accept a longer RTO. 4. The DR cost curve Shorter RTO and RPO cost more, and the curve is steep near zero Strategy RPO RTO Relative cost Backup and restore offsite copies Hours to a day Days Low Cold site / cloud backup restore Hours 1–3 days Low–medium Warm standby replicated data, infrastructure partly running Minutes Hours Medium Hot standby replicated, running, orchestrated Seconds–minutes Minutes–hours High Active active / synchronous ~0 ~0 Highest; also application changes The architect's job is to place each tier at the right point on that curve, not to put everything at the top data guard design , srm deep dive . 5. The management system around it ISO 22301 ISO 22301 2019 is a management system standard with the familiar Plan Do Check Act structure Clause Content 4 Context Scope, interested parties, legal and regulatory requirements 5 Leadership Top management commitment, policy, roles 6 Planning Risks and opportunities, BC objectives 7 Support Resources, competence, awareness, communication, documentation 8 Operation BIA and risk assessment , strategies and solutions, plan"
   },
   {
+   "slug": "blade-design-operations",
+   "title": "Blade servers deep dive: enclosure-aware design, firmware and failures",
+   "group": "infra",
+   "summary": "Designing and running virtualisation on blades. Spreading clusters across enclosures with real arithmetic, power redundancy, how Virtual Connect behaves when an uplink fails, a firmware upgrade runbook, failure cases with diagnosis, retiring a blade estate, and interview answers.",
+   "years": "",
+   "order": 5.05,
+   "tags": [
+    "blade",
+    "c7000",
+    "failure domain",
+    "ha admission control",
+    "power redundancy",
+    "virtual connect",
+    "flexnic",
+    "smartlink",
+    "server profile",
+    "boot from san",
+    "firmware",
+    "spp",
+    "baseline",
+    "evacuation",
+    "refresh",
+    "interview"
+   ],
+   "words": 1579,
+   "text": " Deep dive for the hpe blade fujitsu HPE and Fujitsu chapter . The numbers below are illustrative and the practice is typical for the industry. The one fixed point from my own work is the scale 192 blades in two data centres carrying about 1,200 virtual machines project nonerp platform . 1. Spread the cluster, then check the arithmetic Sixteen half height bays invite a tidy mistake one sixteen host cluster per enclosure. An enclosure rarely fails completely, but a midplane fault, a bad firmware push or a power mistake affects all of it. 16 host cluster placed over Hosts lost with one enclosure Capacity lost Can HA restart everything? 1 enclosure 16 100% No 2 enclosures 8 50% Only if the cluster never runs above 50% 4 enclosures 4 25% Yes, with 25% reserved 8 enclosures 2 12.5% Yes, close to ordinary N+2 Set the software to match the hardware. vSphere HA doesn't know what an enclosure is. With four hosts per enclosure in a sixteen host cluster, reserve 25% in admission control. The default of tolerating one host reserves 6.25%, which leaves most of the affected machines unable to restart after an enclosure loss. Then place the pairs. Two domain controllers, or two nodes of a SQL cluster, need rules that keep them in different enclosures , not merely on different hosts. Use host groups per enclosure and VM to host rules, because a plain anti affinity rule only separates hosts vsphere design operations . 2. Power read the redundancy mode, not the number of supplies A chassis with six supplies can be run in different modes Mode Survives Usable from six 2,650 W supplies N+1 One failed supply 5 × 2,650 = 13.3 kW N+N feeds A and B Loss of a whole power feed 3 × 2,650 = 7.95 kW Example sixteen blades drawing 350 W each need 5.6 kW. Allow about 1 kW for fans, interconnects and management and the total is 6.6 kW. That fits N+N with 17% to spare. Swap in faster processors that draw 450 W and the total becomes 8.2 kW, over the N+N limit . The enclosure still runs, but it has quietly lost its protection against a failed feed. Check this before every blade upgrade, and check the rack circuit and cooling at the same time. 3. Virtual Connect in depth Virtual Connect sits between the blades and the data centre switches. To the network it looks like a host with many addresses, not like another switch, so it takes no part in spanning tree. Profiles. Each profile assigns MAC addresses, WWNs and network connections to a bay . When a blade dies, you insert a spare, power it on, and it takes over the identity. SAN zoning, LUN masking and DHCP reservations stay valid. With boot from SAN the replacement even starts the same operating system. That turns a hardware failure into a twenty minute swap. FlexNICs. One physical port is presented as up to four adapters with adjustable bandwidth, so management, vMotion, storage and VM traffic each get their own. With converged modules, one of the four can carry Fibre Channel over Ethernet or iSCSI. The failure to design for is an uplink loss that the server can't see Without SmartLink the internal link stays up while traffic goes nowhere, and ESXi has no reason to fail over. With it, the module drops the server facing port when all its uplinks are gone, and NIC teaming reacts at once. Test it by pulling the uplinks, not by reading the configuration. 4. Firmware the real risk in a blade estate Everything in the enclosure has firmware, and the parts must agree Onboard Administrator, Virtual Connect, iLO, system ROM, network and storage adapters, and the drivers in ESXi. Most serious blade incidents are combinations nobody tested. Runbook typical practice 1. Pick a baseline. One vendor tested bundle for the whole estate HPE publishes the Service Pack for ProLiant . Check it against the VMware compatibility guide for the exact adapter and driver. 2. Read the order of upgrade in the release notes. Management layer, interconnects and servers have dependencies, and the order isn't the same for every release. 3. Prove "
+  },
+  {
    "slug": "capacity-planning",
    "title": "Capacity planning and performance",
    "group": "practice",
@@ -885,27 +913,30 @@
   },
   {
    "slug": "hpe-blade-fujitsu",
-   "title": "Server hardware: HPE BladeSystem and Fujitsu modular servers",
+   "title": "HPE BladeSystem and Fujitsu modular servers",
    "group": "infra",
-   "summary": "Blade enclosures, Virtual Connect, modular x86 servers, firmware discipline and failure domains. The physical layer under the virtual one.",
+   "summary": "Chapter hub and quick recall. The physical layer under a 1,200-VM platform, why an enclosure is one machine as far as failure is concerned, and what blade thinking still teaches in a cloud era.",
    "years": "",
    "order": 5.0,
    "tags": [
     "hpe",
-    "blade",
+    "bladesystem",
     "c7000",
-    "synergy",
     "virtual connect",
-    "oneview",
+    "onboard administrator",
     "ilo",
+    "synergy",
+    "oneview",
     "fujitsu",
     "primergy",
+    "bx900",
+    "bx400",
     "irmc",
-    "x86",
-    "hardware"
+    "firmware",
+    "failure domain"
    ],
-   "words": 464,
-   "text": " The project nonerp platform non ERP platform ran on 192 HPE blade servers , and I also worked with Fujitsu modular servers . Knowing hardware well matters even in a cloud era it is how you reason about failure domains, firmware risk and real capacity. HPE BladeSystem in one picture Concept Why it matters Up to 16 half height blades per c7000 Density fewer cables, less rack space, shared power and cooling Virtual Connect Virtualises MAC/WWN addresses in server profiles , so a blade can be replaced without re zoning the SAN or changing network config Onboard Administrator / iLO Out of band management of enclosure and each server Shared midplane, power, interconnects The enclosure is a failure domain spread cluster hosts across enclosures HPE Synergy + OneView The successor generation composable infrastructure, templates via API Fujitsu modular servers Fujitsu's PRIMERGY family includes rack, tower, blade BX and multi node / scale out CX systems, managed with iRMC integrated Remote Management Controller and ServerView. Fujitsu also co developed and manufactured the SPARC M10/M12 servers that Oracle sold, which links this page to oracle sparc solaris . gap Interview the copy of me Which Fujitsu models did I run, for which workloads? PRIMERGY BX/CX, or the SPARC M12 that Fujitsu builds? One hardware incident firmware bug, Virtual Connect issue, failed midplane? and the lesson. Hardware discipline typical practice Firmware baselines run validated firmware/driver bundles HPE Service Pack for ProLiant matched to the hypervisor compatibility guide; upgrade enclosure by enclosure. Hardware compatibility list HCL check every component against the VMware/OS HCL before buying. Spares and support level 4 hour onsite support for production; a few spare blades for fast swap. Lifecycle plan refresh at end of support, typically 5–7 years; align with depreciation. remember Blades in one line Dense, shared, profiled. Dense racks, shared enclosure a failure domain , and server profiles that make the hardware replaceable. References HPE BladeSystem c7000 enclosure documentation hpe.com support https //support.hpe.com/ HPE Synergy and OneView hpe.com/synergy https //www.hpe.com/us/en/integrated systems/synergy.html Fujitsu PRIMERGY servers now sold by Fujitsu subsidiary Fsas Technologies fujitsu.com/primergy https //www.fujitsu.com/primergy "
+   "words": 745,
+   "text": " The project nonerp platform non ERP platform ran on 192 HPE blade servers across two data centres, and I also worked with Fujitsu modular servers . If all 192 were half height blades, they would fill exactly twelve c7000 enclosures. That is a useful way to see the platform not 192 servers, but about a dozen shared chassis on which 1,200 virtual machines depended. tip Go deeper blade design operations Blade design and operations covers enclosure aware cluster design with worked numbers, Virtual Connect in depth, the firmware runbook, failure cases and interview answers. Inside a c7000 enclosure Part What it does What to ask in a design review Blade Processors, memory, small local disk, mezzanine adapters Which mezzanine slot maps to which interconnect bay? Interconnect bays Switches, pass through or Virtual Connect modules Are they in redundant pairs, with separate uplinks? Virtual Connect Gives each bay a server profile with its network identity Who owns it, the server team or the network team? Onboard Administrator OA Manages the enclosure power, cooling, inventory, access to each blade's iLO Is there a second one? It is an option, not standard iLO Remote console and power for one server Is it on an isolated management network? Fujitsu's equivalent HPE Fujitsu PRIMERGY Large chassis c7000, 16 half height blades BX900 , 18 server blades Small chassis c3000, 8 half height blades BX400 , 8 server or storage blades Enclosure management Onboard Administrator Management blade MMB Server management iLO iRMC Virtual network identity Virtual Connect ServerView Virtual IO Manager Fleet software OneView ServerView, later Infrastructure Manager The ideas transfer almost one to one, which is the practical value of having used both. Fujitsu also designed the processor in the SPARC M12 , so one vendor name covers two very different worlds in my career sparc m12 xscf . That UNIX line has an end date Fujitsu announced in 2022 that it would stop selling UNIX servers in 2029 and end support in 2034 TechRadar https //www.techradar.com/news/fujitsu is ending its mainframe and unix services . Why blades won, and why many moved on Blades solved the problems of their time hundreds of cables, scarce rack space, and servers that took a week to connect. Their price was a shared fate and a vendor lock on every module in the chassis. Two things changed. Rack servers became dense enough that a few large hosts replaced a chassis, and 25/100 GbE reduced cabling to two or four links per server. HPE's follow on is Synergy , whose 12000 frame takes up to 12 half height or 6 full height compute modules specifications https //www.hpe.com/us/en/collaterals/collateral.c04815113.html and is driven by templates through OneView. GPU servers, with their power and cooling needs, have pushed new builds back to rack form. remember Dense, shared, profiled Dense saves space. Shared means one failure domain. Profiled means the identity belongs to the slot, not to the metal. gap Interview the copy of me Which Fujitsu models did I run, for which workloads? PRIMERGY BX/CX, or the SPARC M12 that Fujitsu builds? One hardware incident firmware bug, Virtual Connect issue, failed midplane? and the lesson. References HPE, BladeSystem c7000 Enclosure QuickSpecs copy hosted by a reseller andovercg.com https //andovercg.com/datasheets/hpe BladeSystem c7000 Enclosure c04128339.pdf HPE, Synergy 12000 Frame QuickSpecs hpe.com https //www.hpe.com/us/en/collaterals/collateral.c04815113.html Fujitsu, PRIMERGY BX2580 M2 system configurator blades per BX900 and BX400 chassis sp.ts.fujitsu.com https //sp.ts.fujitsu.com/dmsp/Publications/public/cnfgBX2580M2.pdf Fujitsu 2010 , PRIMERGY BX400 Opens Up Blade Computing fujitsu.com https //www.fujitsu.com/lu/about/resources/news/press releases/2010/Fujitsu s PRIMERGY BX400 Opens Up Blade Computing for.html "
   },
   {
    "slug": "interview-the-copy-of-me",
@@ -1327,25 +1358,92 @@
   },
   {
    "slug": "netbackup-backup",
-   "title": "Backup with Veritas NetBackup",
+   "title": "NetBackup and enterprise backup",
    "group": "infra",
-   "summary": "Master/primary, media servers, policies, storage units, deduplication and restore testing. Plus the 3-2-1-1-0 rule that guides modern backup design.",
+   "summary": "Chapter hub and quick recall. What backup is really for, how NetBackup's pieces fit together, and the rules that decide whether a restore works on the day it matters.",
    "years": "",
    "order": 11.0,
    "tags": [
     "netbackup",
     "veritas",
+    "cohesity",
     "backup",
     "restore",
-    "deduplication",
+    "policy",
+    "media server",
+    "primary server",
     "msdp",
+    "slp",
+    "air",
+    "rman",
     "ndmp",
-    "retention",
-    "ransomware",
-    "immutability"
+    "3-2-1-1-0",
+    "immutable"
    ],
-   "words": 447,
-   "text": " Veritas NetBackup protected both the non ERP estate and the SAP ERP platform I designed project erp migration . The estate held about 1 PB of backup at its peak, and I hold a Veritas NetBackup 9.1 Administration training certificate 2022 . Architecture Term Meaning Primary server formerly master Brain catalog of what was backed up, policies, schedules Media server Moves data from clients to storage Policy What clients, files , when schedule , where storage unit , how long retention Storage unit A target disk pool, tape library, cloud MSDP Media Server Deduplication Pool SLP Storage Lifecycle Policy backup → duplicate offsite → expire AIR Auto Image Replication to another NetBackup domain DR NDMP Protocol to back up NAS filers like NetApp Oracle backups For Oracle, NetBackup works with RMAN Recovery Manager full/incremental level 0/1 backups and archived redo logs. RMAN knows database consistency, so it is preferred over raw file copies. Design rules typical practice remember 3 2 1 1 0 3 copies of data, 2 different media, 1 offsite, 1 offline/immutable, 0 errors in tested restores. Define RPO per tier → it sets backup frequency and whether you need replication instead . Restore tests on a schedule; measure restore time against RTO. Immutability WORM storage, Object Lock, air gapped copies against ransomware, which now targets backup catalogs first. Protect the backup system itself catalog backup, separate credentials, MFA. gap Interview the copy of me How was SAP/Oracle backup designed RMAN schedules, retention, offsite ? Largest restore I ever ran, and how long it took. Did we move from tape to disk/dedupe or cloud during my time? References NetBackup Administrator's Guide, Volume I v11.2; NetBackup documentation now hosted by Cohesity, which acquired Veritas's data protection business in 2024 docs.cohesity.com https //docs.cohesity.com/docs/netbackup/11.2/18716246 172770690 0 CISA, StopRansomware Guide offline, encrypted backups; test restores cisa.gov https //www.cisa.gov/stopransomware/ransomware guide Oracle Database Backup and Recovery User's Guide RMAN docs.oracle.com https //docs.oracle.com/en/database/oracle/oracle database/19/bradv/index.html "
+   "words": 697,
+   "text": " NetBackup was part of the SAP ERP infrastructure I designed project erp migration , and the wider estate held about 1 PB of backup at its peak project bcp chargeback . I completed a NetBackup 9.1 administration course in 2022. Nobody buys backup. They buy the ability to undo a bad day. Every design choice in this chapter comes back to one question how long until the business has its data again, and how old will that data be? This chapter Part Page What you get 1 netbackup internals How NetBackup works and how to size it Job flow, the catalog, deduplication, VMware, Oracle and NAS methods, a worked sizing 2 netbackup operations Running it and recovering with it Daily checks, status codes, restore commands, catalog recovery, ransomware hardening, interview answers Backup, replication and snapshots do different jobs Failure Snapshot on the same array Replication or standby Backup copy Someone deletes a table Yes, if one is recent No , the delete is replicated too Yes Array destroyed No Yes Yes, slower Data centre lost No Yes Yes, if a copy is offsite Ransomware with admin rights Only if the snapshots are locked No, it copies the damage Yes, if the copy is immutable \"We need last March\" No No Yes A platform needs all three. Replication gives a short recovery time, snapshots give quick small recoveries, and backup is the only one that covers time travel and malice bcp dr fundamentals . The pieces Piece In plain words Primary server formerly master The brain. It decides what runs and remembers where everything is Media server The muscle. Data flows through it to storage Client The machine being protected Policy What, when, where to, and how long to keep Catalog The memory. Without it, a pool full of backups is a pool of unlabelled fragments MSDP The deduplicating disk pool SLP storage lifecycle policy A chain back up, copy offsite, expire AIR Auto Image Replication Copies images and their catalog entries to another NetBackup domain remember 3 2 1 1 0 3 copies, 2 kinds of storage, 1 offsite, 1 offline or immutable, 0 errors in a tested restore. The zero is the only digit that proves anything. What has changed around the product Cohesity completed its combination with Veritas's data protection business in December 2024 , so NetBackup is now a Cohesity product and its documentation has moved to docs.cohesity.com. The architecture on these pages carries over, and version numbers in commands and guides should be checked against the release you run. gap Interview the copy of me How was SAP/Oracle backup designed RMAN schedules, retention, offsite ? Largest restore I ever ran, and how long it took. Did we move from tape to disk/dedupe or cloud during my time? References Cohesity, NetBackup Administrator's Guide, Volume I docs.cohesity.com https //docs.cohesity.com/docs/netbackup/11.2/18716246 172770690 0 Cohesity 10 December 2024 , press release on completing the combination with Veritas's data protection business cohesity.com https //www.cohesity.com/press/cohesity becomes worlds largest data protection provider after completing combination with veritas enterprise data protection business/ CISA, StopRansomware Guide cisa.gov https //www.cisa.gov/stopransomware/ransomware guide NIST SP 800 34 Rev. 1, Contingency Planning Guide for Federal Information Systems csrc.nist.gov https //csrc.nist.gov/pubs/sp/800/34/r1/upd1/final "
+  },
+  {
+   "slug": "netbackup-internals",
+   "title": "NetBackup deep dive 1: how it works inside, and how to size it",
+   "group": "infra",
+   "summary": "From schedule to stored fragment. The job flow, what the catalog holds, how MSDP deduplication works and what it needs, the right method for VMware, Oracle and NAS, lifecycle policies, and a worked sizing of capacity, memory, backup window and restore time.",
+   "years": "",
+   "order": 11.1,
+   "tags": [
+    "netbackup",
+    "nbpem",
+    "nbjm",
+    "nbrb",
+    "bpbrm",
+    "bptm",
+    "catalog",
+    "msdp",
+    "deduplication",
+    "fingerprint",
+    "accelerator",
+    "changed block tracking",
+    "transport mode",
+    "oracle intelligent policy",
+    "rman",
+    "ndmp",
+    "slp",
+    "air",
+    "sizing",
+    "backup window"
+   ],
+   "words": 1500,
+   "text": " Part 1 of the netbackup backup NetBackup chapter . Next netbackup operations running it and recovering with it . This page describes the product in general, from its documentation and common practice. It isn't a description of any employer's configuration. 1. Life of a backup job The names in the logs map onto this picture. On the primary, nbpem decides what is due, nbjm runs the job and nbrb hands out resources. On the media server, bpbrm manages the backup while bptm or bpdm for some disk types moves the data. On the client, bpbkar reads the files. That map is how you troubleshoot. Queued means the resource broker is waiting for something look at storage units, concurrent job limits and drives. Active but slow means the data path look at client read speed, the network, then the pool. Failed at once is usually name resolution, ports or certificates. 2. The catalog The catalog has a relational database configuration, media, storage and the image database which file is in which backup . It is the most valuable small data set in the data centre, and three rules follow 1. Protect it with its own policy , to storage that doesn't depend on the primary server. 2. Keep the disaster recovery file and the passphrase outside the platform. The passphrase isn't stored in the catalog backup. Without it, the identity information in the recovery package can't be opened netbackup operations . 3. Watch its growth. Millions of small files with long retention make the catalog large and its own backup slow. 3. Deduplication with MSDP The media server deduplication pool cuts data into segments, computes a fingerprint for each, and stores a segment only if its fingerprint is new. Every backup is then a list of references into a shared pool. Where duplicates are removed Effect Good for At the client Only new segments cross the network; costs client CPU Remote sites, slow links At the media server Full stream crosses the LAN; clients stay light Busy application servers What it needs. The planning guide advises at least 1 GB of RAM per TB of deduplication pool, since the fingerprint index has to stay in memory memory considerations https //docs.cohesity.com/docs/netbackup/9.0/21414900 146141073 0/v147592427 146141073 . An undersized server works well while the pool is young and slows down as it fills. What defeats it. Data that is already compressed or encrypted looks unique every time. Turn off database level backup compression when writing to a deduplicating pool, and expect poor ratios from media files and encrypted databases. What it risks. Hundreds of backups can share one segment, so a damaged segment damages all of them. That is why a second copy in a separate pool isn't optional. Accelerator goes a step further. It tracks which files or blocks changed, sends only those, and still produces an image that restores as a full backup. It shortens windows most where little changes. 4. The right method for each workload VMware NetBackup asks vCenter for a snapshot, reads the virtual disks through a transport mode , and then removes the snapshot. No agent is needed inside the VM for a crash or file consistent image. Transport Path Note SAN Backup host reads the LUN directly Fast; the backup host must see the datastore LUNs HotAdd A proxy VM attaches the disks Good when the backup host is virtual NBD / NBDSSL Through the ESXi management network Simplest; uses host management bandwidth Changed Block Tracking lets an incremental read only changed blocks. The common trouble is a snapshot left open on a busy VM. It grows, and its later removal can stun the machine vsphere internals . Limit concurrent jobs per datastore, and alert on snapshots older than a day. Oracle NetBackup supplies the storage and RMAN does the work, because RMAN understands blocks, consistency and redo oracle rman backup . Approach Who writes the script Choose when Oracle Intelligent Policy NetBackup generates it from a list of registered instances Many similar databases; the backup t"
+  },
+  {
+   "slug": "netbackup-operations",
+   "title": "NetBackup deep dive 2: daily operations, restores and catalog recovery",
+   "group": "infra",
+   "summary": "The morning routine with real commands, the status codes worth knowing by heart, restoring files, VMs and Oracle databases, rebuilding after the primary server is lost, hardening against ransomware, a restore-test programme, and interview answers.",
+   "years": "",
+   "order": 11.2,
+   "tags": [
+    "netbackup",
+    "bpdbjobs",
+    "bperror",
+    "bpimagelist",
+    "nbstlutil",
+    "nbdevquery",
+    "status code",
+    "restore",
+    "bprestore",
+    "rman restore",
+    "catalog recovery",
+    "bprecover",
+    "dr package",
+    "passphrase",
+    "ransomware",
+    "worm",
+    "restore test",
+    "interview"
+   ],
+   "words": 1412,
+   "text": " Part 2 of the netbackup backup NetBackup chapter . Previous netbackup internals how it works inside . Typical practice, with commands from the product's reference guides. On UNIX and Linux most of them live in /usr/openv/netbackup/bin/admincmd and /usr/openv/volmgr/bin . 1. The morning routine Read the result by business service , not by job. \"98% success\" sounds healthy, and it hides the case where the failing 2% is the same finance database five nights running. The useful daily report has one line per critical system last good backup, last good offsite copy, age against the RPO . 2. Status codes worth knowing Code Meaning Where to look first 0 Success 1 Partially successful some files were skipped Which files. An open database file skipped every night is a silent failure 6 The backup failed to back up the requested files For Oracle, the RMAN output , not the NetBackup log 13 File read failed Client disk, network drop, snapshot problems 24 Socket write failed Network path, MTU, firewall idle timeout 58 Can't connect to client Name resolution both ways, ports, client service 59 Access to the client was not allowed The client doesn't list this server 96 Unable to allocate new media Scratch tapes, volume pool 129 Disk storage unit is full Expiry, SLP backlog, pool sizing 156 Snapshot error VMware snapshot, VSS writer, datastore space tip Status 1 deserves attention Teams learn to ignore it because it is yellow and not red. Review the skipped files once per client and exclude what doesn't matter. From then on, a 1 means something. 3. Restores Files. Look first, then restore beside the original instead of over it. C is the client the backup came from, D the client it goes to, and t 0 means a standard UNIX policy Windows is 13 . A virtual machine. Restore under a new name with the network disconnected , check it, and only then connect it. Two machines with the same name and address on one network turn a recovery into a second incident. For a single file or an urgent start, use single file restore or instant recovery before moving a whole VM. Oracle. The database drives the restore and NetBackup answers RMAN's requests. To restore on a different host, the primary server must be told that this host may read the other client's images. That permission is refused by default. Set it up, and test it, before the disaster. 4. When the primary server itself is gone This is the recovery everyone assumes someone else has practised. The outline, from the troubleshooting guide https //docs.cohesity.com/docs/netbackup/11.1/15179611 170206765 0/v95648223 170206765 1. Install the same NetBackup version , with the same server name, and supply the disaster recovery package and its passphrase during installation. 2. Configure access to the storage that holds the catalog backup. Run no client backups before the catalog is back. 3. Run bprecover wizard and give it the path of the disaster recovery file. 4. Recover the whole catalog, then set the passphrase again . It isn't restored with the catalog. 5. Protect media that hold images newer than the recovered catalog, so that nothing overwrites backups the catalog no longer knows about. 6. Restart services, renew host certificates, reapply configuration changed since the catalog backup. 7. Start restoring business systems, in the order the impact analysis sets. Keep three things outside the backup system and outside the directory it depends on the DR file, the passphrase, and the installation media with licence details. If the passphrase sits in a password vault that runs on a VM protected by NetBackup, you have built a circle. 5. Attackers go for the backups first Weak point Control Backup servers joined to the production domain Separate identity, multi factor login, no daily admin accounts An administrator can expire images Immutable WORM pool or Object Lock in compliance mode s3 operations security Someone shortens retention or disables a policy quietly Alert on configuration changes; require a second"
   },
   {
    "slug": "nis2-dora-compliance",
@@ -2604,25 +2702,59 @@
    "text": " My automation background is vrealize automation vRealize blueprints that cut VM provisioning time by 87%. Most Nordic platform teams express the same idea in Terraform or its open source fork OpenTofu . This page is the bridge. gap Interview the copy of me Have I written Terraform or Bicep/ARM for the Azure work? Which resources, and was it run from a pipeline? The core idea You describe the desired state in code; the tool computes the difference from reality and applies it. Concept What it means vRealize analogy Provider Plugin that talks to an API azurerm, aws, vsphere, kubernetes Endpoint / integration Resource One managed object VM, subnet, bucket Blueprint component Module Reusable package of resources with inputs/outputs Blueprint State Terraform's record of what it manages vRA deployment records Plan Preview of changes Request preview Drift Reality changed outside the code Day 2 manual changes remember P R A Plan, Review, Apply Never apply from a laptop. Plan in CI, review the plan in a pull request, apply from the pipeline with a locked remote state. Practices platform teams use typical practice 1. Remote state Azure Storage, S3 + locking with access tightly controlled; state can contain secrets. 2. Small state files per environment and component, to limit blast radius and speed up plans. 3. Versioned modules in a private registry; consumers pin versions. 4. Policy as code Open Policy Agent, Sentinel, Azure Policy to block e.g. public storage accounts. 5. Drift detection with a scheduled plan ; alert when it's not empty. 6. No secrets in code pull from Key Vault / Secrets Manager at apply time. Terraform or OpenTofu? In August 2023 HashiCorp moved Terraform from the open source MPL 2.0 licence to the Business Source Licence. The community forked the last open version as OpenTofu , now hosted by the Linux Foundation. IBM completed its acquisition of HashiCorp in 2025. For most users the language HCL and workflow are the same; the choice is about licence and governance. Azure only shops may also use Bicep . References HashiCorp, Terraform documentation developer.hashicorp.com https //developer.hashicorp.com/terraform/docs OpenTofu documentation opentofu.org https //opentofu.org/docs/ Microsoft, Terraform on Azure learn.microsoft.com https //learn.microsoft.com/en us/azure/developer/terraform/ Morris, K. 2020 . Infrastructure as Code , 2nd ed. O'Reilly. "
   },
   {
-   "slug": "vdi-horizon",
-   "title": "VDI with VMware Horizon",
+   "slug": "vdi-design-operations",
+   "title": "VDI deep dive: sizing, protocols, images, security and slow logons",
    "group": "infra",
-   "summary": "Virtual desktops, how Horizon brokers them, persistent vs non-persistent pools, and why storage IOPS decide whether users are happy.",
+   "summary": "The engineering behind a good virtual desktop. A worked sizing for 300 desktops, Horizon scale limits, the display protocol and port map, golden-image practice, finding out why logon is slow, protecting source code, recovery planning, and interview answers.",
+   "years": "",
+   "order": 3.1,
+   "tags": [
+    "vdi",
+    "sizing",
+    "cpu ready",
+    "login storm",
+    "boot storm",
+    "iops",
+    "blast",
+    "pcoip",
+    "ports",
+    "golden image",
+    "instant clone",
+    "fslogix",
+    "dynamic environment manager",
+    "app volumes",
+    "gpo loopback",
+    "clipboard",
+    "usb redirection",
+    "data loss prevention",
+    "interview"
+   ],
+   "words": 1649,
+   "text": " Deep dive for the vdi horizon virtual desktop chapter . Numbers are illustrative and show the method. Practice is typical for the industry. 1. Sizing 300 developer desktops Assume 4 vCPU, 16 GB and 100 GB of disk each, on hosts with two 24 core processors. Three lessons sit in those lines Memory, not CPU, sets the host size. Don't overcommit memory for desktops that hold unsaved work. The ratio of 6 vCPU per core is an assumption to test. Watch CPU Ready . As a working rule, above about 5% per vCPU people start to feel it. Developers who compile code need a lower ratio than office users. Desktops write more than they read once they are running, the reverse of boot. Size storage for writes and for latency. The login storm. If 300 people log on within 30 minutes, that is ten a minute. With a logon taking 45 seconds of heavy work, seven or eight are in progress at any moment, which is manageable. After an outage all 300 return within five minutes sixty a minute, and 45 at once . Size for the return after an outage, not for a normal morning. Scale limits to remember From Omnissa's architecture guide https //techzone.omnissa.com/resource/horizon architecture Component Guidance One Connection Server Up to 4,000 sessions, or 2,000 when display traffic is tunnelled through it One pod Up to 7 Connection Servers and 20,000 active sessions One vCenter Server 20,000 instant clones or 4,000 full clones Standard gateway appliance About 2,000 sessions At 300 desktops no limit is close. The reason for two Connection Servers and two gateways is availability, not load. All Connection Servers of a pod must be in one data centre, so a second site means a second pod. 2. Protocol and ports From To Port For Internet client Gateway TCP 443, optional UDP 443 Logon Internet client Gateway TCP/UDP 8443 or 443 Blast display Gateway Connection Server TCP 443 Logon Gateway or internal client Desktop TCP/UDP 22443 Blast display Gateway or internal client Desktop TCP/UDP 4172 PCoIP, if used Gateway or internal client Desktop TCP 32111, 9427 USB; drives, multimedia, printing Source Network Ports in Horizon 8 https //techzone.omnissa.com/resource/network ports horizon 8 . Close what you don't use. A port kept shut is a stronger control than a policy setting. UDP matters on poor links. TCP must resend a lost packet and hold back everything behind it, so 1–2% loss makes a desktop feel sticky. Blast over UDP copes far better. If home users complain and office users don't, check whether UDP is blocked and Blast has quietly fallen back to TCP. Affinity in the load balancer. The display connection must arrive at the same gateway that authenticated the user, otherwise the gateway drops it. This is the classic fault after adding a second gateway half of all sessions fail, apparently at random. Latency has a floor. A Carnegie Mellon study of thin clients rated a total response under 150 ms as crisp, and found it noticeable to annoying from there up to a second Tolia et al., 2006 https //www.pdl.cmu.edu/ftp/associated/tolia06 ieee.pdf . The network round trip is only part of that total, so practitioners aim for well under 100 ms on the wire. No setting repairs distance, so place desktops near their users or near their data, and decide which matters more. 3. Golden images An image is software and deserves the same discipline 1. Build from a script , not from last year's image. Hand changed images collect faults nobody can explain. 2. Order the agents hypervisor tools first, then the Horizon agent, then others, following the product's documentation for that release. 3. Optimise with the vendor's tool. Remove scheduled tasks and background services that would run on 300 machines at the same second. 4. Keep it small. Applications that change often belong in a separate layer or package. 5. Snapshot with a version name , test with a pilot pool, then schedule the change for the whole pool. 6. Keep the previous snapshot. Rollback is then a pool change of minutes. With instant "
+  },
+  {
+   "slug": "vdi-horizon",
+   "title": "Virtual desktops with VMware Horizon",
+   "group": "infra",
+   "summary": "Chapter hub and quick recall. What VDI is for, how Horizon connects a person to a desktop, dedicated versus floating pools, and what growing from 30 to 300 desktops changes.",
    "years": "",
    "order": 3.0,
    "tags": [
     "vdi",
     "horizon",
+    "omnissa",
     "virtual desktop",
     "connection server",
-    "uag",
+    "unified access gateway",
+    "blast",
+    "pcoip",
+    "dedicated",
+    "floating",
     "instant clone",
-    "persistent",
-    "boot storm",
-    "omnissa"
+    "full clone"
    ],
-   "words": 460,
-   "text": " Virtual Desktop Infrastructure VDI runs users' desktops as VMs in the data center and streams the screen to any device. I launched a stable VDI service on the project nonerp platform non ERP platform and later scaled it ten times, from 30 to 300 dedicated desktops , so developers could work on proprietary code that never left the data center project itsm private cloud . Persistent vs non persistent Dedicated persistent Floating non persistent User gets The same VM every time; installs survive A fresh VM from a golden image each login Good for Developers, power users with custom tools Task workers, call centres, labs Storage Higher full disks per user Lower clones + profile management Patching Per VM or tooling Update the golden image once Developers usually need persistent desktops, which is consistent with the \"dedicated desktops\" on my CV. What makes VDI succeed typical practice IOPS, not capacity boot storms and login storms everyone at 8 am hit storage hard. All flash or flash caching is now the norm. Right size vCPU/RAM per persona, and watch CPU ready time on hosts. Profile and app management Dynamic Environment Manager, App Volumes for non persistent pools. Security disable clipboard, USB and drive redirection where data must stay inside; segment the network. User experience monitoring login time and protocol latency are the KPIs users feel. remember VDI pain = \"the 3 L's\" Login storms, Latency, Licensing. Solve the first with flash, the second with protocol tuning and proximity, the third early in the business case. Industry context Broadcom sold VMware's End User Computing division Horizon, Workspace ONE to KKR in 2024; it now operates as Omnissa . Horizon is the same product under a new owner. gap Interview the copy of me Why did demand jump from 30 to 300? Who were the users? How did we handle storage performance at 300 desktops? Which redirection policies did we lock down to protect code? References Omnissa Horizon documentation docs.omnissa.com https //docs.omnissa.com/ KKR completes acquisition of VMware EUC Omnissa , July 2024 omnissa.com https //www.omnissa.com/ "
+   "words": 775,
+   "text": " I launched a VDI service on the project nonerp platform non ERP platform and later scaled it from 30 to 300 dedicated desktops , so that developers could work on proprietary code that never left the data centre project itsm private cloud . Virtual desktop infrastructure runs each person's desktop as a virtual machine and sends only pixels to the device in front of them. It is worth its cost for one of three reasons data must not leave , people work from devices you don't control , or the same desktop must be rebuilt perfectly every day . If none applies, a managed laptop is cheaper and nicer to use. tip Go deeper vdi design operations VDI design and operations has the sizing arithmetic, the protocol and port map, golden image practice, a guide to slow logons, security controls and interview answers. How a person reaches a desktop Two connections matter the first decides who you are and what you get , the second carries the screen . Most \"I can log in but I get a black screen\" calls are the second one being blocked by a firewall. From inside the office, the display session normally goes straight from the device to the desktop, so a Connection Server restart doesn't disconnect people who are already working. Dedicated or floating Dedicated Floating The user gets The same machine every time Any free machine, reset after use Suits Developers, people with special tools Call centres, training rooms, standard office work Built as Usually full clones Instant clones from a golden image Patching Each machine, like a fleet of PCs Replace the image once Main cost Storage and per desktop care Work on images, profiles and applications Backup Needed, since user state lives inside Not needed; protect the image and the profiles Developers generally need dedicated desktops, because their tool chains and local state don't survive a nightly reset. The operational consequence is easy to miss 300 dedicated desktops are 300 individual PCs to patch , only in a better building. What changes from 30 to 300 At 30 At 300 Spare capacity on a server cluster is enough Desktops need their own cluster; they disturb servers and are licensed differently Everybody logs in when they like A login storm at 08 00 is a design input Images are fixed by hand Images are versioned, tested and rolled back One Connection Server At least two, load balanced, with their own recovery plan Problems arrive by phone Login time and session latency are measured remember Three L's of VDI pain Login storms, Latency, Licensing. Storage and profiles answer the first, distance and protocol the second, and an early business case the third. Who owns the product now Broadcom sold VMware's End User Computing business to KKR in 2024, and it now trades as Omnissa . Horizon continues under that name, with documentation at docs.omnissa.com. The hypervisor underneath stayed with Broadcom, so a Horizon renewal today can mean two vendors and two negotiations vmware broadcom changes . gap Interview the copy of me Why did demand jump from 30 to 300? Who were the users? How did we handle storage performance at 300 desktops? Which redirection policies did we lock down to protect code? References Omnissa Tech Zone, Horizon 8 Architecture techzone.omnissa.com https //techzone.omnissa.com/resource/horizon architecture Omnissa Tech Zone, Network Ports in Horizon 8 techzone.omnissa.com https //techzone.omnissa.com/resource/network ports horizon 8 Omnissa, product documentation docs.omnissa.com https //docs.omnissa.com/ "
   },
   {
    "slug": "vera-interview",
@@ -3034,6 +3166,10 @@
   },
   {
    "source": "ad-internals",
+   "target": "vdi-design-operations"
+  },
+  {
+   "source": "ad-internals",
    "target": "windows-clustering-hybrid-identity"
   },
   {
@@ -3059,6 +3195,10 @@
   {
    "source": "ad-operations-security",
    "target": "splunk-observability"
+  },
+  {
+   "source": "ad-operations-security",
+   "target": "vdi-design-operations"
   },
   {
    "source": "ad-operations-security",
@@ -3462,6 +3602,10 @@
   },
   {
    "source": "bcp-dr-fundamentals",
+   "target": "vdi-design-operations"
+  },
+  {
+   "source": "bcp-dr-fundamentals",
    "target": "vmware-srm"
   },
   {
@@ -3479,6 +3623,10 @@
   {
    "source": "bia-dr-strategy",
    "target": "dr-test-playbook"
+  },
+  {
+   "source": "bia-dr-strategy",
+   "target": "netbackup-internals"
   },
   {
    "source": "bia-dr-strategy",
@@ -3515,6 +3663,50 @@
   {
    "source": "bia-dr-strategy",
    "target": "windows-clustering-hybrid-identity"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "capacity-planning"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "hpe-blade-fujitsu"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "oracle-licensing"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "procurement-vendor-management"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "project-nonerp-platform"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "risk-management"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "san-fibre-channel"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "vmware-broadcom-changes"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "vsphere-design-operations"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "vsphere-internals"
   },
   {
    "source": "capacity-planning",
@@ -3554,6 +3746,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "netbackup-internals"
+  },
+  {
+   "source": "capacity-planning",
    "target": "project-bcp-chargeback"
   },
   {
@@ -3579,6 +3775,10 @@
   {
    "source": "capacity-planning",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "vdi-design-operations"
   },
   {
    "source": "capacity-planning",
@@ -3998,6 +4198,10 @@
   },
   {
    "source": "dr-patterns-ransomware",
+   "target": "netbackup-operations"
+  },
+  {
+   "source": "dr-patterns-ransomware",
    "target": "oracle-data-guard"
   },
   {
@@ -4023,6 +4227,10 @@
   {
    "source": "dr-test-playbook",
    "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "dr-test-playbook",
+   "target": "netbackup-operations"
   },
   {
    "source": "dr-test-playbook",
@@ -4290,6 +4498,10 @@
   },
   {
    "source": "gpu-infrastructure",
+   "target": "vdi-design-operations"
+  },
+  {
+   "source": "gpu-infrastructure",
    "target": "vllm-internals-tuning"
   },
   {
@@ -4375,6 +4587,10 @@
   {
    "source": "itil-incident-problem-change",
    "target": "netapp-operations"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "netbackup-operations"
   },
   {
    "source": "itil-incident-problem-change",
@@ -4746,6 +4962,10 @@
   },
   {
    "source": "netapp-ontap",
+   "target": "netbackup-internals"
+  },
+  {
+   "source": "netapp-ontap",
    "target": "object-storage-s3"
   },
   {
@@ -4838,6 +5058,14 @@
   },
   {
    "source": "netbackup-backup",
+   "target": "netbackup-internals"
+  },
+  {
+   "source": "netbackup-backup",
+   "target": "netbackup-operations"
+  },
+  {
+   "source": "netbackup-backup",
    "target": "object-storage-s3"
   },
   {
@@ -4887,6 +5115,42 @@
   {
    "source": "netbackup-backup",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "netbackup-internals",
+   "target": "netbackup-operations"
+  },
+  {
+   "source": "netbackup-internals",
+   "target": "oracle-rman-backup"
+  },
+  {
+   "source": "netbackup-internals",
+   "target": "s3-internals"
+  },
+  {
+   "source": "netbackup-internals",
+   "target": "snapmirror-dr"
+  },
+  {
+   "source": "netbackup-internals",
+   "target": "storage-fundamentals"
+  },
+  {
+   "source": "netbackup-internals",
+   "target": "vsphere-internals"
+  },
+  {
+   "source": "netbackup-operations",
+   "target": "oracle-rman-backup"
+  },
+  {
+   "source": "netbackup-operations",
+   "target": "s3-operations-security"
+  },
+  {
+   "source": "netbackup-operations",
+   "target": "sla-slo-kpi"
   },
   {
    "source": "nis2-dora-compliance",
@@ -5738,6 +6002,10 @@
   },
   {
    "source": "storage-fundamentals",
+   "target": "vdi-design-operations"
+  },
+  {
+   "source": "storage-fundamentals",
    "target": "vmware-vsphere"
   },
   {
@@ -5753,12 +6021,32 @@
    "target": "vrealize-automation"
   },
   {
+   "source": "vdi-design-operations",
+   "target": "vdi-horizon"
+  },
+  {
+   "source": "vdi-design-operations",
+   "target": "vsphere-design-operations"
+  },
+  {
+   "source": "vdi-design-operations",
+   "target": "vsphere-internals"
+  },
+  {
+   "source": "vdi-design-operations",
+   "target": "zero-trust-security"
+  },
+  {
    "source": "vdi-horizon",
    "target": "vmware-broadcom-changes"
   },
   {
    "source": "vdi-horizon",
    "target": "vmware-vsphere"
+  },
+  {
+   "source": "vdi-horizon",
+   "target": "vsphere-internals"
   },
   {
    "source": "vdi-horizon",
