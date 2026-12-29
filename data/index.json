@@ -1689,6 +1689,86 @@
    "text": " I have worked with Oracle SuperCluster , a cabinet in which Oracle combined its own processors, storage, network and software. It is called an engineered system you don't choose parts that should work together, you buy the result. Inside the cabinet Part Role SPARC servers M7 or M8 processors Run databases and applications on Solaris, separated in domains sparc ldoms Exadata storage servers Computers with disks that understand database questions InfiniBand Fast internal network for storage and for the RAC cluster ZFS storage appliance Ordinary file shares and system disks What made it different from Exadata was the first line. Exadata runs databases only. A SuperCluster can take the SAP application servers in as well, next to their database. The idea worth understanding Take a table of 1 TB and a question that needs 1 GB of it. The slowest thing in a large report is usually moving data that nobody needs. An Exadata cell knows Oracle's data format, so it applies the WHERE condition where the disk is . This changes design habits. An index that was vital elsewhere may be useless here, or may even harm, because it makes the database read single blocks when it could scan. It helps large scans and does little for a system that fetches single rows by key. SAP's daily transactions are mostly of the second kind and gain from flash cache instead. Its reports are of the first. The mechanism is explained in exadata smart scan . One machine, many tenants Domains divide the processors with hard walls, which has two uses. A badly behaved application can't take the database's processors. And Oracle accepts such domains as hard partitions , so you license the cores of the database domain, not the entire server oracle licensing . Illustrative. Storage cells need their own Exadata software licence. What you gain, what you give Gain Price Weeks instead of months to install You buy in steps of a cabinet One vendor to call, with no argument about whose fault it is One vendor to negotiate with Tested combinations of firmware and software Patches arrive as one large bundle, planned quarterly Database speed that is hard to copy Skills that are rare on the market The patch bundle deserves attention before purchase. It touches storage cells, network, servers and domains. It can be done in a rolling way, and it still takes a team several long evenings. If your organisation can't grant those evenings, an engineered system slowly becomes an unpatched one. Life after the last delivery SuperCluster M8 was the last generation. Sales ended in June 2019 , and five years of premier support after that lead to June 2024 according to an Oracle ACE's account of the notice https //ermanarslan.blogspot.com/2024/03/oracle supercluster m8 end of life eol.html . Check your own contract for exact dates. SPARC servers as such have a separate and longer timeline oracle sparc solaris . Where to Keeps Costs Exadata on site, or in the cloud Smart Scan and database features Data must change byte order from SPARC to x86; applications need another home SPARC servers with ordinary storage Solaris, all applications Smart Scan is lost; test the reports first x86 with Linux Nothing by itself; most freedom afterwards A real migration sparc to x86 migration SAP S/4HANA The business process Leaves Oracle Database altogether One detail catches teams who choose the second or third path. Hybrid Columnar Compression works only on Oracle's own storage. A database compressed from 40 TB to 8 TB needs its 40 TB back elsewhere, both as space and as hours of conversion. remember Buy the result, marry the vendor An engineered system is fast because it is closed, and hard to leave for the same reason. gap Interview the copy of me Which SuperCluster generation, and what ran on it SAP DB? other Oracle DBs? ? How was full stack patching handled, and how often? Database domain vs application domain layout we used. References Oracle, SuperCluster documentation docs.oracle.com https //docs.oracle.com/cd"
   },
   {
+   "slug": "pm-difficult-situations",
+   "title": "Project management deep dive 3: difficult situations and interview questions",
+   "group": "practice",
+   "summary": "What to do when a project is late, when more people make it later, when nobody decides, when two teams fight, and when it should be stopped. With calculations, words you can use, and nine interview questions answered in full.",
+   "years": "",
+   "order": 1.3,
+   "tags": [
+    "project recovery",
+    "brooks law",
+    "escalation",
+    "conflict",
+    "premortem",
+    "go no-go",
+    "sunk cost",
+    "stopping a project",
+    "handover",
+    "lessons learned",
+    "sponsor",
+    "interview",
+    "leadership",
+    "reporting bad news"
+   ],
+   "words": 1932,
+   "text": " Part 3 of the project management pmp project management chapter . Previous pm money change money, contracts and change . Methods are written for projects that go well. You are paid for the others. This page is typical practice, and its cases are invented. My own stories belong in the box at the end. 1. The project is late The first instinct is to work harder. The first step is to find out what is true. There are only five levers, and each has its price Lever Works when Price Deliver less at first Something can come later without harm A conversation with the business. Usually the best lever Overlap work Tasks are only loosely linked Rework if the first one changes Pay for speed The critical path can be bought shorter pm schedule Money Add people Work divides easily, and early See below Move the date The date was only a wish Trust, once. Twice is expensive Overtime isn't on the list. It works for two or three weeks. After that you pay with mistakes, and at a cutover those are the most expensive thing you can buy. Move the date once. A project that slips by a week, six times, destroys more confidence than one that slips by eight weeks one time. So the new date must be one that you would bet on, with the 80% line and not the 50% line. 2. Why more people can make it later Brooks https //courses.cs.duke.edu/compsci408/fall16/readings/mythical man month.pdf said it in 1975 adding manpower to a late software project makes it later. Calculate it once and you will believe it. Five people have four weeks of work left, so 20 person weeks. You add three. For two weeks the new ones produce nothing, and each takes half the time of an experienced colleague. Three people's salaries bought one day . And if finding them takes a week, you lost. One reason is communication. The number of pairs who must understand each other grows much faster than the team People Pairs n × n − 1 ÷ 2 5 10 8 28 20 190 Extra people do help when the work can be cut cleanly ten sites to equip, 400 servers to move, a night shift for testing. Then every newcomer needs the runbook and not the history . 3. Nobody decides Three departments must agree on a cutover weekend. Each has a good reason for another one. Weeks pass. What usually helps is changing the form of the question 1. Name one decider. If the charter doesn't, ask the sponsor to. 2. Bring a recommendation , not a question. \"I propose 14 November. The alternatives are the 21st, which costs one more week of rent, and January, which means closing the year on the old system.\" 3. Give silence a meaning. \"Without objection by Thursday noon, I book the 14th.\" Use this only for steps you may decide yourself, and never for consent that somebody must give. 4. Show the price of waiting , for each week, in money. tip Escalation is not betrayal Escalate the problem and not the person, and tell the person first. \"We see it differently and need a decision by Friday. I would like us to go to Anna together. Is this summary fair to your side?\" After this sentence most conflicts are half solved, because the other side has read their own argument, fairly written. 4. Two teams, one fault The application is slow in the test. The database team blames the storage and the storage team blames the network. Each shows a green graph. Don't act as the judge. Change the object a single measured transaction, from the click to the disk, with the time each part takes. Put both teams in one room in front of one timeline. The argument about guilt becomes a question of milliseconds. The technique is the same as in a serious incident itil incident problem change . 5. Bad news Bad news gets worse with age. Tell the sponsor on the day you know, before the meeting and never in it. Four sentences are enough The servers will come three weeks later than promised. This moves the go live from 14 November to 5 December, and costs about 75,000 in rent. We can win back two weeks with air freight for 30,000. I recommend that, and I need your answer by Wednesday"
+  },
+  {
+   "slug": "pm-money-change",
+   "title": "Project management deep dive 2: money, contracts and change",
+   "group": "practice",
+   "summary": "Who carries the risk in each type of contract, with a target-cost contract calculated to the last unit, two kinds of reserve, three forecasts from the same figures, and a change process that protects the project without stopping it.",
+   "years": "",
+   "order": 1.2,
+   "tags": [
+    "budget",
+    "contingency",
+    "management reserve",
+    "contract types",
+    "fixed price",
+    "time and materials",
+    "target cost",
+    "eac",
+    "tcpi",
+    "change request",
+    "change control",
+    "scope creep",
+    "acceptance",
+    "payment milestones",
+    "liquidated damages"
+   ],
+   "words": 1354,
+   "text": " Part 2 of the project management pmp project management chapter . Previous pm schedule schedules . Next pm difficult situations difficult situations and interview questions . Scope, time and money are often drawn as a triangle. In a project with suppliers there is a fourth corner, risk , and the contract decides who is standing in it. All figures here are invented. 1. A budget has layers Layer For what Who may use it Contingency Risks in the register late hardware, a failed interface test The project manager Management reserve What nobody thought of The sponsor Keep them apart and visible. A hidden reserve \"I added 20% everywhere\" disappears in the first budget round, because the person cutting it can't see what it was for. A reserve with a calculation behind it risk management can be defended, and returned if the risk is over. 2. The contract decides who worries Type The supplier is paid Risk of extra cost Good when Watch for Fixed price One agreed sum Supplier The result can be described exactly Every unclear sentence becomes a change request Time and materials Hours used You Work is unknown analysis, repair No reason to finish. Set a ceiling and a review Unit price Per server, user or terabyte Shared Quantity unknown, unit known The minimum quantity Target cost Cost, with the difference shared Shared Large, uncertain, long cooperation You must be able to check the books A fixed price is not automatically the safe choice. If the scope is unclear, the bidder either adds a large margin for risk, or bids low and earns the money back through changes. In both cases you pay for the uncertainty. You only choose where. A target cost contract, calculated Target cost 1,000,000 and supplier's fee 80,000, so the target price is 1,080,000. Differences are shared 60% buyer, 40% supplier. Ceiling price 1,200,000. Real cost Difference Supplier's fee Buyer pays 900,000 100,000 saved 80,000 + 40,000 = 120,000 1,020,000 1,000,000 none 80,000 1,080,000 1,100,000 100,000 over 80,000 − 40,000 = 40,000 1,140,000 1,300,000 300,000 over 80,000 − 120,000 = −40,000 1,260,000, limited to 1,200,000 Saving helps both, and that is the beauty of it. But look at the last line. Where does the supplier begin to carry everything? Beyond a real cost of 1,200,000, each extra unit comes out of the supplier's own pocket. From there on they are working on their loss and not on your project. Expect the best engineers to leave. If the forecast approaches this point, talk before you reach it. 3. Pay for results, not for the calendar A payment plan is the strongest management tool in a contract, and it is written on one afternoon. Milestone Proof Share Design approved Signed document 10% Hardware delivered and checked Delivery list, serial numbers 40% Installed and tested Test report with our witness 25% Accepted after 30 days of operation No open severe faults 15% Documentation, training, handover Operations team signs 10% The last 10% has a purpose. It is the documentation that nobody wants to write. If everything is paid at installation, you will be asking for diagrams for a year. Write down how something is accepted before the work begins which test, which result, who signs, and within how many days. \"To the customer's satisfaction\" is an invitation to a dispute. 4. Three forecasts from the same numbers From the overview budget 1,000,000; after month 4, 300,000 earned, 360,000 spent, 400,000 planned. What will it cost in the end? It depends on what you believe about the past Belief Calculation Forecast The overrun was a single event 360,000 + 700,000 1,060,000 We go on as before 1,000,000 ÷ 0.833 1,200,000 We go on as before and must catch up in time 360,000 + 700,000 ÷ 0.833 × 0.75 1,480,000 Show the sponsor all three, with the belief beside each. And if somebody says \"we will still make the original budget\", calculate what that needs So far each unit of money produced 0.83 of work. From tomorrow it must produce 1.09. What exactly will be a third better on Monday"
+  },
+  {
+   "slug": "pm-schedule",
+   "title": "Project management deep dive 1: schedules that survive contact with reality",
+   "group": "practice",
+   "summary": "One small server-room project, worked through completely: the critical path by hand, why the plan of 19 weeks has a 4% chance, how to give a date with a probability, what to pay for speed, and a measure of lateness that does not lie at the end.",
+   "years": "",
+   "order": 1.1,
+   "tags": [
+    "schedule",
+    "critical path",
+    "cpm",
+    "float",
+    "slack",
+    "pert",
+    "monte carlo",
+    "planning fallacy",
+    "reference class forecasting",
+    "crashing",
+    "fast tracking",
+    "milestones",
+    "earned schedule",
+    "gantt",
+    "dependencies"
+   ],
+   "words": 1774,
+   "text": " Part 1 of the project management pmp project management chapter . Next pm money change money, contracts and change . A schedule is not a promise and not a picture for the steering committee. It is a calculation , and it answers one question every morning if this slips, does the end slip too? This page builds one from nothing. The project and all its numbers are invented. The project We equip a server room and move one application into it. Task Weeks Waits for A Design 3 – B Order servers, wait for delivery 10 A C Prepare the room power, cooling, racks 4 A D Install the network 3 C E Install the servers 2 B and D F Test migration 3 E G Train the operators 2 E H Go live 1 F and G 1. The critical path, by hand Go forwards and ask when each task can start at the earliest. A task with two predecessors waits for the later one. E waits for B week 13 , not for D week 10 . Then go backwards from the end and ask how late each task may finish without moving the end. The difference is the float . Task Earliest start Earliest finish Float A 0 3 0 B 3 13 0 C 3 7 3 D 7 10 3 E 13 15 0 F 15 18 0 G 15 17 1 H 18 19 0 The project takes 19 weeks , and the critical path is A, B, E, F, H . Now the calculation tells you things that a list doesn't The noisiest work is in the room builders, electricians, a cooling supplier. None of it is critical. It may slip three weeks in total. The quietest work is waiting for a delivery , and every day of it is a day of the project. The most valuable telephone call this week goes to the supplier. C and D share the same three weeks. If the room uses them, the network has none. Float belongs to the path, not to the task. tip Three mistakes that make a schedule useless Dates typed in by hand instead of links between tasks nothing moves when something slips. A task without a successor it can be late for ever, and the plan stays green. A task of \"10 weeks, 90% done\" cut it into pieces that are either finished or not. The GAO's schedule guide https //www.gao.gov/products/gao 16 89g , written for American government programmes, is free and good on this. Its ten practices begin with capturing all the work and linking it in sequence, and they include testing the critical path and analysing the risk. 2. Why 19 weeks will probably not happen 19 weeks is what you get when every task takes its most likely time. Two effects work against you. Tasks have long tails to one side. A delivery planned for 10 weeks may take 8 at best, and 18 at worst. It can't take 2. So the average is later than the most likely value. The old PERT formula shows it Paths meet. E needs B and D. If each has an 80% chance to be on time, both are on time in 0.8 × 0.8 = 64% of cases. With five suppliers it is 0.8⁵ = 33% . This is called merge bias, and it explains why the integration week is where projects discover that they are late. Let the computer play the project 200,000 times, drawing each task between a best and a worst case Nobody lied. Every single estimate was the honest, most likely one. The sum is still a plan that fails 24 times out of 25. So give a date with a probability . \"We have an even chance of week 23, and I would promise week 25 to the business\" is a sentence that a director can use. It also changes the conversation. The question is no longer \"why so long?\" but \"how sure do you want to be?\". 3. The outside view There is a second correction, and it concerns us. Buehler, Griffin and Ross asked psychology students when they would hand in their thesis. The average forecast was 34 days . The average result was 56 . Even the forecast \"if everything goes as badly as it possibly could\" was, at 49 days, too short 1994 https //bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler et al 1994.pdf . People plan from the inside they imagine the steps, and nobody imagines the electrician's illness. In the same paper, simply remembering earlier projects changed nothing. The forecasts became less optimistic only when people had to connect those memori"
+  },
+  {
    "slug": "procurement-vendor-management",
    "title": "Procurement and vendor management, end to end",
    "group": "practice",
@@ -1806,8 +1886,8 @@
     "governance",
     "steering committee"
    ],
-   "words": 1021,
-   "text": " I have led projects since 2016 and earned the PMP in 2025 . The order matters I recognised most of the theory from things that had already gone right or wrong. The work in five verbs In the project erp migration ERP programme these were visible things. Initiate finance and supply chain must keep running. Plan sizing, market assessments, proofs of concept, and the recovery site before the primary. Execute vendors, network, application and SAP Basis teams. Monitor progress and risk reports to management. Close a go live with about 300 engineers and more than 2,000 users. Choosing an approach The question isn't which method is modern. It is how expensive it is to change your mind . Changing late is expensive Changing late is cheap We know what we need Predictive data centres, hardware Either; keep it simple We are still finding out Prove it small first, then predictive Agile applications, AI use cases A server order can't be refactored. A screen can. Most of my work today is hybrid a fixed frame for budget, security and go live dates, with short iterations inside. Earned value, read like a doctor A project has a budget of 1,000,000 over 10 months. After month 4, the plan said 40% should be finished. In reality 30% is, and 360,000 has been spent. The accountant's view says \"360,000 of 400,000 spent 40,000 under budget\". Earned value says the project is late and expensive. The same data gives opposite conclusions, and that is the reason to learn it. Two cautions. SPI returns to 1.0 at the end of every project, however late, because all the work is finally earned. And \"30% finished\" must be counted in accepted pieces of work, not in feelings. A task reported as \"90% done\" may stay there for months. Risk with numbers Risk Probability Cost if it happens Expected Hardware arrives six weeks late 30% 200,000 60,000 Interface to a bank fails in test 40% 50,000 20,000 Key person leaves 10% 150,000 15,000 Reserve to ask for 95,000 The reserve isn't padding it is the price of known uncertainty, and it can be defended line by line. It also has a limit. Expected value works for many small risks. One that could end the project needs a plan , not 10% of a number risk management . What the evidence says Flyvbjerg and colleagues studied 5,392 IT projects and found that cost overruns follow a power law , not the bell curve managers assume. Most overruns are small, and a few are enormous. The likely cause is dependency one component's problem sets off others 2022 https //ora.ox.ac.uk/objects/uuid a6ea9269 366c 4c7a 8b05 782f5fa3b0d2 . For a project manager this means average overrun is a useless comfort. Reduce dependencies, deliver in separable pieces, and watch for the chain reaction. Papers worth writing One page charter why, success criteria, limits, who decides. RAID log risks, assumptions, issues, dependencies, each with an owner and a date. Decision log what was decided, by whom, and what was rejected. It is the document you will be happiest to have a year later. Status on one page what changed, what worries me, what I need from you . If a steering group leaves without a decision, the meeting was a presentation stakeholder management . The standards today The exam changed on 9 July 2026. I passed the earlier version, so learn from the new outline if you are preparing now. The weights moved clearly towards business value Domain Before Since 9 July 2026 People 42% 33% Process 50% 41% Business environment 8% 26% It still has 180 questions, now in 240 minutes, with artificial intelligence and sustainability added PMI https //www.pmi.org/certifications/project management pmp/new exam . The PMBOK Guide also moved. The sixth edition described 49 processes in ten knowledge areas. The seventh 2021 replaced them with principles and performance domains, which many practitioners found hard to use at a desk. The eighth 2025 keeps principles and domains, and brings practical processes back. remember Three questions for any status report What did we finish"
+   "words": 1041,
+   "text": " This page is the overview. Three deep dives follow pm schedule schedules , pm money change money, contracts and change , and pm difficult situations difficult situations and interview questions . I have led projects since 2016 and earned the PMP in 2025 . The order matters I recognised most of the theory from things that had already gone right or wrong. The work in five verbs In the project erp migration ERP programme these were visible things. Initiate finance and supply chain must keep running. Plan sizing, market assessments, proofs of concept, and the recovery site before the primary. Execute vendors, network, application and SAP Basis teams. Monitor progress and risk reports to management. Close a go live with about 300 engineers and more than 2,000 users. Choosing an approach The question isn't which method is modern. It is how expensive it is to change your mind . Changing late is expensive Changing late is cheap We know what we need Predictive data centres, hardware Either; keep it simple We are still finding out Prove it small first, then predictive Agile applications, AI use cases A server order can't be refactored. A screen can. Most of my work today is hybrid a fixed frame for budget, security and go live dates, with short iterations inside. Earned value, read like a doctor A project has a budget of 1,000,000 over 10 months. After month 4, the plan said 40% should be finished. In reality 30% is, and 360,000 has been spent. The accountant's view says \"360,000 of 400,000 spent 40,000 under budget\". Earned value says the project is late and expensive. The same data gives opposite conclusions, and that is the reason to learn it. Two cautions. SPI returns to 1.0 at the end of every project, however late, because all the work is finally earned. And \"30% finished\" must be counted in accepted pieces of work, not in feelings. A task reported as \"90% done\" may stay there for months. Risk with numbers Risk Probability Cost if it happens Expected Hardware arrives six weeks late 30% 200,000 60,000 Interface to a bank fails in test 40% 50,000 20,000 Key person leaves 10% 150,000 15,000 Reserve to ask for 95,000 The reserve isn't padding it is the price of known uncertainty, and it can be defended line by line. It also has a limit. Expected value works for many small risks. One that could end the project needs a plan , not 10% of a number risk management . What the evidence says Flyvbjerg and colleagues studied 5,392 IT projects and found that cost overruns follow a power law , not the bell curve managers assume. Most overruns are small, and a few are enormous. The likely cause is dependency one component's problem sets off others 2022 https //ora.ox.ac.uk/objects/uuid a6ea9269 366c 4c7a 8b05 782f5fa3b0d2 . For a project manager this means average overrun is a useless comfort. Reduce dependencies, deliver in separable pieces, and watch for the chain reaction. Papers worth writing One page charter why, success criteria, limits, who decides. RAID log risks, assumptions, issues, dependencies, each with an owner and a date. Decision log what was decided, by whom, and what was rejected. It is the document you will be happiest to have a year later. Status on one page what changed, what worries me, what I need from you . If a steering group leaves without a decision, the meeting was a presentation stakeholder management . The standards today The exam changed on 9 July 2026. I passed the earlier version, so learn from the new outline if you are preparing now. The weights moved clearly towards business value Domain Before Since 9 July 2026 People 42% 33% Process 50% 41% Business environment 8% 26% It still has 180 questions, now in 240 minutes, with artificial intelligence and sustainability added PMI https //www.pmi.org/certifications/project management pmp/new exam . The PMBOK Guide also moved. The sixth edition described 49 processes in ten knowledge areas. The seventh 2021 replaced them with principles and performance domains, which "
   },
   {
    "slug": "project-nonerp-platform",
@@ -3800,6 +3880,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "pm-schedule"
+  },
+  {
+   "source": "capacity-planning",
    "target": "project-bcp-chargeback"
   },
   {
@@ -4016,6 +4100,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "pm-money-change"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "project-bcp-chargeback"
   },
   {
@@ -4101,6 +4189,10 @@
   {
    "source": "data-center-migration-playbook",
    "target": "oracle-data-guard"
+  },
+  {
+   "source": "data-center-migration-playbook",
+   "target": "pm-schedule"
   },
   {
    "source": "data-center-migration-playbook",
@@ -4768,6 +4860,10 @@
   },
   {
    "source": "interview-the-copy-of-me",
+   "target": "pm-difficult-situations"
+  },
+  {
+   "source": "interview-the-copy-of-me",
    "target": "project-bcp-chargeback"
   },
   {
@@ -4821,6 +4917,10 @@
   {
    "source": "itil-incident-problem-change",
    "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "pm-difficult-situations"
   },
   {
    "source": "itil-incident-problem-change",
@@ -5717,6 +5817,74 @@
   {
    "source": "oracle-supercluster",
    "target": "sparc-to-x86-migration"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "pm-money-change"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "pm-schedule"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "project-management-pmp"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "risk-management"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "sap-cutover-runbook"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "pm-difficult-situations",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "pm-schedule"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "procurement-vendor-management"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "project-management-pmp"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "risk-management"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "tender-rfp-evaluation"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "project-erp-migration"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "project-management-pmp"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "risk-management"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "sap-cutover-runbook"
   },
   {
    "source": "procurement-vendor-management",

@@ -129,4 +129,4 @@ What is fencing? | Making sure that an expelled node can no longer write to the 
 - Oracle, *Clusterware Administration and Deployment Guide*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/index.html)
 - Oracle, *RAC Administration and Deployment Guide*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
 - NetApp, *Oracle RAC timeouts* (misscount and disktimeout): [docs.netapp.com](https://docs.netapp.com/us-en/ontap-apps-dbs/oracle/oracle-app-config-rac.html)
-- Lahiri, T. et al. (2001), *Cache Fusion: Extending Shared-Disk Clusters with Shared Caches*, VLDB: [rmarcus.info](https://rmarcus.info/dbscholar/papers/8803)
+- Lahiri, T. et al. (2001), *Cache Fusion: Extending Shared-Disk Clusters with Shared Caches*, VLDB: [rmarcus.info](https://rmarcus.info/dbscholar/papers/h5f422fec3c0e3818)

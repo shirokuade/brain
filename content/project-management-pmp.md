@@ -4,8 +4,10 @@ group: practice
 summary: How I run projects, and what the PMP adds: the 2026 exam and the current PMBOK Guide, choosing an approach, a schedule and a budget read through earned value, risk reserves, and evidence on why IT projects overrun.
 order: 1
 tags: pmp, pmi, pmbok, project management, hybrid, agile, risk, stakeholder, earned value, governance, steering committee
-links: project-nonerp-platform, project-erp-migration, project-itsm-private-cloud, procurement-vendor-management, data-center-migration-playbook, certifications, era-ai-platform
+links: pm-schedule, pm-money-change, pm-difficult-situations, project-nonerp-platform, project-erp-migration, project-itsm-private-cloud, procurement-vendor-management, data-center-migration-playbook, certifications, era-ai-platform
 ---
+
+*This page is the overview. Three deep dives follow: [[pm-schedule|schedules]], [[pm-money-change|money, contracts and change]], and [[pm-difficult-situations|difficult situations and interview questions]].*
 
 I have led projects since 2016 and earned the **PMP in 2025**. The order matters: I recognised most of the theory from things that had already gone right or wrong.
 

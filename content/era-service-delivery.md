@@ -98,4 +98,4 @@ Why limit the number of standard room types? | Each exception needs its own part
 ## References
 
 - AXELOS (2019). *ITIL Foundation, ITIL 4 Edition.* TSO. ISBN 9780113316076.
-- BMC Helix ITSM documentation: [docs.bmc.com](https://docs.bmc.com/xwiki/bin/view/Service-Management/IT-Service-Management/BMC-Helix-ITSM)
+- BMC Helix ITSM documentation: [docs.helixops.ai](https://docs.helixops.ai/bin/Service-Management/IT-Service-Management/BMC-Helix-ITSM)

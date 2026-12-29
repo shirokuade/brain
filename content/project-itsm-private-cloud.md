@@ -96,5 +96,5 @@ Which half of a self-service portal is easy to forget? | Disposal of what is no 
 ## References
 
 - Little, J. D. C. (1961). *A Proof for the Queuing Formula: L = λW.* Operations Research 9(3): [doi.org/10.1287/opre.9.3.383](https://doi.org/10.1287/opre.9.3.383)
-- BMC Helix ITSM documentation: [docs.bmc.com](https://docs.bmc.com/xwiki/bin/view/Service-Management/IT-Service-Management/BMC-Helix-ITSM)
+- BMC Helix ITSM documentation: [docs.helixops.ai](https://docs.helixops.ai/bin/Service-Management/IT-Service-Management/BMC-Helix-ITSM)
 - Skelton, M., Pais, M. (2019). *Team Topologies.* IT Revolution Press. ISBN 9781942788812.
