@@ -1,97 +1,128 @@
 ---
 title: VERA deep dive 3: experimental method, results and threats to validity
 group: research
-summary: How the VERA evaluation was set up and how to read its results critically. Workloads and why they were chosen, the metric "headroom reclaimed", the live comparison with VPA, what the numbers do and don't show, threats to validity, reproducibility, and what a production version and the next paper would look like.
+summary: The experiment in detail: four kinds of memory use, how both recommenders were compared without touching a job, all results by job type, what the average hides, two failures, and what must come next.
 order: 2.3
 tags: vera, evaluation, methodology, headroom, baseline, vpa, gke, lammps, spark, 3d-unet, graph analytics, threats to validity, reproducibility, statistics, future work, gpu memory
 links: vera-paper, kubernetes-memory-internals, vera-mdp-reward, vera-interview, reinforcement-learning-ppo, capacity-planning, vllm-internals-tuning
 ---
 
-*Part 3 of the [[vera-paper|VERA chapter]]. Previous: [[vera-mdp-reward|the MDP and reward]]. Next: [[vera-interview|defending the research]].*
+*Part 3 of the [[vera-paper|VERA chapter]]. Previous: [[vera-mdp-reward|states, actions, rewards]]. Next: [[vera-interview|presenting the work]].*
 
-A result is only as good as the experiment behind it. This page explains VERA's evaluation ([[vera-paper]]) and, just as important for interviews and a possible PhD, how to **criticise it honestly**.
+A result is as good as its experiment. This page shows how the numbers were made and then does what a good reviewer does: it looks for weak points.
 
-## 1. Workloads: chosen for memory shape, not popularity
+## 1. Four shapes of memory
 
-| Workload | Domain | Memory behaviour it represents |
-|---|---|---|
-| **LAMMPS** | Molecular dynamics | Large, fairly steady footprint after set-up |
-| **Graph-analytics kernels** | Graph processing | Start-up spike while building the graph, then lower |
-| **Spark in-memory analytics** | Data analytics | Stage-driven growth and release (sawtooth-like) |
-| **MLPerf 3D-UNet** | Deep learning training | Batch-driven, repetitive pattern |
+The jobs were chosen for the *shape* of their memory use, not because they are famous:
 
-Covering several **memory archetypes** tests the core claim: one static percentile policy can't fit them all, but an observation-driven policy can adapt.
+| Job | Field | Shape | Runs in the test |
+|---|---|---|---|
+| **LAMMPS** | Movement of atoms | Rises steadily | 18 |
+| **Graph analytics** | Networks | Quick start, then slow growth | 50 |
+| **In-memory analytics** (Spark) | Data analysis | Irregular waves | 15 |
+| **MLPerf 3D-UNet** | Deep learning | Sawtooth | 17 |
 
-## 2. The metric: headroom reclaimed
+## 2. The comparison
 
-**Headroom** is the memory between what a job actually needs and what the operator allocated. **Headroom reclaimed** is the share of that gap a recommender removes:
-
-```text
-headroom reclaimed = (operator limit − recommender's limit) / (operator limit − actual need)
+```mermaid
+flowchart LR
+  J[Job runs on GKE<br/>with its original limit] --> P[Prometheus<br/>values every 5 s]
+  P --> V[VERA<br/>writes down a limit]
+  P --> K[VPA<br/>writes down a limit]
+  V --> C[Would this limit<br/>have been enough?]
+  K --> C
 ```
 
-- **100%** would mean squeezing to exactly the need (dangerous).
-- **0%** means no change from the operator's allocation.
-- **Negative** means the recommender allocated **more** than the operator.
+Neither recommender changed the job. This is **shadow mode**. Its advantage: both see *exactly* the same run, so differences come from the recommender and not from chance. Its price: we do not know how the job would have reacted to a tighter limit.
 
-Read together with **OOM events**, it captures both sides of the trade-off: efficiency and safety. (The exact formula and aggregation are defined in the paper; this is the intuition.)
+**The main measure** is the share of the unused memory that is reclaimed:
 
-## 3. The headline comparison
+```text
+reclaimed = (original limit − recommended limit) ÷ (original limit − real use)
 
-| | VERA | Default VPA |
+Invented example: (50 − 30) ÷ (50 − 10) = 20 ÷ 40 = 50%
+```
+
+100% would be a limit without any margin. A **negative** value means that the recommendation is higher than the original limit.
+
+## 3. Results
+
+For the best version (the mildest penalty *Y* = −0.15):
+
+| Job | VERA reclaimed | VPA reclaimed | VERA too low | VPA too low |
+|---|---|---|---|---|
+| Graph (50) | 30.0% | 2.2% | 0 | 7 |
+| In-memory (15) | 62.7% | not usable | 0 | 13 |
+| LAMMPS (18) | 25.5% | −51.5% | 1 | 4 |
+| 3D-UNet (17) | 15.4% | 1.5% | 0 | 6 |
+| **All (100)** | **31.6%** | **−7.9%** | **1** | **30** |
+
+The shape explains the numbers. Irregular waves are the worst case for a recommender that looks back, and the best for one that looks at now. The sawtooth is difficult for everybody: the limit must stay above *every* tooth, so there is little to reclaim.
+
+### A button between safe and thrifty
+
+The four versions differ in one value, the penalty for shrinking during the start:
+
+| Penalty *Y* | Reclaimed | Too low, of 100 |
 |---|---|---|
-| Headroom reclaimed | **31.6%** | **−7.9%** (raised allocation) |
-| OOM | **at most one** OOM event across 100 live runs per agent version | Its recommendation **would have been insufficient in 30 runs** |
+| −0.15 | 31.6% | 1 |
+| −0.25 | 30.4% | 1 |
+| −0.50 | 19.3% | 0 |
+| −0.75 | 9.6% | 0 |
 
-How to say it precisely: VERA was **both more efficient and safer** than the default VPA on these workloads, in live runs on GKE. VPA was simultaneously wasteful on average and unsafe on the spiky runs, exactly the failure the problem statement predicted ([[kubernetes-memory-internals]]).
+For me this table is the most useful result. An operator can *choose* a position. A hospital and a test laboratory would choose differently.
 
-## 4. Threats to validity (say these before someone else does)
+### The two failures
 
-| Type | Threat | How it's addressed or what remains |
-|---|---|---|
-| **Internal** | Simulator differs from reality | Final evaluation on live GKE runs, not only simulation |
-| **Internal** | Tuning bias: VERA explored 96 variants, VPA used defaults | Fair point; a tuned-VPA baseline (different percentile or margin) would strengthen the claim |
-| **External** | Four workloads, one cloud | Generalisation to other HPC codes, on-prem clusters and multi-tenant nodes is untested |
-| **Construct** | "Headroom reclaimed" depends on the operator's original limit | Report absolute GB saved and cost as well |
-| **Conclusion** | Variation between runs | 100 runs per version gives a solid sample; confidence intervals make the comparison stronger |
+Both had the same cause: the limit was reduced during the start, before the job showed its real need. In one, a small LAMMPS simulation grew unusually fast. In the other, a 3D-UNet job lived for only 35 seconds, and its memory jumped from almost nothing to about 6 GB between two measurements. No recommender that looks every 5 seconds can follow that.
 
-## 5. Reproducibility
+## 4. A critical reading
 
-Good practice for systems-ML papers, and the checklist to apply to any follow-up: publish **traces**, **simulator code**, **reward and hyperparameters**, **random seeds**, Kubernetes and VPA **versions**, and the **evaluation scripts**. Reproducibility is increasingly checked by artifact-evaluation committees at systems conferences.
+**The average hides something.** Graph jobs are half of all runs, so they determine half of the average. And the −7.9% of the VPA comes mainly from *one* job type: 18 runs with −51.5% contribute −9.3 points, and all others together about +1.4. A fair sentence is: "VPA wasted memory on steadily growing jobs and reclaimed almost nothing on the others."
+
+**How certain is "1 of 100"?** As my own rough calculation, if the runs were independent, the 95% interval would be from near 0 to about 5%. For 30 of 100 it is about 21 to 40%. The intervals are far apart, so the difference is not chance. But "one percent risk" would claim too much. The runs are also not fully independent, since several use the same input with another limit.
+
+| Weak point | What I would do |
+|---|---|
+| Limits were not applied | Repeat with in-place resize, and count real crashes and running time |
+| VPA ran with standard settings, VERA was chosen from 96 | Compare with a tuned VPA and a simple rule such as "current use + 30%" |
+| Four kinds of job, one cloud, one node at a time | More jobs, other machines, a full cluster |
+| VPA is made for repeated work and these are single runs | Say so. This is the point of the paper, and also a reason why VPA looks bad |
+| Use of the limit is still low, 25% on average | Better for slow growth: add a forecast |
+
+The simple rule in the second row is the comparison that I would like to see most. If it reached 25%, the question "do we need an agent?" would be fair.
+
+::: remember Shadow, average, baseline
+Three questions for any result, also from others. Was it **applied** or only calculated? What does the **average** hide? How good was the **opponent**?
+:::
+
+## 5. The way to production
+
+1. **Longer shadow mode** on the jobs of a real user.
+2. **Only growing.** Apply recommendations that *raise* the limit. This can save jobs and hardly harms.
+3. **Shrinking** for jobs that can be repeated cheaply, with an automatic return to the original limit.
+4. **Watch for unknown shapes,** and use the original limit for them.
+5. **Count what matters:** jobs per server, waiting time and lost hours. Nobody pays for "reclaimed headroom".
 
 ::: gap Interview the copy of me
 - Are the traces and code public? If so, link the repository here.
 - Did we report confidence intervals or statistical tests for the comparison?
 :::
 
-## 6. From paper to production (typical path)
-
-1. **Shadow mode**: VERA recommends, VPA or the operator limit applies; compare.
-2. **Guardrails**: per-step bounds and absolute floor/ceiling (already in the action design), automatic fallback after any OOM.
-3. **In-place resize** (stable in Kubernetes 1.35) so changes don't restart jobs.
-4. **Per-archetype policies** with a classifier, plus monitoring for out-of-distribution behaviour.
-5. **Business metric**: more jobs per node, queue wait time, and cost per job.
-
-## 7. Where the idea goes next
-
-- **GPU memory**: the same observe-decide-act loop applies to GPU memory and to **KV-cache allocation** in LLM serving, where over-reserving limits concurrency and under-reserving causes preemption ([[vllm-internals-tuning]]).
-- **Multi-tenant fairness**: reclaiming memory from one job to admit another, with a scheduler in the loop.
-- **Energy and sustainability**: fewer over-provisioned nodes means less power, relevant for European employers with climate targets.
-
 ```flashcards
-Four VERA workloads? | LAMMPS, graph analytics, Spark in-memory analytics, MLPerf 3D-UNet.
-Why these workloads? | They represent different memory archetypes.
-What does negative headroom reclaimed mean? | The recommender allocated more than the operator did.
-Headline numbers? | VERA 31.6% reclaimed with ≤1 OOM; VPA −7.9% and insufficient in 30 runs.
-Main fairness critique of the baseline? | VERA was tuned across 96 variants; VPA ran on defaults.
-First step to production? | Shadow mode alongside VPA.
+Why were these four jobs chosen? | They have different shapes of memory use.
+What does shadow mode mean here? | Both recommenders wrote down limits, and the jobs kept their original ones.
+Which job type gave the largest advantage? | In-memory analytics with irregular waves: 62.7%.
+What does the penalty Y control? | The balance between safe and thrifty.
+Common cause of both failures? | Reducing the limit in the start phase.
+Where does VPA's −7.9% mainly come from? | From LAMMPS, with −51.5% in 18 runs.
+Which comparison is still missing? | A tuned VPA and a simple rule such as current use plus a margin.
 ```
 
 ## References
 
-- Pramono, A., Ren, J., Peng, I. (2026). *VERA.* [arXiv:2609.19936](https://arxiv.org/abs/2609.19936)
-- Wohlin, C. et al. (2012). *Experimentation in Software Engineering* (threats to validity). Springer. [doi:10.1007/978-3-642-29044-2](https://doi.org/10.1007/978-3-642-29044-2)
-- Thompson, A. P. et al. (2022). *LAMMPS: a flexible simulation tool for particle-based materials modeling.* Computer Physics Communications 271. [doi:10.1016/j.cpc.2021.108171](https://doi.org/10.1016/j.cpc.2021.108171)
-- Mattson, P. et al. (2020). *MLPerf Training Benchmark.* MLSys 2020. [arXiv:1910.01500](https://arxiv.org/abs/1910.01500)
-- Zaharia, M. et al. (2012). *Resilient Distributed Datasets.* NSDI '12. [usenix.org](https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia)
-- ACM, *Artifact Review and Badging*: [acm.org](https://www.acm.org/publications/policies/artifact-review-and-badging-current)
+- Pramono, A., Ren, J., Peng, I. (2026), *VERA*: [arXiv:2609.19936](https://arxiv.org/abs/2609.19936)
+- Thompson, A. et al. (2022), *LAMMPS*, Computer Physics Communications: [doi.org](https://doi.org/10.1016/j.cpc.2021.108171)
+- Mattson, P. et al. (2020), *MLPerf Training Benchmark*: [arXiv:1910.01500](https://arxiv.org/abs/1910.01500)
+- Wohlin, C. et al. (2012), *Experimentation in Software Engineering*: [doi.org](https://doi.org/10.1007/978-3-642-29044-2)
+- ACM, *Artifact review and badging*: [acm.org](https://www.acm.org/publications/policies/artifact-review-and-badging-current)

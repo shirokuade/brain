@@ -33,7 +33,7 @@ mindmap
       VERA paper
 ```
 
-**Teaching Kubernetes to size memory.** As a research assistant in 2026 I designed **VERA** with Associate Professor **Ivy Peng** (KTH) and **Jie Ren** (William & Mary). A scientific job often needs little memory for an hour and a great deal for a minute. Kubernetes' standard recommender looks back at usage, so a first run surprises it. VERA learns from **3,353 real Prometheus traces** instead. On a live Google Kubernetes Engine cluster it reclaimed **31.6%** of the available memory headroom with at most one out-of-memory event, where the standard recommender came to −7.9%: it *added* memory. Start with [[vera-paper]].
+**Teaching Kubernetes to size memory.** As a research assistant in 2026 I designed **VERA** with Associate Professor **Ivy Peng** (KTH) and **Jie Ren** (William & Mary). A scientific job often needs little memory for an hour and a great deal for a minute. Kubernetes' standard recommender looks back at usage, so a first run surprises it. VERA learns from **3,353 real Prometheus traces** instead. Tested beside 100 real runs on Google Kubernetes Engine, its recommended limits would have reclaimed **31.6%** of the available memory headroom and were too low once. Those of the standard recommender came to −7.9%, which means *more* memory, and were too low in 30 runs. The limits were recorded and not applied. Start with [[vera-paper]].
 
 **Making a ray tracer about 528 times faster.** A CUDA version of a program that ran on the processor, tuned with NVIDIA Nsight. The lesson of such tuning: *how data moves* matters as much as the arithmetic ([[gpu-cuda-raytracer]]).
 

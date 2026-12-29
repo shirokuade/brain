@@ -1,112 +1,125 @@
 ---
 title: VERA deep dive 1: how Kubernetes manages memory, and why VPA struggles with HPC
 group: research
-summary: The systems background behind my KTH research. Requests and limits, QoS classes, cgroup v2 memory controls, working set vs RSS vs page cache, the kernel OOM killer vs kubelet eviction, how the VPA recommender actually computes memory, its update modes, and in-place pod resize.
+summary: How Kubernetes and Linux count memory, two different killers, how the standard recommender calculates, why this fits web services and not scientific jobs, and what resizing a running pod changes.
 order: 2.1
 tags: kubernetes, memory, requests, limits, qos, guaranteed, burstable, besteffort, cgroup v2, memory.max, working set, rss, page cache, oom killer, oom_score_adj, eviction, vpa, recommender, histogram, in-place resize, hpc
 links: vera-paper, vera-mdp-reward, vera-methods-results, vera-interview, kubernetes, linux-performance, capacity-planning, reinforcement-learning-ppo
 ---
 
-*Part 1 of the [[vera-paper|VERA chapter]]. Next: [[vera-mdp-reward|designing the MDP and reward]].*
+*Part 1 of the [[vera-paper|VERA chapter]]. Next: [[vera-mdp-reward|states, actions and rewards]].*
 
-My MSc research ([[vera-paper]]) asks a narrow question with big cost implications: **how much memory should a Kubernetes container get, from moment to moment?** To answer it you need to know exactly how Kubernetes and Linux account for memory and kill processes. This page is that background, from public Kubernetes and kernel documentation.
+My research asks a small question with large costs: **how much memory should a container have, from moment to moment?** To judge any answer, you must know what happens below: who counts, who kills, and who recommends.
 
-## 1. Requests, limits and QoS
+## 1. Two numbers
 
-| Setting | Used by | Effect |
+| | Who uses it | What it means |
 |---|---|---|
-| **Request** | Scheduler | Reserved capacity: a pod is placed only on a node with enough unrequested memory |
-| **Limit** | Kernel (cgroup) | Hard ceiling: exceeding it gets the container **OOM-killed** |
+| **Request** | The scheduler | A promise. This much is set aside on the node |
+| **Limit** | The Linux kernel | A wall. Whoever runs into it is stopped |
 
-The combination sets the pod's **QoS class**:
+Together, they decide the protection class of a pod:
 
-| QoS class | Rule | Under node pressure |
+| Class | Condition | When the node has no memory |
 |---|---|---|
-| **Guaranteed** | Requests = limits for every container | Last to be evicted/killed |
-| **Burstable** | Some requests set, not equal to limits | In between |
-| **BestEffort** | No requests or limits | First to go |
+| **Guaranteed** | Request equal to limit, for memory and CPU in every container | Goes last |
+| **Burstable** | Something in between | In the middle |
+| **BestEffort** | Nothing set | Goes first |
 
-The cost problem: **requests are what you pay for** in scheduling terms. Over-requested memory sits idle and blocks other jobs; under-limited memory kills jobs.
+The economic problem is in the first row. A job that requests 57 GB and uses 20 blocks 37 GB for everybody, though nobody needs them.
 
-## 2. What Linux actually counts
+## 2. What is counted
 
-On cgroup v2 nodes, a container's limit becomes `memory.max` in its cgroup. The kernel counts **all** memory charged to the cgroup, including **page cache** from file I/O. Different tools report different numbers:
+Ask three tools how much memory a container uses, and you get three answers:
 
-| Metric | Meaning | Matters because |
+| Value | Contains | Good for |
 |---|---|---|
-| **RSS** | Anonymous memory in use (heap, stack) | Can't be reclaimed without swapping |
-| **Page cache** | File data cached in memory | Mostly reclaimable under pressure |
-| **Working set** (`container_memory_working_set_bytes`) | Usage minus inactive file cache | What **kubelet eviction** and most dashboards use; the best proxy for "will this OOM?" |
+| **RSS** | Memory that the program itself uses | What cannot be given back |
+| **Usage** | This, and files that the kernel keeps in memory | Always looks high |
+| **Working set** | Usage without old file cache | The practical value for "will it be killed?" |
+
+An example: a job uses 6 GB for calculation and has read a file of 9 GB. Usage may show 15 GB, and working set perhaps 8. With a limit of 12 GB, the job still lives, because the kernel throws away old file pages first.
 
 ```bash
-# inside a node (cgroup v2), for a container's cgroup
-cat memory.max            # the limit
-cat memory.current        # current usage, including cache
-grep -E "anon|inactive_file|active_file" memory.stat
-cat memory.events         # 'oom' and 'oom_kill' counters
+cat memory.max                 # the wall
+cat memory.current             # everything, with file cache
+grep -E 'anon|inactive_file' memory.stat
+cat memory.events              # how often did it hit the wall?
 ```
 
-A memory-failure counter rising (allocations failing and forcing reclaim) is an **early warning** before an OOM kill, which is why VERA's observation includes a memory-failure rate.
+The last line is valuable. A rising counter says that the kernel is already fighting for memory, *before* anything dies. My agent uses a related signal, the rate of memory failures, as an early warning.
 
-## 3. Two different killers
+## 3. Two killers
 
-| Mechanism | Trigger | Scope |
+| | Kernel | Kubelet |
 |---|---|---|
-| **Kernel OOM killer** | A cgroup hits `memory.max` and can't reclaim | Kills a process in that container (exit code 137, `OOMKilled`) |
-| **Kubelet eviction** | The **node** runs low on memory (eviction thresholds such as `memory.available<100Mi`) | Evicts whole pods, BestEffort and over-request Burstable first |
+| Reason | **This container** reached its limit | **The node** has too little memory |
+| Speed | At once | After a check |
+| Victim | A process in the container | A whole pod, unprotected ones first |
+| What you see | `OOMKilled`, exit code 137 | `Evicted` |
+| What helps | A higher limit or less use | Honest requests, more nodes |
 
-The kernel chooses victims partly by `oom_score_adj`, which kubelet sets from the QoS class. For HPC, one OOM kill usually means the **whole run is lost**, often hours of compute: the reason VERA punishes OOMs so heavily.
+People mix them up and raise limits because of an eviction. This makes the node problem worse.
 
-## 4. How the Vertical Pod Autoscaler recommends memory
+For a web service, one killed copy of ten is a small event. A scientific job usually consists of processes that calculate *together*. If one dies, all stop, and hours of work are lost unless the program saved its state. So the same event has a very different price.
 
-The **VPA recommender** keeps a **decaying histogram** of each container's **peak memory** per aggregation interval (default half-life 24 hours, so old samples fade). Its memory target is roughly:
+## 4. How the standard recommender calculates
+
+The **Vertical Pod Autoscaler (VPA)** has three parts: one recommends, one evicts pods that differ too much, and one writes the new values into the new pod.
+
+The recommender keeps a *histogram* of the highest memory use over about eight days, where old values slowly lose weight. Then:
 
 ```text
-target = P90 of the peak-usage histogram  ×  (1 + 15% safety margin)
-after an OOM: bump the recommendation (default +20%, at least +100 MiB)
+recommendation = 90th percentile of the peaks × 1.15
+after an out-of-memory kill: at least 20% or 100 MiB more
 ```
 
-Update modes: **Off** (recommend only), **Initial** (set at pod creation), **Recreate** (evict and recreate pods to apply), and newer **in-place** updates.
+**For a web service this is sensible.** Thursday resembles Wednesday.
 
-Why this fits web services but not HPC:
+**For scientific jobs, three assumptions fail:**
 
-- **Retrospective**: it learns from days of history; an HPC job may last minutes and differ each run.
-- **One policy for all shapes**: steady growth, sawtooth (allocate/free cycles) and short bursts need different margins.
-- **Can't anticipate phases**: a few seconds of graph construction at start-up can peak far above the steady state; a P90 misses it, and the OOM bump comes after the job already died.
-- **Restarts**: applying a recommendation used to mean recreating the pod, which kills a running job.
+1. **There is a past.** Many jobs run once with this input. There is no history.
+2. **The past resembles the future.** Memory often depends on the *input*. Twice as many atoms need about twice the memory.
+3. **Restarting is harmless.** A classical update means: stop the pod and start a new one. This is the damage that we wanted to avoid.
 
-## 5. In-place pod resize changes the game
+An invented example of the second: the peaks of the last ten runs were 4, 4, 5, 5, 5, 6, 6, 6, 7 and 7 GB. The recommendation is about 7 × 1.15 = 8 GB. Today's input needs 12. The statistics were correct, and the job is dead.
 
-**In-place pod resize** lets the kubelet change a running container's CPU and memory without restarting it. It was alpha in Kubernetes 1.27, beta (on by default) in 1.33, and **stable in 1.35** (December 2025). Memory decreases are applied carefully: the kubelet won't shrink a limit below current usage. This is what makes a **continuous, step-by-step controller** like VERA practical in production rather than only in a simulator.
-
-```bash
-# resize a running pod's container memory (stable API, Kubernetes 1.35+)
-kubectl patch pod lammps-0 --subresource resize --patch \
-  '{"spec":{"containers":[{"name":"lammps","resources":{"limits":{"memory":"6Gi"}}}]}}'
-```
-
-::: remember The memory triangle
-**Scheduler reads requests. Kernel enforces limits. Kubelet watches the node.** Working set is the number that predicts trouble.
+::: remember Promise, wall, memory of yesterday
+**Request** is a promise to the scheduler, **limit** is a wall for the kernel, and **VPA** has a good memory of yesterday. None of them knows what the job will do in ten seconds.
 :::
 
+## 5. Resizing a running pod
+
+Until recently, the size of a container was fixed for its life. **In-place resize** changes that: first as a test in Kubernetes 1.27, on by default from 1.33, and **stable since 1.35** in December 2025.
+
+```bash
+kubectl patch pod lammps-0 --subresource resize --patch \
+  '{"spec":{"containers":[{"name":"lammps","resources":{"requests":{"memory":"6Gi"},"limits":{"memory":"6Gi"}}}]}}'
+```
+
+Two details matter for any automatic controller:
+
+- **Enlarging** can be refused or delayed if the node has no space. The status then says `Deferred` or `Infeasible`. So a controller must *check* if its wish came true.
+- **Making smaller** is the delicate direction. If the new limit is below the current use, the container would be in danger. The kubelet therefore tries to avoid it, without a guarantee. Applications such as Java also keep memory that they once received.
+
+VPA can use this function with the mode `InPlaceOrRecreate`. It removes the restart. It does not remove the other two assumptions, and those are the subject of [[vera-mdp-reward]].
+
 ```flashcards
-What does the scheduler use, requests or limits? | Requests.
-What happens when a container exceeds its memory limit? | The kernel OOM-kills it (exit 137).
-QoS class when requests equal limits? | Guaranteed.
-Which metric does kubelet eviction use? | Working set (usage minus inactive file cache).
-VPA memory target formula? | P90 of decaying peak-usage histogram + 15% margin.
-VPA reaction to an OOM? | Bump the recommendation (default +20%, min +100 MiB).
-When did in-place pod resize become stable? | Kubernetes 1.35 (December 2025).
-Why does VPA fail for short HPC phases? | It's retrospective and percentile-based, so it can't anticipate short start-up spikes.
+Who uses the request and who uses the limit? | The scheduler uses the request, the kernel enforces the limit.
+Which value best predicts an out-of-memory kill? | The working set: usage without old file cache.
+OOMKilled or Evicted: what is the difference? | The container reached its own limit, or the node had too little memory.
+How does VPA calculate memory? | 90th percentile of recent peaks plus 15%.
+Three assumptions of VPA that fail for scientific jobs? | A past exists, it resembles the future, and restarting is harmless.
+Since when is in-place resize stable? | Kubernetes 1.35, December 2025.
+Which direction of resizing is delicate? | Making smaller, because current use may be above the new limit.
 ```
 
 ## References
 
-- Kubernetes, *Resource Management for Pods and Containers*: [kubernetes.io](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
-- Kubernetes, *Pod Quality of Service Classes*: [kubernetes.io](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
-- Kubernetes, *Node-pressure Eviction*: [kubernetes.io](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
-- Kubernetes blog (2025), *Kubernetes 1.35: In-Place Pod Resize Graduates to Stable*: [kubernetes.io](https://kubernetes.io/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/)
-- Kubernetes, *Resize CPU and Memory Resources assigned to Containers*: [kubernetes.io](https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/)
-- Linux kernel, *Control Group v2* (memory controller): [docs.kernel.org](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+- Kubernetes, *Resource management for pods and containers*: [kubernetes.io](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
+- Kubernetes, *Node-pressure eviction*: [kubernetes.io](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+- Kubernetes, *Resize CPU and memory resources*: [kubernetes.io](https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/)
+- Kubernetes blog (2025), *In-place pod resize graduates to stable*: [kubernetes.io](https://kubernetes.io/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/)
 - Kubernetes autoscaler, *Vertical Pod Autoscaler*: [github.com](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler)
-- Rzadca, K. et al. (2020). *Autopilot: Workload Autoscaling at Google.* EuroSys '20. [doi:10.1145/3342195.3387524](https://doi.org/10.1145/3342195.3387524)
+- Linux kernel, *Control Group v2*: [docs.kernel.org](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+- Rzadca, K. et al. (2020), *Autopilot*, EuroSys: [doi.org](https://doi.org/10.1145/3342195.3387524)

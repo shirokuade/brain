@@ -75,11 +75,11 @@ Four lines carry the idea. Popularity came from this simplicity: PPO isn't the m
 
 ## The difficult part is the reward
 
-An agent does what you *reward*, not what you *mean*. Reward low memory use, and it will discover that a dead container uses none. In our work an agent found that saving enough memory first made a later crash worth it. The remedy and the general lesson are in [[vera-mdp-reward]]. A useful habit: before training, ask what the laziest or nastiest way to a high score would be.
+An agent does what you *reward*, not what you *mean*. Reward low memory use, and it will discover that a dead container uses none. In our work, a crash would have been worth it if the agent could go on collecting points afterwards. The remedy and the general lesson are in [[vera-mdp-reward]]. A useful habit: before training, ask what the laziest or nastiest way to a high score would be.
 
 Two other lessons:
 
-- **One picture shows no movement.** Memory at 80% is fine if falling and alarming if rising. Giving the agent several recent observations, called *frame stacking*, solves this cheaply.
+- **One picture shows no movement.** Memory at 80% is fine if falling and alarming if rising. So the agent needs a sense of direction: a trend value, or several recent observations (*frame stacking*). In our work, the trend was enough, and stacking did not help consistently.
 - **Train where mistakes are free.** We replayed recorded traces, so that crashes cost nothing. The price is a gap between simulator and reality, and only a live test can measure it.
 
 ## When not to use it
