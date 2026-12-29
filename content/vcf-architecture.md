@@ -30,13 +30,13 @@ It's like the difference between a kitchen built from single appliances and a fi
 
 ```mermaid
 flowchart TD
-  F[Fleet<br/>one Operations,<br/>one Automation] --> I1[Instance A<br/>for example Jakarta]
+  F[Fleet<br/>one Operations,<br/>one Automation] --> I1[Instance A<br/>first site]
   F --> I2[Instance B<br/>second site]
   I1 --> M1[Management<br/>domain]
-  I1 --> W1[Workload domain<br/>ERP]
-  I1 --> W2[Workload domain<br/>general]
+  I1 --> W1[Workload<br/>domain<br/>ERP]
+  I1 --> W2[Workload<br/>domain<br/>general]
   I2 --> M2[Management<br/>domain]
-  I2 --> W3[Workload domain]
+  I2 --> W3[Workload<br/>domain]
 ```
 
 From the [documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/overview-of-vmware-cloud-foundation-9/workload-domains-in-vmware-cloud-foundation.html), in short:
