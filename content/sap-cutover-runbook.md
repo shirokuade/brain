@@ -1,120 +1,17 @@
 ---
 title: SAP deep dive 2: the data-centre cutover runbook
 group: erp
-summary: An hour-by-hour runbook for moving a production SAP ERP to a new data centre, with the SAP transactions used at each step. Preparation weeks before, controlled shutdown (users, batch, update and RFC queues, IDocs), database switch, technical start-up checks, business validation, go/no-go and rollback.
+summary: Moving a production SAP system to a new data center, step by step. The weeks before, the controlled stop with the right transactions, the switch, the checks, the decision, and the first two weeks after.
 order: 1.2
 tags: sap, cutover, runbook, migration, go-live, sm13, smq1, smq2, sm58, sm37, btctrns1, btctrns2, su10, sm02, sick, sm21, st22, sm59, smlg, stms, idoc, go/no-go, rollback, hypercare
 links: sap-infrastructure, sap-ha-dr, s4hana-hana-infrastructure, sap-interview, project-erp-migration, data-center-migration-playbook, oracle-data-guard, risk-management, stakeholder-management
 ---
 
-*Part 2 of the [[sap-infrastructure|SAP chapter]]. Previous: [[sap-ha-dr|HA and DR design]]. Next: [[s4hana-hana-infrastructure|S/4HANA and HANA infrastructure]].*
+*Part 2 of the [[sap-infrastructure|SAP chapter]]. Previous: [[sap-ha-dr|high availability and recovery]]. Next: [[s4hana-hana-infrastructure|S/4HANA and HANA]].*
 
-I managed the migration of the ERP and non-ERP environments into a new data centre, with about **300 engineers** involved and **2,000+ users** validating at go-live ([[project-erp-migration]]). The runbook below is the **standard structure practitioners use** for an SAP-on-Oracle data-centre move, with the SAP transactions each step relies on. Replace the ✏️ marks with our real timings.
+A cutover is a short event with a long preparation. When it goes well, it is dull, and that is the aim.
 
-## Weeks before: make cutover boring
-
-| When | Activity | Why |
-|---|---|---|
-| T-12 to T-8 weeks | Inventory every **interface** (banks, tax, logistics, partners), batch chain, printer, certificate, hard-coded IP | Interfaces cause most go-live surprises |
-| T-8 weeks | Target platform built and burned in; performance baseline vs old site | Prove the new site is at least as fast |
-| T-6 weeks | Database replication started (e.g. Data Guard standby at the new site, [[oracle-data-guard]]); file-system replication for `/sapmnt`, transports, interface directories | Cutover only needs a final sync |
-| T-6 to T-2 weeks | **Mock cutovers** (at least one full rehearsal, ideally two), every step timed | Produces the real runbook and the downtime estimate |
-| T-2 weeks | Partners notified of new IPs; firewall allow-lists updated; DNS TTLs lowered | External parties are slow to change |
-| T-1 week | Go/no-go criteria signed off; key-user test scripts ready; hypercare roster | Decisions made in advance, not at 3 a.m. |
-
-::: remember Rehearse until the runbook is boring
-The cutover weekend should contain **no first-time activities**. Every step was timed in a mock, and every decision has a named owner and a pre-agreed criterion.
-:::
-
-## Cutover timeline (typical structure, ✏️ fill in our timings)
-
-```mermaid
-gantt
-  dateFormat  HH:mm
-  axisFormat  %H:%M
-  title Cutover night (illustrative)
-  section Business
-  Announce downtime, lock users        :a1, 18:00, 30m
-  section SAP Basis
-  Stop batch, drain update and RFC queues :a2, after a1, 60m
-  Stop SAP application                 :a3, after a2, 20m
-  section Database
-  Final sync and switchover            :a4, after a3, 40m
-  section Infrastructure
-  DNS / virtual IP switch, file systems :a5, after a4, 30m
-  section SAP Basis
-  Start SAP, technical checks          :a6, after a5, 90m
-  section Business
-  Key-user validation                  :a7, after a6, 180m
-  Go / no-go decision                  :milestone, after a7, 0m
-```
-
-### Phase 1: controlled shutdown of the old system
-
-| Step | SAP transaction / tool | Check |
-|---|---|---|
-| Send system message to users | `SM02` | Message visible on logon |
-| Lock dialog users (except admins and cutover team) | `SU10` (mass change) or `EWZ5` | Only allowed users can log on |
-| Suspend batch jobs | report `BTCTRNS1` (via `SE38`/`SA38`) | Jobs move to "suspended", nothing new starts |
-| Let running jobs finish or cancel per plan | `SM37` | No jobs in "active" |
-| Stop inbound interfaces at the middleware/partner side | (PI/PO, file adapters) | No new messages arriving |
-| **Empty the update queue** | `SM13` | No pending or failed update records |
-| **Empty tRFC and qRFC queues** | `SM58`, `SMQ1` (outbound), `SMQ2` (inbound) | Queues empty or documented |
-| Check IDoc status | `WE02` / `BD87` | No IDocs waiting to be processed |
-| Check work processes are idle | `SM50` / `SM66` | No long-running processes |
-| Stop SAP (application servers, then ASCS) | `sapcontrol -nr <NN> -function StopSystem` | All instances down |
-
-::: tip Why queues matter
-Update records (`SM13`) and RFC queues hold business documents that are **committed from the user's point of view but not yet fully written**. Moving the database with entries still in these queues risks losing or duplicating postings. Empty them, or record exactly what is in them so it can be checked after start-up.
-:::
-
-### Phase 2: move the data
-
-1. Final redo shipped and applied; **Data Guard switchover** to the new site, or the final step of whichever method was chosen ([[oracle-data-guard]]).
-2. Final storage-replication update of `/sapmnt`, transport and interface directories; break the mirror and make the target writable.
-3. Switch **virtual hostnames / DNS** to the new IPs; verify name resolution from SAP hosts and from interface partners' side where possible.
-
-### Phase 3: start-up and technical checks
-
-| Check | Transaction / tool |
-|---|---|
-| Start SAP (ASCS, then application servers) | `sapcontrol ... StartSystem` |
-| Installation consistency | `SICK` |
-| System log and short dumps | `SM21`, `ST22` |
-| All application servers registered | `SM51` |
-| Logon groups and RFC server groups | `SMLG`, `RZ12` |
-| RFC destinations work (including to partners) | `SM59` (connection tests) |
-| Transport system | `STMS` |
-| Printing | `SPAD` + test print |
-| Database health | `DB02` / DBA Cockpit, alert log |
-| Licence valid on the new host | `SLICENSE` (new hardware key, see [[sap-ha-dr]]) |
-| Release batch jobs | report `BTCTRNS2` |
-| Reopen interfaces | middleware / partners |
-
-### Phase 4: business validation and go/no-go
-
-Key users from finance, procurement and logistics run **pre-written test scripts**: post a vendor invoice, create a purchase order, run a delivery and goods issue, print, send a bank payment file to a test endpoint. Each result is logged. At the agreed time, the cutover lead runs the **go/no-go**: every criterion green, or the sponsor explicitly accepts the open items.
-
-### Rollback
-
-Rollback criteria are agreed **before** cutover (for example: critical test failing with no fix within 2 hours, or data inconsistency found). With Data Guard, rollback is a switchover back to the old site, because the old primary became the standby ([[data-guard-build]]). The **point of no return** is when business transactions start on the new site and interfaces have sent data out: after that, rolling back means reconciling data, so the decision must be made before users are let in.
-
-## After go-live: hypercare
-
-- Daily stand-ups for 1–2 weeks; a war-room channel; named owners for each area.
-- Watch **performance** against the baseline (response times in `ST03N`), **interfaces**, **batch chains**, and **month-end** if it falls within hypercare.
-- Close with a lessons-learned review and update the DR runbook with the new site's details.
-
-## Communication plan (typical practice)
-
-| Audience | When | What |
-|---|---|---|
-| Steering committee | Go/no-go points | Status, risks, decision needed |
-| All users | T-2 weeks, T-1 day, start, end | Downtime window, what to expect, who to call |
-| Interface partners | T-4 weeks, T-1 week, during | IP changes, test windows, contacts |
-| Cutover team | Every checkpoint (e.g. hourly) | Progress vs plan, issues, next steps |
-
-See also [[stakeholder-management]] and [[risk-management]].
+I managed a migration of ERP and non-ERP systems to a new data center, with about **300 engineers and more than 2,000 users** at go-live ([[project-erp-migration]]). The runbook here is the **general structure** used for such moves of SAP on Oracle, with invented times. It is not our original document.
 
 ::: gap Interview the copy of me
 - Actual downtime window and how it compared to the rehearsal.
@@ -123,20 +20,147 @@ See also [[stakeholder-management]] and [[risk-management]].
 - Was a rollback ever close? What were our go/no-go criteria?
 :::
 
+## 1. The weeks before
+
+| Weeks before | Work | Reason |
+|---|---|---|
+| 12 to 8 | List every **interface**, job chain, printer, certificate and fixed address | These cause most surprises |
+| 8 | New platform ready, and its speed compared with the old one | A slower new site is a failed project |
+| 6 | Continuous copy of database and files is running | At cutover, only the last seconds move |
+| 6 to 2 | **Rehearsals** with a stopwatch, at least one complete | Produces the real runbook |
+| 4 | Partners informed. They add the new addresses | Banks may need weeks |
+| 2 | Shorter lifetime for names (DNS), change freeze | Clients forget the old address faster |
+| 1 | Criteria for go and no-go signed, test scripts and rota ready | At 03:00, nobody should have to invent a criterion |
+
+**How to find interfaces that nobody remembers.** Documentation shows perhaps two thirds. The rest appears in the network: record all connections to the SAP servers for one complete month, because some run only at month-end. Then ask the owner of each unknown address.
+
+::: remember Nothing for the first time
+On cutover night, no step is done for the first time, no command is typed from memory, and no decision lacks an owner.
+:::
+
+## 2. The night
+
+```mermaid
+gantt
+  dateFormat HH:mm
+  axisFormat %H:%M
+  title Illustration, with invented times
+  section Stop
+  Message, lock users          :a1, 20:00, 30m
+  Jobs, updates, queues        :a2, after a1, 45m
+  Stop SAP                     :a3, after a2, 15m
+  section Move
+  Database role change         :a4, after a3, 20m
+  Files, names, addresses      :a5, after a4, 40m
+  section Start
+  SAP and technical checks     :a6, after a5, 60m
+  section Prove
+  Business tests               :a7, after a6, 120m
+  Decision                     :a8, after a7, 15m
+  section Open
+  Interfaces, jobs, users      :a9, after a8, 30m
+```
+
+From 20:00 to 02:15, that is 6 hours and 15 minutes. The database needs 20 minutes of it.
+
+### Stop, and leave nothing in the pipes
+
+| Step | Tool | Ready when |
+|---|---|---|
+| Tell users | `SM02` | The message is visible |
+| Lock users, except the team | `SU10` or `EWZ5` | Only listed users can sign in |
+| Suspend planned jobs | Report `BTCTRNS1` | No new job starts |
+| Let running jobs end | `SM37` | None is active |
+| Stop incoming interfaces | At the middleware | No new message arrives |
+| **Update requests** | `SM13` | None waiting or failed |
+| **Asynchronous calls** | `SM58`, `SMQ1`, `SMQ2` | Empty, or listed |
+| Business messages | `WE02`, `BD87` | Processed, or listed |
+| Stop SAP | `sapcontrol -nr <NN> -function StopSystem` | All processes ended |
+
+The bold lines are the heart of the evening. A user who saved an order believes that it is saved. In fact, SAP may still hold it as an *update request*, to be written a moment later. If a queue cannot be emptied, take a list and check it item by item afterwards.
+
+**Lock with care.** If you lock all users, also remember which were locked *before*. Otherwise, you unlock people who left the company years ago.
+
+### Move
+
+1. Take a **marker**: the number of the last invoice, the last order and the number of rows in some important tables.
+2. Change the database roles ([[data-guard-operations]]). The old primary becomes the standby, which keeps the way back open.
+3. Final copy of the shared files. Make the target writable.
+4. Move the virtual names and addresses.
+
+### Start and check
+
+| Check | Tool |
+|---|---|
+| Installation is consistent | `SICK` |
+| System log and short dumps | `SM21`, `ST22` |
+| All servers and groups present | `SM51`, `SMLG`, `RZ12` |
+| Connections | `SM59` |
+| Licence | `SLICENSE` |
+| Transports, printing | `STMS`, `SPAD` |
+| Database | Alert log, and the marker from before |
+
+Keep jobs and interfaces **stopped** here. As soon as they start, the outside world changes, and returning becomes difficult.
+
+### Prove
+
+Key users follow written scripts: post an invoice, create a purchase order, issue goods, print, prepare a payment file. Ask them also to compare a report from before with one from after. "It opens" is not a test result. "The balance of account 1000 is the same" is.
+
+## 3. The decision
+
+| Agreed in advance | Example |
+|---|---|
+| **Go** | All tier-1 tests passed, or the sponsor accepts a named exception |
+| **No-go** | A tier-1 test fails and has no repair within 60 minutes |
+| **Latest time** | End of window minus time to return |
+
+If users need the system at 06:00 and returning takes 90 minutes, the latest decision is at **04:30**. In our illustration, testing ends at 01:30, so there are three hours of reserve. That reserve is what makes people calm.
+
+**The point of no return** is not a technical moment. It comes when real business data are written, or when a file leaves the company. Up to then, you can return and lose nothing. After that, you must carry the new data back.
+
+The decision is made by the sponsor, on the recommendation of the cutover lead. Nobody votes.
+
+## 4. The first two weeks
+
+- A short meeting every morning, with one list of problems and one owner for each.
+- Compare response times with the *same weekday* before the move (`ST03N`).
+- Watch what runs seldom: the weekly job, the month-end, the quarterly tax file.
+- Keep the old site unchanged until the first month-end has passed. Then remove it with a plan, not from habit.
+- Write down the lessons within two weeks, before everyone has forgotten the night.
+- **Update the recovery plan.** Directions have changed, and the old site may no longer protect you.
+
+## 5. Who hears what
+
+| Group | When | Message |
+|---|---|---|
+| Sponsor | At decision points | Status, risk, decision needed |
+| Users | Two weeks, one week, one day before, and at the end | When, what changes, whom to call |
+| Partners | 4 weeks and 1 week before | New addresses, test date |
+| Team | Every hour of the night, also when nothing happened | Step, delay, next step |
+
+"No news" at the agreed time is also a message. Silence makes managers call the engineers, who then stop working.
+
+## Common misunderstandings
+
+| Belief | Better |
+|---|---|
+| "A faster copy shortens the outage" | Only if data are copied during the outage. Checks and tests take most of the time |
+| "The rehearsal went well, so we can skip the second one" | The first one finds errors. The second proves that they were corrected |
+| "We can always go back" | Only until business data are written or files are sent |
+
 ```flashcards
-Transaction to send a system-wide message? | SM02.
-Report to suspend all batch jobs before cutover? | BTCTRNS1 (and BTCTRNS2 to release them).
-Transaction to check pending update requests? | SM13.
-Outbound and inbound qRFC monitors? | SMQ1 (outbound) and SMQ2 (inbound).
-Transaction for tRFC errors? | SM58.
-Transaction to test RFC destinations? | SM59.
-What is the point of no return in a cutover? | When business transactions and outbound interfaces run on the new site.
-What must be agreed before cutover night? | Go/no-go and rollback criteria, with named decision owners.
+Which transaction shows waiting update requests? | SM13.
+Which report suspends planned jobs, and which releases them? | BTCTRNS1 suspends, BTCTRNS2 releases.
+Transactions for outgoing and incoming queues? | SMQ1 and SMQ2.
+System needed at 06:00, 90 minutes to return: latest decision? | 04:30.
+What is the point of no return? | When real business data are written at the new site or files have left the company.
+Why note the last invoice number before the move? | It proves afterwards that no data is missing.
+Why keep interfaces closed until the decision? | Once data goes out, returning means correcting the outside world too.
+How do you find forgotten interfaces? | Record network connections for a complete month and ask about each unknown one.
 ```
 
 ## References
 
-- SAP Help Portal, *SAP NetWeaver Application Server ABAP* administration (update management, background processing, RFC, logon groups): [help.sap.com](https://help.sap.com/docs/)
-- SAP Help Portal, *System Copy and Migration* guides: [help.sap.com](https://help.sap.com/docs/)
-- Oracle, *Data Guard Broker 19c* (switchover): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/index.html)
-- AWS Prescriptive Guidance, *Migration strategies*: [docs.aws.amazon.com](https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html)
+- SAP Help Portal, *Administration of the Application Server ABAP*: [help.sap.com](https://help.sap.com/docs/)
+- Oracle, *Data Guard role transitions*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/23/sbydb/managing-oracle-data-guard-role-transitions.html)
+- Google, *Site Reliability Engineering: Reliable Product Launches*: [sre.google](https://sre.google/sre-book/reliable-product-launches/)

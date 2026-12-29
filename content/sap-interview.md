@@ -1,7 +1,7 @@
 ---
 title: SAP deep dive 4: interview questions with full answers
 group: erp
-summary: Ten questions an interviewer for an SAP infrastructure, ERP platform or migration lead role might ask, with model answers grounded in my ERP programme and the traps to avoid.
+summary: Ten questions for a lead role in SAP infrastructure or migration. Short answers, the reasoning behind them, and honest places for personal details.
 order: 1.4
 tags: sap, interview, questions, answers, ha, dr, ascs, ers, cutover, migration, s/4hana, hana, sizing, saps
 links: sap-infrastructure, sap-ha-dr, sap-cutover-runbook, s4hana-hana-infrastructure, project-erp-migration, data-guard-interview, rac-interview
@@ -9,48 +9,88 @@ links: sap-infrastructure, sap-ha-dr, sap-cutover-runbook, s4hana-hana-infrastru
 
 *Part 4 of the [[sap-infrastructure|SAP chapter]]. Previous: [[s4hana-hana-infrastructure|S/4HANA and HANA]].*
 
-### 1. "Walk me through the SAP ERP infrastructure you designed."
+Cover the answers and speak first. ✏️ marks a detail that only you can add.
 
-**Answer structure.** Start from the business (finance, procurement, supply chain for a large energy company), then the layers: SAP application servers and ASCS, Oracle database, SPARC/Solaris compute with LDoms, NetApp storage, NetBackup, Cisco ACI. Then the sites: DR first, then a new primary, then the migration. Close with outcomes: $13.6M programme, minimal downtime, DR in place from day one. ✏️ Add the numbers that make it real: systems, users, database size. See [[project-erp-migration]].
+### 1. "Describe the SAP infrastructure you designed."
 
-### 2. "Why did you build the DR site before the new primary?"
+**Short.** Two sites for the ERP system of a large energy company: first recovery, then a new primary, and then the migration.
 
-**Answer.** It gave production a safety net during the riskiest period. With DR live, the old primary was protected while we built and tested the new primary, and the migration had a proven fallback. It also let us validate the new hardware generation, storage and network design on a site that wasn't yet carrying production.
+**Full.** Oracle SPARC servers with Solaris, NetApp storage, NetBackup and a Cisco ACI network, sized to SAP's requirements for performance and availability. I was project manager and technical lead from 2019 to 2022. The migration had a value of $13.6 million and finished with minimal downtime. ✏️ Add three numbers: systems, database size, normal number of users ([[project-erp-migration]]).
+
+**Next question: "What was the most difficult design decision?"** ✏️ Prepare this one. It is asked almost every time.
+
+### 2. "Why recovery site first?"
+
+**Short.** Because the risky work afterwards then has a safety net.
+
+**Full.** The team learns the new platform where mistakes are cheap. The primary site inherits the corrections. And during the migration, a working copy exists elsewhere. The price is that the first investment brings no visible benefit to users, so the sponsor must understand the reason. This is how I explain the order today. ✏️ Add who made the decision then, and on what grounds.
 
 ### 3. "How do you make SAP highly available?"
 
-**Answer.** Protect the singletons and multiply the rest. ASCS runs in a cluster with ERS replicating the lock table, so locks survive failover; the database is protected with RAC and/or Data Guard; shared file systems sit on highly available NFS; application servers run N+1 with logon groups. Everything relocatable uses virtual hostnames. Then test it: failover tests per component, not just a slide. See [[sap-ha-dr]].
+**Short.** Protect what exists once, and multiply the rest.
 
-### 4. "What's in your cutover runbook for an SAP migration?"
+**Full.** The lock and message service runs in a cluster, and a second copy of the lock table lives on another node. The database has its own cluster or standby. Shared files are on highly available storage. There is one application server more than needed. Everything that can move has a virtual name. For proof, I open a document, stop the node, and check in `SM12` that the lock is still there ([[sap-ha-dr]]).
 
-**Answer.** Weeks before: interface inventory, target baseline, replication, at least one timed mock cutover, partners informed. On the night: lock users, suspend batch with BTCTRNS1, empty update and RFC queues (SM13, SM58, SMQ1/SMQ2), stop SAP, final sync and switchover, DNS switch, start SAP, technical checks (SM21, ST22, SM59, SMLG, licence), release batch, key-user business tests, go/no-go against pre-agreed criteria, with rollback possible until business transactions start. See [[sap-cutover-runbook]].
+### 4. "What is in your cutover runbook?"
 
-### 5. "What's the most common thing that goes wrong in SAP migrations?"
+**Short.** Stop cleanly, move, check, prove, decide, open.
 
-**Answer.** Interfaces and hidden dependencies, more than the database. A partner's firewall that only allows the old IP, a hard-coded host in a file interface, a printer, a certificate bound to a hostname, a batch chain that nobody documented. The fix is early discovery, notifying partners weeks ahead, and testing interfaces in the mock cutover. Second place: SAP licence keys on new hardware.
+**Full.** Users are locked and jobs suspended. The update requests and queues are emptied, because they hold work that users believe is saved. The database changes roles, and names move. Technical checks follow while interfaces stay closed. Key users prove the business result. The sponsor decides against criteria that were signed in advance. Only then do interfaces open, because that is the point of no return ([[sap-cutover-runbook]]).
 
-### 6. "How do you size an SAP system?"
+### 5. "What goes wrong most often?"
 
-**Answer.** From measured workload where it exists: EarlyWatch Alert, ST03N, OS and database statistics, peak periods. Convert to SAPS (100 SAPS = 2,000 fully processed SD order line items per hour), add growth and headroom, then map to hardware with SAP-certified benchmark results. Size storage for latency and IOPS, especially redo, not just capacity. For HANA, size memory first using SAP's sizing report.
+**Short.** Interfaces, not the database.
 
-### 7. "What's the difference between ENSA1 and ENSA2?"
+**Full.** A bank that accepts one address, a certificate for the old name, a job that nobody documented. I look for them in the network and not in documents: one full month of recorded connections, including a month-end. The second most common problem is the licence key for the new hardware, which costs one email if you think of it in time.
 
-**Answer.** Both protect the enqueue lock table with replication. In ENSA1, ASCS must fail over to the node where ERS is running to recover the lock table. In ENSA2, ASCS can fail over to any node and fetches the locks from the replicator, which makes clusters with more than two nodes simpler. ENSA2 is the default for S/4HANA.
+### 6. "How do you size SAP?"
 
-### 8. "We're on ECC with Oracle. What's your view on moving to S/4HANA?"
+**Short.** From the busiest measured hour, in SAPS, with a reserve for growth and failure.
 
-**Answer.** It's a business transformation with an infrastructure deadline: ECC mainstream maintenance ends after 2027. The approach (greenfield, brownfield via DMO, or selective) drives everything. Infrastructure-wise, it means moving to HANA on Linux, sized by memory, with HSR for HA and DR, either on-prem with TDI, on a hyperscaler, or under RISE. I'd avoid a double migration: don't move ECC to new Oracle hardware if S/4 is close. See [[s4hana-hana-infrastructure]].
+**Full.** 100 SAPS equal 2,000 order lines per hour. If the busiest hour has 600,000 lines, that is 30,000 SAPS at full load, 46,000 at 65%, and about 61,000 after three years of 10% growth. Then I divide between database and application and add one server. For storage, I look at the delay of log writes first and capacity second. For HANA, memory comes first ([[sap-infrastructure]]).
 
-### 9. "How do you test SAP DR credibly?"
+### 7. "ENSA1 or ENSA2?"
 
-**Answer.** A full test includes business and interface checks, not just "the database opened". Switch the database, promote replicated file systems, start SAP at DR with the DR licence key, switch DNS, run technical checks, then have key users post real transactions and test critical interfaces. Measure RTO and data loss against targets, switch back, and report. Alternate snapshot-standby tests with real switchovers.
+ENSA1 requires that the lock service starts on the node where the copy is. ENSA2 can start on any node and fetches the copy over the network, so larger clusters are possible. It has been the default since ABAP Platform 1809. **Limit:** I know this from documentation. ✏️ Add which one your system used.
 
-### 10. "Tell me about coordinating 300 engineers at go-live."
+### 8. "We run ECC on Oracle. What should we do?"
 
-**Answer structure (STAR).** Situation: the ERP move to the new data centre. Task: run cutover and go-live without losing control. Action: ✏️ how the command structure worked (cutover lead, workstream leads for network, storage, database, SAP Basis, applications), checkpoint cadence, the communication channel, go/no-go. Result: ✏️ minimal downtime, 2,000+ users validated, issues in hypercare. This is a leadership story as much as a technical one.
+**Short.** Choose the route with the business, and reduce the data now.
+
+**Full.** Mainstream maintenance ends on 31 December 2027 for enhancement packages 6 to 8, and it has already ended for older ones. If you cannot finish before that, extended maintenance until the end of 2030 is available at extra cost. It buys time, not a solution. I would start with what helps every route: archive data, list custom programs that nobody uses, map interfaces, and stop long investments in the old platform. Then a trial conversion on a full copy gives real times instead of opinions ([[s4hana-hana-infrastructure]]).
+
+**Be honest about HANA.** "I have built SAP on Oracle. I know HANA's replication, sizing and cluster design from study, and they follow principles that I have used for years. For the first project, I would want an experienced HANA engineer in the team."
+
+### 9. "How do you prove recovery for SAP?"
+
+**Short.** A user posts an invoice at the other site.
+
+**Full.** Before the stop, I note the last document number. After recovery, I look for it, and the difference is the real data loss. Then technical checks, business scripts and one exchange with a partner. I also compare files and database, since they are copied by different methods and can have different ages ([[dr-test-playbook]]).
+
+### 10. "How do you lead 300 engineers at go-live?"
+
+**Short.** By making sure that each of them needs to know only three things: my step, what I wait for, and whom I tell.
+
+**Situation.** Migration of ERP and non-ERP systems to a new data center.
+**Task.** Coordinate network, application and SAP Basis teams through cutover and go-live.
+**Action.** ✏️ Describe the real structure: who led each stream, how often you met, how decisions were made.
+**Result.** Minimal downtime, with about 300 engineers and over 2,000 users involved. ✏️ Add the actual length of the outage, if you may share it.
+
+::: remember Business, layers, proof
+Start each answer with what the **business** needed. Continue through the **layers**. End with how you **proved** it.
+:::
+
+```flashcards
+Shortest honest summary of SAP availability? | Protect what exists once, multiply the rest.
+Which two things does SM12 and SM13 show? | SM12 shows locks, SM13 shows update requests.
+600,000 order lines per hour equal how many SAPS at full load? | 30,000.
+What does extended maintenance for ECC until 2030 give you? | Time at extra cost, not a solution.
+Best preparation that helps every S/4HANA route? | Reduce the data and list unused custom code and interfaces.
+What proves that a recovered SAP system works? | A business user completes a real transaction.
+```
 
 ## References
 
-- SAP Help Portal: [help.sap.com](https://help.sap.com/docs/)
-- SAP, *Benchmarks* (SAPS definition): [sap.com](https://www.sap.com/about/benchmark.html)
-- SAP News (ECC maintenance timeline, 2020): [news.sap.com](https://news.sap.com/2020/02/sap-s4hana-maintenance-2040-clarity-choice-sap-business-suite-7/)
+- SAP, *Benchmark and SAPS definition*: [sap.com](https://www.sap.com/about/benchmark.html)
+- SAP News (2020), *Maintenance commitment*: [news.sap.com](https://news.sap.com/2020/02/sap-s4hana-maintenance-2040-clarity-choice-sap-business-suite-7/)
+- Red Hat, *HA for ABAP Platform 1809 or newer*: [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux_for_sap_solutions/8/html/red_hat_ha_solutions_for_sap_hana_s4hana_and_netweaver_based_sap_applications/asmb_sh_ha_sol_for_abap_ha-sol-hana-netweaver)
