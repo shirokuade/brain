@@ -118,6 +118,6 @@ What must a pilot of another hypervisor include? | Backup, restore and a disaste
 - Broadcom (2023), *Broadcom completes acquisition of VMware*: [investors.broadcom.com](https://investors.broadcom.com/news-releases/news-release-details/broadcom-completes-acquisition-vmware)
 - Broadcom (4 November 2026), *VCF portfolio updates*: [blogs.vmware.com](https://blogs.vmware.com/cloud-foundation/2026/11/04/broadcom-vcf-portfolio-updates/)
 - Broadcom KB 459135, *End of general support for vSphere 8.0*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/459135/end-of-general-support-for-vsphere-80.html)
-- Techzine (2025), *Broadcom discontinues vSphere Foundation in parts of EMEA*: [techzine.eu](https://www.techzine.eu/news/infrastructure/137261/broadcom-discontinues-vmware-vsphere-foundation-in-parts-of-emea/)
+- Techzine (2025), *Broadcom discontinues vSphere Foundation in parts of EMEA*: [techzine.com](https://www.techzine.com/news/infrastructure/137261/broadcom-discontinues-vmware-vsphere-foundation-in-parts-of-emea/)
 - AceMQ, a Broadcom partner, *VMware licensing changes, dated*: [acemq.com](https://acemq.com/blogs/vmware-licensing-changes-timeline/)
 - Stackscale (2026), *VMware licensing in 2026*: [stackscale.com](https://www.stackscale.com/blog/vmware-licensing-2026/)

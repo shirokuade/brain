@@ -4,8 +4,10 @@ group: cloud
 summary: Declarative infrastructure for someone who comes from vRealize blueprints. State, plans, modules, secrets, drift and pipelines, with a working example and the Terraform and OpenTofu split explained.
 order: 10
 tags: terraform, opentofu, iac, infrastructure as code, state, modules, gitops, azure, aws, drift, policy as code
-links: vrealize-automation, azure-architecture, kubernetes, sre-bridge, cross-tenant-migration
+links: terraform-in-practice, automation-self-service, vrealize-automation, azure-architecture, kubernetes, sre-bridge, cross-tenant-migration
 ---
+
+*This page is the overview. Two deep dives follow: [[terraform-in-practice|Terraform in a real company]] and [[automation-self-service|what to automate, and with which tool]].*
 
 My automation background is [[vrealize-automation|VMware vRealize]]: a private-cloud portal whose blueprints cut provisioning time by 87%. Infrastructure as code pursues the same goal by another route. A blueprint sits in a product and is requested through a portal. Terraform code sits in Git and is changed through a review.
 

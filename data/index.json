@@ -199,6 +199,36 @@
    "text": " Part 2 of the splunk observability monitoring chapter . Previous splunk in practice Splunk in practice . A monitoring system is easy to judge. Go to the team at nine in the morning and ask what do you do when an alert comes in? If somebody laughs, you know enough. This page shows how it gets that far and how to come back. It describes typical practice, and the cases are invented. 1. The arithmetic of crying wolf You watch 1,000 servers, each checked every five minutes. The check is excellent it is wrong only once in 10,000 times. Of 30 alerts, one is real. After two weeks the team has learnt, quite correctly, that alerts mean nothing. This isn't carelessness. It is statistics, the same effect that spoils medical tests for rare diseases, and camera alarms edge ai vss . The cheapest cure alert only when two checks in a row fail. The price is five minutes. For almost every disk, fan or certificate that is a splendid trade. For the payment service it isn't, and there you measure more often instead. The calculation assumes that errors are independent. A busy network makes several checks fail together, so reality is a little worse. 2. Four questions for every alert Only the last box may ring at night. In a normal company that is perhaps a dozen kinds of alert, and not three hundred. \"And count it\" isn't a detail. A script that restarts a service every night hides a fault. If it runs more than three times a week, it becomes a problem ticket itil incident problem change . 3. Better than \"above 90%\" Weak alert Better Why Disk above 90% Full in less than 4 days at the present rate 10% of 20 TB is a lot; 10% of 50 GB isn't Processor above 95% Response time above the target A busy processor is what you paid for Service stopped The function fails a test login, a test order Services can run and do nothing Any error in the log More errors than usual at this hour One error is noise Backup failed No good backup for 26 hours Also catches the backup that never started The last line is the most valuable of all. \"Failed\" needs a program that is still able to report. Absence of success needs nothing from the broken side. The same idea protects certificates, replication and log collection splunk in practice . Against flickering let the alert begin at 90% and end only at 80%. Otherwise a value that moves between 89 and 91 produces forty messages in an hour. In Prometheus, the disk that will be full looks like this The second condition keeps it calm when a large disk, almost empty, happens to grow for six hours. 4. One failure, one message A core switch fails. 400 servers behind it can't be reached. The system sends 401 messages, and the important one is number 212. Dependencies. Tell the tool what stands behind what. If the switch is down, the servers behind it are unknown , and not down . SolarWinds, PRTG and SCOM can all do this. It must be maintained, and nobody likes doing it. Grouping. Combine messages from the same place within, for example, 30 seconds. Maintenance. Planned work silences its own alerts, with an end time . An alert that was silenced \"until later\" is one of the usual findings after a large incident. And add the most useful line of all what was changed in the last two hours? If your change calendar can be read by a program, attach it to every severe alert. Very often the cause is standing right there. 5. What it should say at three in the morning ~~CRITICAL SRV APP 0417 HTTP check failed code 2 ~~ Invoices can't be created all users, since 02 51 Test order fails with a database timeout. The database itself answers. Last change firewall rule set, 02 45, by Rahmat. First step runbook \"Invoice, database timeout\". If it isn't clear by 03 20, call the database on call. Who is affected, since when, what is known, what to do first, and when to ask for help. A half asleep person reads the first line only. So the first line belongs to the user's problem and not to the server's name. A runbook is useful if a colleague from another team can"
   },
   {
+   "slug": "automation-self-service",
+   "title": "Automation deep dive 2: what to automate, and how to keep it alive",
+   "group": "cloud",
+   "summary": "A calculation that decides what is worth automating, why twenty good steps make a bad chain, patching 120 servers with Ansible and the default setting that turns one hour into five, a self-service people use, and interview questions.",
+   "years": "",
+   "order": 10.2,
+   "tags": [
+    "automation",
+    "ansible",
+    "playbook",
+    "idempotent",
+    "rolling update",
+    "serial",
+    "forks",
+    "check mode",
+    "self-service",
+    "platform engineering",
+    "toil",
+    "payback",
+    "error handling",
+    "orchestration",
+    "rpa",
+    "ai agents",
+    "interview questions",
+    "vrealize"
+   ],
+   "words": 1903,
+   "text": " Part 2 of the terraform iac automation chapter . Previous terraform in practice Terraform in a real company . I launched a self service portal that cut provisioning time by 87% project itsm private cloud . The question I'm asked about it is \"how did you build it?\". The better question is what should you automate at all? This page answers it with typical practice. The figures below are invented. 1. What is worth it? Write down one ordinary month of a team, and calculate Task Times a month Minutes each Hours a month To automate Pays back after New server 80 60 80 200 h 2.5 months Password reset 200 5 17 60 h 3.5 months Certificate renewal 4 45 3 40 h 13 months Report for the yearly audit – – 3 120 h Over 3 years The table says servers, passwords, stop. Maintenance isn't included. Take a tenth of the building time each year, or more. But the table is blind in one eye. The certificate saves only three hours. If somebody forgets one, though, the finance system is down on a Monday. The right reason to automate it isn't time but risk . So ask two questions for each task how many hours? and what happens if a person makes a mistake or forgets it? And before either of them, a third can we simply stop doing it? A step that disappears needs no code, no test and no maintenance. 2. The chain is weaker than its links A workflow with 20 steps, each of which works 99 times out of 100 This explains why automation that \"worked in the test\" is hated after a month. Three properties make the difference Repeatable. Running it twice does no harm, because each step first looks whether it has already been done. The word for it is idempotent . Knows where it stopped , and continues from there, or cleans up behind itself. Fails loudly , and says to whom. The worst is a half finished server that nobody knows about. Compare these two lines The first is an action . The second is a state . Good automation describes states. 3. Which tool for what? Task Good tool Why Create networks, servers, databases Terraform or OpenTofu, Bicep Knows what it made, can remove it Set up what is inside a server Ansible Needs only SSH or WinRM, no agent Windows settings for everybody Group policies, Intune Already there Things in Kubernetes GitOps Argo CD, Flux Compares all the time, not only when started Steps with people, approvals, tickets The service tool, an orchestrator Waiting is its profession An old program without an interface A robot that clicks RPA The last choice every new screen breaks it The border between the first two is simple. Terraform builds the house, Ansible furnishes the rooms. You can do both with either, and you'll regret it. 4. Patching 120 servers, step by step The idea is in serial . The first server is the canary. If its health check fails, everything stops, and 119 servers are untouched. Without serial , Ansible would begin with all of them, and take the whole application out of the load balancer. How long does it take, at 12 minutes per server? In reality it takes five hours . Why? By default, Ansible works on only five servers at the same time https //docs.ansible.com/projects/ansible/latest/playbook guide/playbooks strategies.html . A batch of 30 therefore needs six rounds The setting is called forks . With ansible playbook f 30 you are back at 72 minutes. A maintenance window can fail because of a default value. Before the first real run check is a simulation https //docs.ansible.com/projects/ansible/latest/playbook guide/playbooks checkmode.html . A step that depends on the result of an earlier one can't be judged by it, and modules that don't support it stay silent. So it finds spelling mistakes and wrong targets, and doesn't replace the test on one machine. And be careful with diff it shows the contents of files, passwords included. 5. Self service that people really use A portal is a product. It has customers who can leave, in this case for a shared password and a credit card. Fewer questions. Each field that a person can't answer becomes"
+  },
+  {
    "slug": "azure-app-service",
    "title": "Azure App Service for business applications",
    "group": "cloud",
@@ -3071,8 +3101,38 @@
     "drift",
     "policy as code"
    ],
-   "words": 1113,
-   "text": " My automation background is vrealize automation VMware vRealize a private cloud portal whose blueprints cut provisioning time by 87%. Infrastructure as code pursues the same goal by another route. A blueprint sits in a product and is requested through a portal. Terraform code sits in Git and is changed through a review. gap Interview the copy of me Have I written Terraform or Bicep/ARM for the Azure work? Which resources, and was it run from a pipeline? Declare the destination, not the route A script lists steps create this, then attach that. Run it twice and you may get two of everything. Terraform code describes the desired result . The tool compares it with what exists and works out the steps. The network refers to the resource group, so Terraform knows the order. You did not write it anywhere. References build a graph, and unrelated branches of the graph run in parallel. Terraform Meaning Nearest vRealize idea Provider Plugin that talks to one API Endpoint Resource One managed object Blueprint component Module Reusable group of resources with inputs and outputs Blueprint State Record that links code to real objects Deployment record Plan Preview of the changes No close equivalent State, the part that hurts people State maps azurerm virtual network.hub to one real network ID. Lose it, and Terraform no longer recognises what it built. Let two people write to it at once, and it can be corrupted. Store it remotely with locking. The Azure backend locks with a blob lease. The S3 backend can lock with a file in the bucket use lockfile = true , and the older DynamoDB method is deprecated. Turn on versioning for that storage, and limit who can read it. Assume it contains secrets. Marking a value as sensitive hides it on screen but still stores it. Since Terraform 1.11, write only arguments let a password reach a resource without being saved in the plan or the state. How large should one state be? Suppose refreshing a resource takes about 0.3 seconds and ten run in parallel. A state of 2,000 resources then needs about 2,000 × 0.3 ÷ 10 = 60 seconds before the plan even starts, and one mistake can touch all 2,000. Split into ten states of 200, each refresh takes about 6 seconds and a mistake is contained. The price is wiring outputs between states. Split along ownership and rate of change, for example network, platform and application, for each environment. The pipeline The exit code is what makes drift detection possible a nightly job that returns 2 means reality and code disagree. remember Read the plan for one word replaced \"Update in place\" is usually safe. \"Must be replaced\" means destroy and create again. On a database that is data loss. Protect such resources with prevent destroy , and still take backups. Adopting what already exists Most companies start with infrastructure that was built by hand. Write the resource, add an import block with its real ID, and run a plan. Adjust the code until the plan shows no changes. Rename things with moved blocks, so that Terraform does not read a rename as a delete and a create. Start with something that is harmless to lose. Terraform, OpenTofu or Bicep In August 2023 HashiCorp changed Terraform's licence from the open source MPL 2.0 to the Business Source Licence. The community forked the last open version as OpenTofu , which the Linux Foundation hosts. IBM completed its purchase of HashiCorp in 2025. The language is still largely shared, but features now differ. OpenTofu has had built in state encryption since 1.7. Terraform 1.15 April 2026 added variables in module sources, which OpenTofu already had. OpenTofu when an open source licence or built in state encryption matters. Terraform when the company uses HCP Terraform or wants vendor support. Bicep when everything is in Azure. It keeps no separate state file, because Azure itself is the record. Pick one per organisation, and write down why. Common mistakes Mistake Consequence Better Fixing production in the portal \"just once\" The next"
+   "words": 1135,
+   "text": " This page is the overview. Two deep dives follow terraform in practice Terraform in a real company and automation self service what to automate, and with which tool . My automation background is vrealize automation VMware vRealize a private cloud portal whose blueprints cut provisioning time by 87%. Infrastructure as code pursues the same goal by another route. A blueprint sits in a product and is requested through a portal. Terraform code sits in Git and is changed through a review. gap Interview the copy of me Have I written Terraform or Bicep/ARM for the Azure work? Which resources, and was it run from a pipeline? Declare the destination, not the route A script lists steps create this, then attach that. Run it twice and you may get two of everything. Terraform code describes the desired result . The tool compares it with what exists and works out the steps. The network refers to the resource group, so Terraform knows the order. You did not write it anywhere. References build a graph, and unrelated branches of the graph run in parallel. Terraform Meaning Nearest vRealize idea Provider Plugin that talks to one API Endpoint Resource One managed object Blueprint component Module Reusable group of resources with inputs and outputs Blueprint State Record that links code to real objects Deployment record Plan Preview of the changes No close equivalent State, the part that hurts people State maps azurerm virtual network.hub to one real network ID. Lose it, and Terraform no longer recognises what it built. Let two people write to it at once, and it can be corrupted. Store it remotely with locking. The Azure backend locks with a blob lease. The S3 backend can lock with a file in the bucket use lockfile = true , and the older DynamoDB method is deprecated. Turn on versioning for that storage, and limit who can read it. Assume it contains secrets. Marking a value as sensitive hides it on screen but still stores it. Since Terraform 1.11, write only arguments let a password reach a resource without being saved in the plan or the state. How large should one state be? Suppose refreshing a resource takes about 0.3 seconds and ten run in parallel. A state of 2,000 resources then needs about 2,000 × 0.3 ÷ 10 = 60 seconds before the plan even starts, and one mistake can touch all 2,000. Split into ten states of 200, each refresh takes about 6 seconds and a mistake is contained. The price is wiring outputs between states. Split along ownership and rate of change, for example network, platform and application, for each environment. The pipeline The exit code is what makes drift detection possible a nightly job that returns 2 means reality and code disagree. remember Read the plan for one word replaced \"Update in place\" is usually safe. \"Must be replaced\" means destroy and create again. On a database that is data loss. Protect such resources with prevent destroy , and still take backups. Adopting what already exists Most companies start with infrastructure that was built by hand. Write the resource, add an import block with its real ID, and run a plan. Adjust the code until the plan shows no changes. Rename things with moved blocks, so that Terraform does not read a rename as a delete and a create. Start with something that is harmless to lose. Terraform, OpenTofu or Bicep In August 2023 HashiCorp changed Terraform's licence from the open source MPL 2.0 to the Business Source Licence. The community forked the last open version as OpenTofu , which the Linux Foundation hosts. IBM completed its purchase of HashiCorp in 2025. The language is still largely shared, but features now differ. OpenTofu has had built in state encryption since 1.7. Terraform 1.15 April 2026 added variables in module sources, which OpenTofu already had. OpenTofu when an open source licence or built in state encryption matters. Terraform when the company uses HCP Terraform or wants vendor support. Bicep when everything is in Azure. It keeps no separate state file, because Azu"
+  },
+  {
+   "slug": "terraform-in-practice",
+   "title": "Automation deep dive 1: Terraform in a real company",
+   "group": "cloud",
+   "summary": "The part that tutorials leave out. Bringing a hand-built environment under code without breaking it, a folder structure that lasts, a module that people want to use, reading a plan like a contract, and six accidents with their way back.",
+   "years": "",
+   "order": 10.1,
+   "tags": [
+    "terraform",
+    "opentofu",
+    "infrastructure as code",
+    "import block",
+    "moved block",
+    "removed block",
+    "module",
+    "state",
+    "drift",
+    "azurerm backend",
+    "oidc",
+    "pipeline",
+    "plan review",
+    "lifecycle",
+    "prevent_destroy",
+    "secrets",
+    "testing",
+    "brownfield"
+   ],
+   "words": 1567,
+   "text": " Part 1 of the terraform iac automation chapter . Next automation self service what to automate, and with which tool . Every introduction begins on an empty field. Real companies have 300 resources that somebody created by hand, and that somebody left in March. This page starts there. It is typical practice with an invented company, and its commands follow the official documentation. My own hands on part is still an open question in the terraform iac overview . 1. Adopting what exists, in five calm steps First, choose. Not the production database. A test network or the DNS zones are a good beginning visible, useful, and not dangerous. Then say what belongs together , code name and real ID Let Terraform write the draft It creates the file with everything it finds. This function is still called experimental, and for complicated resources the result can contain settings that contradict each other documentation https //developer.hashicorp.com/terraform/language/import/generating configuration . It's a draft and not a result. Tidy up. Remove what is only a default value. Replace names with references. Then plan again, until you read the most beautiful sentence of the whole trade Before this sentence appears, apply is forbidden. A single difference may mean that Terraform \"corrects\" something that was done on purpose, by hand, two years ago. At the end, take away the right to change it by hand. Otherwise you'll have two truths within a week azure identity governance . How long does it take? In an invented but plausible calculation 300 resources, of which 40 kinds, half a day for each new kind and five minutes for each further one. That's 20 days plus 3 days. So it's a project of a month, and not of an afternoon. Do it by area , and each area is useful by itself. 2. A structure that lasts Three ideas are inside One state for each folder in live . A mistake in invoices test can't reach the network. Test and production use the same module , with different values. So the test is really a test. Production names a fixed version of the module. A change arrives there when somebody decides it, and not when somebody else saves a file. It's tempting to have one folder and to switch between environments with a variable. It works until the day when somebody forgets to switch. 3. A module that people want to use The number of variables decides. A module with 60 of them is only the provider in a more complicated form. A good one asks for what the user knows, and decides the rest Private access, logs, backup and tags aren't offered as options. They are simply there. This is the same thought as the small catalogue of a self service portal vrealize automation few choices, and good ones . When do you write a module? At the third use. With the first you don't yet know what changes, and with the second you're guessing. 4. Reading a plan like a contract A reviewer looks at the signs first, and only then at the text Sign Meaning Reaction + Create Name, region, size, cost ~ Change in place Which line? Does it restart something? Destroy Who asked for this? /+ Destroy, then create Stop. Find the line marked forces replacement A harmless looking line about sorting letters, and the invoices are gone. This is why a second person reads the plan, and why the last line should be the first thing they look at. Put it into the title of the change \"0 to destroy\" can be approved quickly. Anything else needs a conversation. Two locks help. They protect in different places The second is a lock in Azure itself CanNotDelete . It also holds when somebody uses the portal. And note a gap in the first one if you delete the whole block from the code, the prevent destroy inside is gone too, and Terraform will plan to destroy the resource. 5. The pipeline has the keys Nobody applies from a laptop. The pipeline signs in without a password, and the state is reached with an identity and not with an access key documentation https //developer.hashicorp.com/terraform/language/backend/a"
   },
   {
    "slug": "vdi-design-operations",
@@ -3810,6 +3870,10 @@
   },
   {
    "source": "alerting-on-call",
+   "target": "automation-self-service"
+  },
+  {
+   "source": "alerting-on-call",
    "target": "edge-ai-vss"
   },
   {
@@ -3847,6 +3911,42 @@
   {
    "source": "alerting-on-call",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "linux-security-patching"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "project-itsm-private-cloud"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "rag-and-agents"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "sre-bridge"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "terraform-iac"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "vrealize-automation"
   },
   {
    "source": "azure-app-service",
@@ -4022,6 +4122,10 @@
   },
   {
    "source": "azure-identity-governance",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "azure-identity-governance",
    "target": "windows-clustering-hybrid-identity"
   },
   {
@@ -4043,6 +4147,10 @@
   {
    "source": "azure-network-deep-dive",
    "target": "terraform-iac"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "terraform-in-practice"
   },
   {
    "source": "azure-network-deep-dive",
@@ -4071,6 +4179,10 @@
   {
    "source": "azure-recovery",
    "target": "sql-server-ha-performance"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "terraform-in-practice"
   },
   {
    "source": "bcp-dr-fundamentals",
@@ -4673,6 +4785,10 @@
    "target": "terraform-iac"
   },
   {
+   "source": "cross-tenant-migration",
+   "target": "terraform-in-practice"
+  },
+  {
    "source": "data-center-migration-playbook",
    "target": "data-guard-build"
   },
@@ -5047,6 +5163,10 @@
   {
    "source": "enterprise-architecture",
    "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "enterprise-architecture",
+   "target": "terraform-in-practice"
   },
   {
    "source": "era-ai-platform",
@@ -5447,6 +5567,10 @@
   {
    "source": "itil-incident-problem-change",
    "target": "sre-bridge"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "terraform-in-practice"
   },
   {
    "source": "itil-incident-problem-change",
@@ -7014,6 +7138,10 @@
   },
   {
    "source": "sre-bridge",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "sre-bridge",
    "target": "vrealize-automation"
   },
   {
@@ -7062,6 +7190,14 @@
   },
   {
    "source": "terraform-iac",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "terraform-iac",
+   "target": "vrealize-automation"
+  },
+  {
+   "source": "terraform-in-practice",
    "target": "vrealize-automation"
   },
   {
