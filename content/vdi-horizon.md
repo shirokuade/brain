@@ -4,7 +4,7 @@ group: infra
 summary: Chapter hub and quick recall. What VDI is for, how Horizon connects a person to a desktop, dedicated versus floating pools, and what growing from 30 to 300 desktops changes.
 order: 3
 tags: vdi, horizon, omnissa, virtual desktop, connection server, unified access gateway, blast, pcoip, dedicated, floating, instant clone, full clone
-links: vdi-design-operations, project-itsm-private-cloud, project-nonerp-platform, vmware-vsphere, vsphere-internals, netapp-ontap, capacity-planning, zero-trust-security
+links: vdi-daily-operation, vdi-design-operations, project-itsm-private-cloud, project-nonerp-platform, vmware-vsphere, vsphere-internals, netapp-ontap, capacity-planning, zero-trust-security
 ---
 
 I launched a VDI service on the [[project-nonerp-platform|non-ERP platform]] and later scaled it from **30 to 300 dedicated desktops**, so that developers could work on proprietary code that never left the data centre ([[project-itsm-private-cloud]]).
@@ -12,7 +12,7 @@ I launched a VDI service on the [[project-nonerp-platform|non-ERP platform]] and
 **Virtual desktop infrastructure** runs each person's desktop as a virtual machine and sends only pixels to the device in front of them. It is worth its cost for one of three reasons: **data must not leave**, **people work from devices you don't control**, or **the same desktop must be rebuilt perfectly every day**. If none applies, a managed laptop is cheaper and nicer to use.
 
 ::: tip Go deeper
-[[vdi-design-operations|VDI design and operations]] has the sizing arithmetic, the protocol and port map, golden-image practice, a guide to slow logons, security controls and interview answers.
+[[vdi-design-operations|VDI design and operations]] has the sizing arithmetic, the protocol and port map, golden-image practice, a guide to slow logons, security controls and interview answers. [[vdi-daily-operation|A day in the life of 300 desktops]] covers running the service.
 :::
 
 ## How a person reaches a desktop

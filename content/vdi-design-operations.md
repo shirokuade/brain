@@ -7,7 +7,7 @@ tags: vdi, sizing, cpu ready, login storm, boot storm, iops, blast, pcoip, ports
 links: vdi-horizon, vsphere-design-operations, vsphere-internals, storage-fundamentals, ad-operations-security, zero-trust-security, capacity-planning, bcp-dr-fundamentals, gpu-infrastructure
 ---
 
-*Deep dive for the [[vdi-horizon|virtual desktop chapter]].* Numbers are illustrative and show the method. Practice is typical for the industry.
+*Deep dive for the [[vdi-horizon|virtual desktop chapter]]. Next: [[vdi-daily-operation|a day in the life of 300 desktops]].* Numbers are illustrative and show the method. Practice is typical for the industry.
 
 ## 1. Sizing 300 developer desktops
 

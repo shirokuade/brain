@@ -4,7 +4,7 @@ group: infra
 summary: Why Active Directory is the most critical service many companies never look at. The structure in one picture, what breaks and how it shows, the 2026 Kerberos change, and the bridge to Entra ID.
 order: 8
 tags: windows server, active directory, dns, gpo, fsmo, exchange, dag, failover cluster, entra id, hybrid identity
-links: ad-internals, ad-operations-security, windows-clustering-hybrid-identity, era-infra-engineer, sql-server, azure-architecture, vmware-vsphere
+links: windows-server-year, exchange-operations, ad-internals, ad-operations-security, windows-clustering-hybrid-identity, era-infra-engineer, sql-server, azure-architecture, vmware-vsphere
 ---
 
 When Active Directory stops, almost nothing says "Active Directory is down". People cannot sign in, file shares ask for passwords, the database service will not start, and the backup fails. The directory sits under everything, so its faults look like somebody else's.
@@ -18,6 +18,8 @@ I administered production Windows Server from 2014. Active Directory, Exchange, 
 | 1 | [[ad-internals|How AD works inside]] | Partitions, replication, sites, how a client finds a domain controller, Kerberos step by step |
 | 2 | [[ad-operations-security|Running and securing AD]] | Health checks, Group Policy, moving roles, forest recovery, attack paths and hardening |
 | 3 | [[windows-clustering-hybrid-identity|Clustering and hybrid identity]] | Quorum, Exchange groups, synchronisation with Entra ID, questions and answers |
+| 4 | [[windows-server-year|120 servers through one year]] | Patching in rings, Secure Boot, Windows Server 2016, service accounts, restarts |
+| 5 | [[exchange-operations|Running Exchange]] | Following a message, full disks, updates without an outage, DMARC, the end of old versions |
 
 ## The structure
 

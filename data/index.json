@@ -1530,6 +1530,33 @@
    "text": " Deep dive for the oracle supercluster SuperCluster page. Related oracle database rac RAC chapter . Oracle SuperCluster, one of the platforms I worked with, combined SPARC servers with Exadata storage servers . SuperCluster is history, but its storage idea lives in every Exadata today, in data centers and in the cloud. gap Interview the copy of me Which databases on our SuperCluster benefited most from Smart Scan, and did we use HCC? When SuperCluster reached end of life, what was the replacement plan Exadata, x86, or HANA? 1. Send the question, not the table Imagine a warehouse. In the usual system, you ask for all boxes, have them driven to your office, open each one and send most of them back. With Smart Scan , you tell the warehouse \"only 2025, and only region and amount\". The staff open the boxes there and send you one envelope. A calculated example, with invented but realistic values. A table of 2 TB has 40 columns and ten years of data. The query needs one year and three columns. Ordinary storage Smart Scan with 3 storage servers Read 2 TB 2 TB, divided by three Speed Two 8 Gbit links, 1.6 GB/s 20 GB/s each, 60 GB/s Time to read 21 minutes 33 seconds Sent to the database 2 TB 2 TB × 1/10 × 3/40 = 15 GB There are two separate gains many servers read in parallel close to the data, and little has to travel. The second also frees database processors, which carry the expensive licences. For scale, Oracle's data sheet for the present generation X11M states up to 100 GB/s of scanning from flash for each storage server. These are the vendor's figures under favourable conditions. 2. When it works All three conditions must be true 1. A full scan of a table or index. A lookup by index needs one block, and there is nothing to filter. 2. Direct reading, past the common cache. Oracle decides this itself, mostly for large tables and parallel queries. 3. Data on Exadata storage. Three practical consequences SAP dialog steps and order entry hardly use it. They benefit from flash and the fast network. A helpful index can hurt. It may replace one fast scan by a million single reads. When moving a reporting system to Exadata, test with some old indexes made invisible . This can be reversed at once, unlike dropping them. Functions may prevent filtering. The storage knows many functions, but not all. V$SQLFN METADATA shows which can be offloaded. 3. The other ideas Feature Idea Best for Storage index The server remembers the smallest and largest value for each region, and skips regions that cannot match Data loaded in order of date Columnar compression HCC Stores columns together, so that equal values stand side by side History that no longer changes Flash cache Hot blocks on flash, automatically Everything Flash log Writes redo to two places and accepts the first answer Steady commits Memory tier The database reads directly from the memory of the storage server Single reads. The data sheet states about 14 microseconds I/O manager Divides the speed between databases Many databases on one machine The best I/O is none. If sales are loaded day by day, the storage index lets the server skip nine of ten years without reading them. If the same data is loaded in random order, each region contains every year and nothing can be skipped. So the order of loading decides about performance, which surprises most people. Columnar compression needs care. It works well for data that is loaded once. Changing one row may lock a whole group of rows, and it may be stored less compactly afterwards. Use it for closed years and not for current orders. 4. Prove it Read the result as a story. For example 2,000 GB were eligible , 1,500 GB were skipped thanks to storage indexes, and 15 GB were returned . If \"eligible\" is close to zero, you have an expensive machine that is used like an ordinary one. In an execution plan, TABLE ACCESS STORAGE FULL means that offloading is possible . Only the statistics show whether it happened . 5. Staying or leaving Reasons to stay on "
   },
   {
+   "slug": "exchange-operations",
+   "title": "Windows deep dive 5: running Exchange, from \"my mail is gone\" to the last server",
+   "group": "infra",
+   "summary": "Following one message from the sender to the mailbox, why a nearly full disk stops the mail, a failed backup that switches off a database four days later, updating a server without anybody noticing, why other companies reject your invoices, the end of Exchange 2016 and 2019, and seven interview questions.",
+   "years": "",
+   "order": 8.5,
+   "tags": [
+    "exchange server",
+    "exchange se",
+    "dag",
+    "back pressure",
+    "transport queue",
+    "message tracking",
+    "log truncation",
+    "maintenance mode",
+    "spf",
+    "dkim",
+    "dmarc",
+    "hybrid",
+    "exchange online",
+    "end of support",
+    "interview questions"
+   ],
+   "words": 2179,
+   "text": " Part 5 of the windows server ad Windows chapter . Previous windows server year 120 Windows servers through one year . Microsoft Exchange is one of my Windows skills. This page explains how such a service is typically run on its own servers, and what its future looks like. All cases are invented, and thresholds and commands come from Microsoft's documentation. Mail is a curious service. Nobody praises it, everybody uses it, and when it's down for twenty minutes, the management board calls. For many people, mail is IT. 1. \"My message didn't arrive\" This is the most frequent question, and it has a clear method follow the message along its path and find the last place that has seen it. What the log shows Meaning Next step Nothing at all It never reached Exchange Look in the filter. Or it was never sent RECEIVE , but no DELIVER It's waiting or was refused Queue, with its LastError DELIVER It's in the mailbox Rule, junk folder, telephone, or a second person with access FAIL Refused, with a reason The reason is in the entry In more than half of the cases it says DELIVER . Then say so kindly, and with the time \"It was placed in your mailbox at 10 42. Let's look for a rule together.\" It's better than \"everything is fine on our side\". 2. Why a full disk stops the mail One morning, no mail comes in from outside. Internally, everything seems to work. Exchange hasn't crashed. It's protecting itself . The function is called back pressure https //learn.microsoft.com/en us/exchange/mail flow/back pressure if memory or disk space becomes scarce, Exchange first refuses messages from outside, and at the next level also those from its own servers. Resource Begins to refuse from On a disk of 200 GB that means Disk with the queue database 96% used Only 8 GB free Disk with the queue's log files 89% used 22 GB free The second line surprises people. 22 GB free doesn't look like an emergency, and no ordinary alarm at \"95% full\" would have reported it. So the alarm must be stricter than the product at 80%. You'll find the evidence in the application log, source MSExchangeTransport event 15004 pressure rising and 15006 messages refused because of disk space . The sender's server tries again for some time, usually for days, so nothing is lost yet. Free up space, and the messages arrive. 3. Four days after the failed backup Exchange writes each change first to a log file and then to the database, just like Oracle or SQL Server sql server internals . The log files are deleted when a full backup has succeeded . If the backup fails, they remain. The backup fails on Thursday night. On Friday nobody notices, on the weekend nobody's there, and on Tuesday the volume is full. The database switches itself off, for 400 people at once. The incident says \"Exchange down\". The cause was a backup, five days old. Two conclusions The failed backup is the incident , not the full disk. It needs an alarm on the same night problem change practice . In an emergency extend the volume, or run a backup. Never delete log files by hand. Which of them the database still needs isn't visible from outside, and with a wrong guess the outage becomes a restore. 4. Updating a server without anybody noticing In a windows clustering hybrid identity DAG , each mailbox database exists several times. So one server can go while the others work. The documented sequence https //learn.microsoft.com/en us/exchange/high availability/manage ha/manage dags makes sure that no message and no database stays behind Run it on the server itself , then update, restart, and take the steps back in the reverse order with StopDagServerMaintenance.ps1 . The step that's forgotten comes afterwards. The server is running, all is green, but its databases are still on the neighbour. If the neighbour is patched next, it carries everything. So check before each further server CopyQueueLength is what this copy still has to fetch. Microsoft's checks for moving data regard fewer than 10 as healthy. It's the same rule as wit"
+  },
+  {
    "slug": "gpu-cuda-raytracer",
    "title": "GPU programming with CUDA (ray tracer, ~528× faster)",
    "group": "research",
@@ -2774,6 +2801,32 @@
    ],
    "words": 1774,
    "text": " Part 1 of the project management pmp project management chapter . Next pm money change money, contracts and change . A schedule is not a promise and not a picture for the steering committee. It is a calculation , and it answers one question every morning if this slips, does the end slip too? This page builds one from nothing. The project and all its numbers are invented. The project We equip a server room and move one application into it. Task Weeks Waits for A Design 3 – B Order servers, wait for delivery 10 A C Prepare the room power, cooling, racks 4 A D Install the network 3 C E Install the servers 2 B and D F Test migration 3 E G Train the operators 2 E H Go live 1 F and G 1. The critical path, by hand Go forwards and ask when each task can start at the earliest. A task with two predecessors waits for the later one. E waits for B week 13 , not for D week 10 . Then go backwards from the end and ask how late each task may finish without moving the end. The difference is the float . Task Earliest start Earliest finish Float A 0 3 0 B 3 13 0 C 3 7 3 D 7 10 3 E 13 15 0 F 15 18 0 G 15 17 1 H 18 19 0 The project takes 19 weeks , and the critical path is A, B, E, F, H . Now the calculation tells you things that a list doesn't The noisiest work is in the room builders, electricians, a cooling supplier. None of it is critical. It may slip three weeks in total. The quietest work is waiting for a delivery , and every day of it is a day of the project. The most valuable telephone call this week goes to the supplier. C and D share the same three weeks. If the room uses them, the network has none. Float belongs to the path, not to the task. tip Three mistakes that make a schedule useless Dates typed in by hand instead of links between tasks nothing moves when something slips. A task without a successor it can be late for ever, and the plan stays green. A task of \"10 weeks, 90% done\" cut it into pieces that are either finished or not. The GAO's schedule guide https //www.gao.gov/products/gao 16 89g , written for American government programmes, is free and good on this. Its ten practices begin with capturing all the work and linking it in sequence, and they include testing the critical path and analysing the risk. 2. Why 19 weeks will probably not happen 19 weeks is what you get when every task takes its most likely time. Two effects work against you. Tasks have long tails to one side. A delivery planned for 10 weeks may take 8 at best, and 18 at worst. It can't take 2. So the average is later than the most likely value. The old PERT formula shows it Paths meet. E needs B and D. If each has an 80% chance to be on time, both are on time in 0.8 × 0.8 = 64% of cases. With five suppliers it is 0.8⁵ = 33% . This is called merge bias, and it explains why the integration week is where projects discover that they are late. Let the computer play the project 200,000 times, drawing each task between a best and a worst case Nobody lied. Every single estimate was the honest, most likely one. The sum is still a plan that fails 24 times out of 25. So give a date with a probability . \"We have an even chance of week 23, and I would promise week 25 to the business\" is a sentence that a director can use. It also changes the conversation. The question is no longer \"why so long?\" but \"how sure do you want to be?\". 3. The outside view There is a second correction, and it concerns us. Buehler, Griffin and Ross asked psychology students when they would hand in their thesis. The average forecast was 34 days . The average result was 56 . Even the forecast \"if everything goes as badly as it possibly could\" was, at 49 days, too short 1994 https //bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler et al 1994.pdf . People plan from the inside they imagine the steps, and nobody imagines the electrician's illness. In the same paper, simply remembering earlier projects changed nothing. The forecasts became less optimistic only when people had to connect those memori"
+  },
+  {
+   "slug": "private-cloud-day-two",
+   "title": "vRealize Automation deep dive: keeping a self-service cloud alive, and moving on",
+   "group": "infra",
+   "summary": "Three years after the launch. The half-built servers behind a green portal, comparing five lists that should agree, machines built past the portal, a clean-up that returns a whole host, treating workflows as software, what to do before October 2027, and seven interview questions.",
+   "years": "",
+   "order": 4.05,
+   "tags": [
+    "vrealize",
+    "aria automation",
+    "vcf automation",
+    "orchestrator",
+    "day 2",
+    "reconciliation",
+    "orphaned machines",
+    "lease",
+    "reclamation",
+    "workflow testing",
+    "self-service",
+    "end of support",
+    "migration",
+    "interview questions"
+   ],
+   "words": 1990,
+   "text": " A deep dive that continues vrealize automation vRealize Automation a self service private cloud . I introduced a vRealize self service portal that cut provisioning time by 87% and had an automated disposal process project itsm private cloud . The launch of such a portal is the part that everybody remembers. This page is about the years afterwards, as they typically go, with invented figures. 1. Green portal, half built server The portal shows \"Deployment successful\". The user signs in, and there's no backup, because that step failed silently in the night. Nobody finds out until the day on which a file has to be restored. An order calls perhaps eight other systems. If each answers correctly 995 times out of 1,000 With 80 orders a month, that's three half built servers a month . So the question isn't whether it happens, but whether anybody sees it. Three rules 1. \"Successful\" means checked. The last step asks the other systems is there a backup job? Does the name resolve? Does monitoring know the machine? Only then does the light turn green. 2. Every step has a counterpart. If step 6 fails, steps 5 to 1 are undone, or the order stops visibly and waits for a person. 3. The failure goes to the platform team , not to the user. The user reads \"A colleague is working on it, by 14 00.\" An error code from Orchestrator helps nobody. 2. Five lists that should agree Every machine is written down in several places. After a year they no longer match. A comparison once a week finds it, and it needs no special tool Comparison Example Meaning In the portal and in vCenter 618 In order In the portal, not in vCenter 22 Ghosts. Deleted by hand. The user pays for nothing In vCenter, not in the portal 194 Built past the portal, or older than it In vCenter, not in the backup 17 Dangerous. Today Name in the DNS without a machine 88 Sooner or later the name leads to somebody else's server A few lines, and they find more than many a product. The number 194 is the most interesting one. If it shrinks, the portal is winning. If it grows, there's a reason why people avoid it. Ask them. It's usually a missing size, a missing network or an approval that takes three days. remember The truth lies in the difference No single list is right. Compare them every week, and work on the differences . The most important one what exists without a backup ? 3. Giving back A portal makes ordering easy. If returning isn't just as easy, the cluster fills up faster than before. The machine that was \"only for two weeks\" is three years old. Expiry dates only work if they're real. This sequence is polite and still has an end Switching off isn't deleting. It's the most honest question you can ask. If nobody calls within 30 days, that was the answer. In our case, 62 machines are removed in the first round Put this figure into the report \" One host not bought. \" That's more vivid than \"62 VMs deleted\" capacity forecast practice . Not everything may be switched off like this. Production has a yearly question with a person who answers, and never an automatic shutdown. 4. Workflows are software After three years there are perhaps 70 workflows. The colleague who wrote them works elsewhere now. In one there's a password from 2023. In another, the comment \"do not touch!!\". What helps is what helps with every other software In version control. Exported, with the reason for each change. If this isn't possible, then at least a dated export each week. A second environment , small, with its own vCenter folder. Never test changes in production, \"just quickly\". An order that runs every night and builds a machine, checks it and deletes it again. If it fails, something has changed a certificate, a password, an interface. You learn it at 03 00 and not from the first user. No passwords in the workflow. They come from a vault, and each one has a date of expiry in the calendar. Two people who can explain each workflow. The nightly order is the best of these. It takes an afternoon to set up, and it fi"
   },
   {
    "slug": "problem-change-practice",
@@ -4358,6 +4411,32 @@
    "text": " Part 2 of the deep dive on vrealize automation private cloud . Previous vcf architecture how VCF 9 is built . This too isn't a project of mine. It rests on Broadcom's documentation as of December 2026, and on planning as in any large migration data center migration playbook . Versions change quickly. Check every condition before a real project. 1. Two dates that belong on one page 11 October 2027 general support for vSphere 8 ends vmware broadcom changes . 11 October 2027 the same for Aria Operations 8.18 https //knowledge.broadcom.com/external/article/422643/end of general support for vmware aria o.html . It's December 2026. That leaves a little over nine months. Take away a freeze at year end, a summer and the time for ordering, and about six months of working time remain. Not deciding is therefore a decision too, for running without support. 2. Nobody has to start from zero An existing vSphere estate can be taken over in place . The machines stay where they are. There are two ways https //blogs.vmware.com/cloud foundation/2026/04/16/converging vmware vsphere to vmware cloud foundation 9 0 the top 10 questions answered/ Converting has the stricter conditions. Importing also accepts vCenter and ESX from 8.0 U1, so the hosts needn't all be on version 9 beforehand. Each takes over the whole vCenter with all clusters. You can't bring in half of one. New beside it is the third way. It needs hardware, but it gives you a clean start and a real way back. If a third of the hosts is to be replaced anyway, it's often the calmest one. 3. What stops it usually small things From Broadcom's list of supported configurations https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 1/deployment/converging your existing vsphere infrastructure to a vcf or vvf platform /supported and not supported configurations.html and the questions above Check Condition Why it's often a surprise Virtual switch Distributed switch, 8.0 or later. Management interfaces on it Old clusters still have standard switches Addresses of the hosts Fixed, not by DHCP Network cards At least 10 Gbit/s A remote office with 1 Gbit/s vCenters linked with each other Enhanced Linked Mode isn't supported and must be removed Many estates have used it for years Updates of the hosts By image and no longer by baselines Someone has to build and test the images Hosts 2 with external storage, 3 with vSAN, 4 for high availability Storage Any vSphere type, shared by all hosts, with some room vVols still exist but are being phased out Hardware On the compatibility list for version 9 The most expensive line an old storage card can end the plan Around it Backup, disaster recovery, monitoring, drivers Each manufacturer has its own date for version 9 Make this table for your clusters in the first week, with green and red. It takes two days and decides about a year. The last two lines aren't in the documentation for the conversion, but they stop more projects than all the others. 4. The order for the old vRealize products For Operations and Automation, there's a path with a fixed order https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 0/deployment/upgrading cloud foundation/preparing your vcf 9 management components/upgrading management components.html 1. Bring Aria Suite Lifecycle to the required patch level. 2. Operations first. With it comes the new fleet management. 3. From there Automation from 8.18 and Operations for Networks. 4. Not upgradeable Operations for Logs and Workspace ONE Access . These are installed new. For the logs there's a way to take data along. The fourth point deserves attention. The sign in for the portal often depended on Workspace ONE Access. So groups, roles and logins have to be planned anew. Whoever only plans the software and not the sign in has a portal on Monday that nobody can get into. And three things to look at in Automation itself Own workflows in Orchestrator, with addresses and passwords written into them. Pipelines , w"
   },
   {
+   "slug": "vdi-daily-operation",
+   "title": "VDI deep dive 2: a day in the life of 300 virtual desktops",
+   "group": "infra",
+   "summary": "What the team does after the launch. The hour before eight o'clock, a logon of 96 seconds taken apart and brought to 40, a CPU figure that is easy to misread, changing the image under 300 people, desktops that nobody uses, losing a host at eleven, release dates to watch, and seven interview questions.",
+   "years": "",
+   "order": 3.2,
+   "tags": [
+    "vdi",
+    "horizon",
+    "omnissa",
+    "operations",
+    "logon time",
+    "logon monitor",
+    "cpu ready",
+    "golden image",
+    "dedicated desktops",
+    "reclaim",
+    "patching",
+    "support dates",
+    "nutanix ahv",
+    "interview questions"
+   ],
+   "words": 1910,
+   "text": " Part 2 of the deep dive on vdi horizon virtual desktops . Previous vdi design operations sizing, protocols, images and security . I launched a VDI service on VMware Horizon and expanded it from 30 to 300 dedicated desktops for developers whose code had to stay in isolated environments project itsm private cloud . This page describes what running such a service typically involves. The measurements and events are invented. 1. The hour before eight VDI has a property that few other services have if it's down, people can't do anything at all. No mail, no phone list, sometimes not even the ticket system in which they'd report it. So the day begins before the users do. At 07 15 Good Otherwise A robot logs on, from outside and from inside Under 45 s Look now , not at 08 10 Desktops ready and waiting All assigned ones reachable List of \"agent unreachable\" Free space on the storage Over 20% Stop the image change of today Hosts in the cluster All, no alarms Reserve is gone. Postpone maintenance Certificates Over 30 days A ticket today The robot is the most valuable part. It tests the entire chain at once gateway, sign in, broker, desktop, profile. Five green lamps on five servers don't prove that a person can work. 2. A logon of 96 seconds \"It takes forever in the morning.\" Before anybody changes anything, the time is taken apart. Horizon's Logon Monitor https //docs.omnissa.com/Horizon Administration V2606/UsingtheLogonMonitor writes it down for each session, by default under C \\ProgramData\\Omnissa\\Logs scripts, group policy, profile, network, domain controller. Phase Before What was found After Broker and desktop 4 s 4 s Sign in 3 s 3 s Group policy and scripts 38 s A drive to a server that no longer exists. Windows waits for it 11 s Profile 34 s 3.1 GB, of which 2.4 GB was a browser cache 12 s Desktop appears 17 s Seven programs that start by themselves 10 s Total 96 s 40 s Not a single new server. This is usual the largest part of a slow logon is waiting, not calculating. Whoever reaches for faster hardware first makes the waiting more expensive. Two habits belong to it Measure ten logons and take the middle one. The first of the day is always slower. Write the number into the monthly report. Logon time creeps upwards by a second a week, because each department adds \"only one small policy\". 3. The figure that's easy to misread \"The host shows 55% CPU, so it can't be the host.\" It can. What users feel is how long a virtual machine waits for a core CPU Ready . vCenter shows this value in milliseconds per interval, and in the live view an interval is 20 seconds Whoever forgets the division reports 20% and causes a panic. Whoever only looks at the host's load sees nothing at all. The usual cause isn't the number of desktops but their width. A desktop with 8 virtual processors needs a gap for several of them at nearly the same time. If a developer asks for more processors because it's slow, the result can be that everybody becomes slower. First measure how many are really busy. Often four fast ones beat eight waiting ones. 4. Changing the image under 300 people With floating desktops, you exchange the image, and at the next logon everybody has the new one. With dedicated desktops, as in a developer environment, each machine has its own life. After a year, 300 machines from the same template are 300 different machines. So two different ways are needed Floating Dedicated Updates New image, all at once or in waves Like laptops with a distribution tool Way back The previous snapshot, minutes A snapshot for each machine, or repair Own programs Not possible, or in a separate layer Yes, and that's the reason for them Backup Only the profile The machine, or the rule \"code belongs in the repository\" In waves, always. Ten colleagues from IT, then 30 volunteers, then 100, then the rest, with at least a day between them The volunteers are worth their weight in gold. Choose them so that each kind of work is represented one with the old accounting pr"
+  },
+  {
    "slug": "vdi-design-operations",
    "title": "VDI deep dive: sizing, protocols, images, security and slow logons",
    "group": "infra",
@@ -4385,8 +4464,8 @@
     "data loss prevention",
     "interview"
    ],
-   "words": 1649,
-   "text": " Deep dive for the vdi horizon virtual desktop chapter . Numbers are illustrative and show the method. Practice is typical for the industry. 1. Sizing 300 developer desktops Assume 4 vCPU, 16 GB and 100 GB of disk each, on hosts with two 24 core processors. Three lessons sit in those lines Memory, not CPU, sets the host size. Don't overcommit memory for desktops that hold unsaved work. The ratio of 6 vCPU per core is an assumption to test. Watch CPU Ready . As a working rule, above about 5% per vCPU people start to feel it. Developers who compile code need a lower ratio than office users. Desktops write more than they read once they are running, the reverse of boot. Size storage for writes and for latency. The login storm. If 300 people log on within 30 minutes, that is ten a minute. With a logon taking 45 seconds of heavy work, seven or eight are in progress at any moment, which is manageable. After an outage all 300 return within five minutes sixty a minute, and 45 at once . Size for the return after an outage, not for a normal morning. Scale limits to remember From Omnissa's architecture guide https //techzone.omnissa.com/resource/horizon architecture Component Guidance One Connection Server Up to 4,000 sessions, or 2,000 when display traffic is tunnelled through it One pod Up to 7 Connection Servers and 20,000 active sessions One vCenter Server 20,000 instant clones or 4,000 full clones Standard gateway appliance About 2,000 sessions At 300 desktops no limit is close. The reason for two Connection Servers and two gateways is availability, not load. All Connection Servers of a pod must be in one data centre, so a second site means a second pod. 2. Protocol and ports From To Port For Internet client Gateway TCP 443, optional UDP 443 Logon Internet client Gateway TCP/UDP 8443 or 443 Blast display Gateway Connection Server TCP 443 Logon Gateway or internal client Desktop TCP/UDP 22443 Blast display Gateway or internal client Desktop TCP/UDP 4172 PCoIP, if used Gateway or internal client Desktop TCP 32111, 9427 USB; drives, multimedia, printing Source Network Ports in Horizon 8 https //techzone.omnissa.com/resource/network ports horizon 8 . Close what you don't use. A port kept shut is a stronger control than a policy setting. UDP matters on poor links. TCP must resend a lost packet and hold back everything behind it, so 1–2% loss makes a desktop feel sticky. Blast over UDP copes far better. If home users complain and office users don't, check whether UDP is blocked and Blast has quietly fallen back to TCP. Affinity in the load balancer. The display connection must arrive at the same gateway that authenticated the user, otherwise the gateway drops it. This is the classic fault after adding a second gateway half of all sessions fail, apparently at random. Latency has a floor. A Carnegie Mellon study of thin clients rated a total response under 150 ms as crisp, and found it noticeable to annoying from there up to a second Tolia et al., 2006 https //www.pdl.cmu.edu/ftp/associated/tolia06 ieee.pdf . The network round trip is only part of that total, so practitioners aim for well under 100 ms on the wire. No setting repairs distance, so place desktops near their users or near their data, and decide which matters more. 3. Golden images An image is software and deserves the same discipline 1. Build from a script , not from last year's image. Hand changed images collect faults nobody can explain. 2. Order the agents hypervisor tools first, then the Horizon agent, then others, following the product's documentation for that release. 3. Optimise with the vendor's tool. Remove scheduled tasks and background services that would run on 300 machines at the same second. 4. Keep it small. Applications that change often belong in a separate layer or package. 5. Snapshot with a version name , test with a pilot pool, then schedule the change for the whole pool. 6. Keep the previous snapshot. Rollback is then a pool change of minutes. With instant "
+   "words": 1658,
+   "text": " Deep dive for the vdi horizon virtual desktop chapter . Next vdi daily operation a day in the life of 300 desktops . Numbers are illustrative and show the method. Practice is typical for the industry. 1. Sizing 300 developer desktops Assume 4 vCPU, 16 GB and 100 GB of disk each, on hosts with two 24 core processors. Three lessons sit in those lines Memory, not CPU, sets the host size. Don't overcommit memory for desktops that hold unsaved work. The ratio of 6 vCPU per core is an assumption to test. Watch CPU Ready . As a working rule, above about 5% per vCPU people start to feel it. Developers who compile code need a lower ratio than office users. Desktops write more than they read once they are running, the reverse of boot. Size storage for writes and for latency. The login storm. If 300 people log on within 30 minutes, that is ten a minute. With a logon taking 45 seconds of heavy work, seven or eight are in progress at any moment, which is manageable. After an outage all 300 return within five minutes sixty a minute, and 45 at once . Size for the return after an outage, not for a normal morning. Scale limits to remember From Omnissa's architecture guide https //techzone.omnissa.com/resource/horizon architecture Component Guidance One Connection Server Up to 4,000 sessions, or 2,000 when display traffic is tunnelled through it One pod Up to 7 Connection Servers and 20,000 active sessions One vCenter Server 20,000 instant clones or 4,000 full clones Standard gateway appliance About 2,000 sessions At 300 desktops no limit is close. The reason for two Connection Servers and two gateways is availability, not load. All Connection Servers of a pod must be in one data centre, so a second site means a second pod. 2. Protocol and ports From To Port For Internet client Gateway TCP 443, optional UDP 443 Logon Internet client Gateway TCP/UDP 8443 or 443 Blast display Gateway Connection Server TCP 443 Logon Gateway or internal client Desktop TCP/UDP 22443 Blast display Gateway or internal client Desktop TCP/UDP 4172 PCoIP, if used Gateway or internal client Desktop TCP 32111, 9427 USB; drives, multimedia, printing Source Network Ports in Horizon 8 https //techzone.omnissa.com/resource/network ports horizon 8 . Close what you don't use. A port kept shut is a stronger control than a policy setting. UDP matters on poor links. TCP must resend a lost packet and hold back everything behind it, so 1–2% loss makes a desktop feel sticky. Blast over UDP copes far better. If home users complain and office users don't, check whether UDP is blocked and Blast has quietly fallen back to TCP. Affinity in the load balancer. The display connection must arrive at the same gateway that authenticated the user, otherwise the gateway drops it. This is the classic fault after adding a second gateway half of all sessions fail, apparently at random. Latency has a floor. A Carnegie Mellon study of thin clients rated a total response under 150 ms as crisp, and found it noticeable to annoying from there up to a second Tolia et al., 2006 https //www.pdl.cmu.edu/ftp/associated/tolia06 ieee.pdf . The network round trip is only part of that total, so practitioners aim for well under 100 ms on the wire. No setting repairs distance, so place desktops near their users or near their data, and decide which matters more. 3. Golden images An image is software and deserves the same discipline 1. Build from a script , not from last year's image. Hand changed images collect faults nobody can explain. 2. Order the agents hypervisor tools first, then the Horizon agent, then others, following the product's documentation for that release. 3. Optimise with the vendor's tool. Remove scheduled tasks and background services that would run on 300 machines at the same second. 4. Keep it small. Applications that change often belong in a separate layer or package. 5. Snapshot with a version name , test with a pilot pool, then schedule the change for the whole pool. 6. Keep the previous snaps"
   },
   {
    "slug": "vdi-horizon",
@@ -4409,8 +4488,8 @@
     "instant clone",
     "full clone"
    ],
-   "words": 775,
-   "text": " I launched a VDI service on the project nonerp platform non ERP platform and later scaled it from 30 to 300 dedicated desktops , so that developers could work on proprietary code that never left the data centre project itsm private cloud . Virtual desktop infrastructure runs each person's desktop as a virtual machine and sends only pixels to the device in front of them. It is worth its cost for one of three reasons data must not leave , people work from devices you don't control , or the same desktop must be rebuilt perfectly every day . If none applies, a managed laptop is cheaper and nicer to use. tip Go deeper vdi design operations VDI design and operations has the sizing arithmetic, the protocol and port map, golden image practice, a guide to slow logons, security controls and interview answers. How a person reaches a desktop Two connections matter the first decides who you are and what you get , the second carries the screen . Most \"I can log in but I get a black screen\" calls are the second one being blocked by a firewall. From inside the office, the display session normally goes straight from the device to the desktop, so a Connection Server restart doesn't disconnect people who are already working. Dedicated or floating Dedicated Floating The user gets The same machine every time Any free machine, reset after use Suits Developers, people with special tools Call centres, training rooms, standard office work Built as Usually full clones Instant clones from a golden image Patching Each machine, like a fleet of PCs Replace the image once Main cost Storage and per desktop care Work on images, profiles and applications Backup Needed, since user state lives inside Not needed; protect the image and the profiles Developers generally need dedicated desktops, because their tool chains and local state don't survive a nightly reset. The operational consequence is easy to miss 300 dedicated desktops are 300 individual PCs to patch , only in a better building. What changes from 30 to 300 At 30 At 300 Spare capacity on a server cluster is enough Desktops need their own cluster; they disturb servers and are licensed differently Everybody logs in when they like A login storm at 08 00 is a design input Images are fixed by hand Images are versioned, tested and rolled back One Connection Server At least two, load balanced, with their own recovery plan Problems arrive by phone Login time and session latency are measured remember Three L's of VDI pain Login storms, Latency, Licensing. Storage and profiles answer the first, distance and protocol the second, and an early business case the third. Who owns the product now Broadcom sold VMware's End User Computing business to KKR in 2024, and it now trades as Omnissa . Horizon continues under that name, with documentation at docs.omnissa.com. The hypervisor underneath stayed with Broadcom, so a Horizon renewal today can mean two vendors and two negotiations vmware broadcom changes . gap Interview the copy of me Why did demand jump from 30 to 300? Who were the users? How did we handle storage performance at 300 desktops? Which redirection policies did we lock down to protect code? References Omnissa Tech Zone, Horizon 8 Architecture techzone.omnissa.com https //techzone.omnissa.com/resource/horizon architecture Omnissa Tech Zone, Network Ports in Horizon 8 techzone.omnissa.com https //techzone.omnissa.com/resource/network ports horizon 8 Omnissa, product documentation docs.omnissa.com https //docs.omnissa.com/ "
+   "words": 787,
+   "text": " I launched a VDI service on the project nonerp platform non ERP platform and later scaled it from 30 to 300 dedicated desktops , so that developers could work on proprietary code that never left the data centre project itsm private cloud . Virtual desktop infrastructure runs each person's desktop as a virtual machine and sends only pixels to the device in front of them. It is worth its cost for one of three reasons data must not leave , people work from devices you don't control , or the same desktop must be rebuilt perfectly every day . If none applies, a managed laptop is cheaper and nicer to use. tip Go deeper vdi design operations VDI design and operations has the sizing arithmetic, the protocol and port map, golden image practice, a guide to slow logons, security controls and interview answers. vdi daily operation A day in the life of 300 desktops covers running the service. How a person reaches a desktop Two connections matter the first decides who you are and what you get , the second carries the screen . Most \"I can log in but I get a black screen\" calls are the second one being blocked by a firewall. From inside the office, the display session normally goes straight from the device to the desktop, so a Connection Server restart doesn't disconnect people who are already working. Dedicated or floating Dedicated Floating The user gets The same machine every time Any free machine, reset after use Suits Developers, people with special tools Call centres, training rooms, standard office work Built as Usually full clones Instant clones from a golden image Patching Each machine, like a fleet of PCs Replace the image once Main cost Storage and per desktop care Work on images, profiles and applications Backup Needed, since user state lives inside Not needed; protect the image and the profiles Developers generally need dedicated desktops, because their tool chains and local state don't survive a nightly reset. The operational consequence is easy to miss 300 dedicated desktops are 300 individual PCs to patch , only in a better building. What changes from 30 to 300 At 30 At 300 Spare capacity on a server cluster is enough Desktops need their own cluster; they disturb servers and are licensed differently Everybody logs in when they like A login storm at 08 00 is a design input Images are fixed by hand Images are versioned, tested and rolled back One Connection Server At least two, load balanced, with their own recovery plan Problems arrive by phone Login time and session latency are measured remember Three L's of VDI pain Login storms, Latency, Licensing. Storage and profiles answer the first, distance and protocol the second, and an early business case the third. Who owns the product now Broadcom sold VMware's End User Computing business to KKR in 2024, and it now trades as Omnissa . Horizon continues under that name, with documentation at docs.omnissa.com. The hypervisor underneath stayed with Broadcom, so a Horizon renewal today can mean two vendors and two negotiations vmware broadcom changes . gap Interview the copy of me Why did demand jump from 30 to 300? Who were the users? How did we handle storage performance at 300 desktops? Which redirection policies did we lock down to protect code? References Omnissa Tech Zone, Horizon 8 Architecture techzone.omnissa.com https //techzone.omnissa.com/resource/horizon architecture Omnissa Tech Zone, Network Ports in Horizon 8 techzone.omnissa.com https //techzone.omnissa.com/resource/network ports horizon 8 Omnissa, product documentation docs.omnissa.com https //docs.omnissa.com/ "
   },
   {
    "slug": "vera-interview",
@@ -4662,8 +4741,8 @@
     "platform engineering",
     "golden path"
    ],
-   "words": 942,
-   "text": " Two deep dives cover what came after vcf architecture how VCF 9 is built and vcf migration path the way there, and whether to go . I introduced a VMware vRealize self service portal at Pertamina. It cut the time to provision a server by 87% , and it included an automated disposal process that returned unused resources project itsm private cloud . The rest of this page explains the technology and typical practice. Where the time goes Building a VM takes minutes. Getting one took organisations days, because the work passed through several queues Step in a manual process Working time Waiting time Request read and clarified 10 min 1 day Approval 5 min 1 day VM cloned 15 min 4 hours IP address and DNS 10 min 1 day Domain join, access rights 10 min 4 hours Backup and monitoring 15 min 1 day Total about 1 hour about 4–5 days Illustrative figures, not measurements from my project. The lesson is general automation wins by removing the handovers, not by typing faster. A portal that still opens tickets to five teams saves an hour and changes nothing. The moving parts Events connect the two halves. The engine announces moments in a machine's life, such as \"address needed\" or \"about to be destroyed\", and Orchestrator workflows subscribe to them. That is how a company's own rules enter the product without changing it. A template you can read Newer versions describe the result in YAML Read it as a contract. The user chooses a size and a cost centre , nothing else. Image, network and placement are decided by the platform team. Few choices make the service quick to use, easy to patch and possible to price. Design decisions that matter Decision Good default Why Number of catalogue items Five to ten Every item is a promise to maintain Sizes Three or four fixed sizes Predictable capacity and price chargeback finops Approval Automatic below a limit, manual above Approving everything rebuilds the queue Lease 30–90 days for test, reviewed yearly for production Without expiry, nothing is ever returned Naming, address and directory entries Created and removed by the workflow Orphaned records cause strange faults years later Changes to templates In version control, tested The template is production code Retirement is the half that teams forget. Building without expiry just makes sprawl faster. A complete disposal warns the owner, powers off, waits, takes a last backup if policy says so, deletes, and then releases the address, DNS name, directory object, monitoring and CMDB entry. How these projects fail The portal goes around the old process rather than replacing it. Senior people still phone a friend. Close the side door once the portal works. Workflows without error handling. Step 6 of 9 fails and a half built machine is left behind. Every step needs an undo. One person understands Orchestrator. Treat the workflows as software, with reviews and documentation. Success is measured in number of VMs. Measure lead time, failure rate and capacity returned. What it is called today The product has had several names vRealize Automation, then VMware Aria Automation 2022 , and with VMware Cloud Foundation 9 VCF Automation . Broadcom documents an upgrade from Aria Automation 8.18.1 to VCF Automation 9.1 https //blogs.vmware.com/cloud foundation/2026/07/27/modernizing infrastructure vmware aria automation 8 18 1 to vmware cloud foundation automation 9 1 upgrade technical deep dive/ . Two consequences for an architect it now comes as part of the VCF bundle vmware broadcom changes , and the built in Pipelines component isn't available in version 9 https //knowledge.broadcom.com/external/article/378424/broadcom is announcing deprecation of vm.html . The idea outlived the product names. A catalogue with safe defaults, automatic policy and a full lifecycle is what platform teams now call a golden path , built with Terraform, Kubernetes operators and developer portals terraform iac , sre bridge . remember Request, build, change, return A private cloud has four verbs. "
+   "words": 946,
+   "text": " Deep dives private cloud day two keeping such a portal alive , and what came after vcf architecture how VCF 9 is built and vcf migration path the way there, and whether to go . I introduced a VMware vRealize self service portal at Pertamina. It cut the time to provision a server by 87% , and it included an automated disposal process that returned unused resources project itsm private cloud . The rest of this page explains the technology and typical practice. Where the time goes Building a VM takes minutes. Getting one took organisations days, because the work passed through several queues Step in a manual process Working time Waiting time Request read and clarified 10 min 1 day Approval 5 min 1 day VM cloned 15 min 4 hours IP address and DNS 10 min 1 day Domain join, access rights 10 min 4 hours Backup and monitoring 15 min 1 day Total about 1 hour about 4–5 days Illustrative figures, not measurements from my project. The lesson is general automation wins by removing the handovers, not by typing faster. A portal that still opens tickets to five teams saves an hour and changes nothing. The moving parts Events connect the two halves. The engine announces moments in a machine's life, such as \"address needed\" or \"about to be destroyed\", and Orchestrator workflows subscribe to them. That is how a company's own rules enter the product without changing it. A template you can read Newer versions describe the result in YAML Read it as a contract. The user chooses a size and a cost centre , nothing else. Image, network and placement are decided by the platform team. Few choices make the service quick to use, easy to patch and possible to price. Design decisions that matter Decision Good default Why Number of catalogue items Five to ten Every item is a promise to maintain Sizes Three or four fixed sizes Predictable capacity and price chargeback finops Approval Automatic below a limit, manual above Approving everything rebuilds the queue Lease 30–90 days for test, reviewed yearly for production Without expiry, nothing is ever returned Naming, address and directory entries Created and removed by the workflow Orphaned records cause strange faults years later Changes to templates In version control, tested The template is production code Retirement is the half that teams forget. Building without expiry just makes sprawl faster. A complete disposal warns the owner, powers off, waits, takes a last backup if policy says so, deletes, and then releases the address, DNS name, directory object, monitoring and CMDB entry. How these projects fail The portal goes around the old process rather than replacing it. Senior people still phone a friend. Close the side door once the portal works. Workflows without error handling. Step 6 of 9 fails and a half built machine is left behind. Every step needs an undo. One person understands Orchestrator. Treat the workflows as software, with reviews and documentation. Success is measured in number of VMs. Measure lead time, failure rate and capacity returned. What it is called today The product has had several names vRealize Automation, then VMware Aria Automation 2022 , and with VMware Cloud Foundation 9 VCF Automation . Broadcom documents an upgrade from Aria Automation 8.18.1 to VCF Automation 9.1 https //blogs.vmware.com/cloud foundation/2026/07/27/modernizing infrastructure vmware aria automation 8 18 1 to vmware cloud foundation automation 9 1 upgrade technical deep dive/ . Two consequences for an architect it now comes as part of the VCF bundle vmware broadcom changes , and the built in Pipelines component isn't available in version 9 https //knowledge.broadcom.com/external/article/378424/broadcom is announcing deprecation of vm.html . The idea outlived the product names. A catalogue with safe defaults, automatic policy and a full lifecycle is what platform teams now call a golden path , built with Terraform, Kubernetes operators and developer portals terraform iac , sre bridge . remember Request, build, c"
   },
   {
    "slug": "vsphere-design-operations",
@@ -4782,8 +4861,34 @@
     "entra id",
     "hybrid identity"
    ],
-   "words": 1111,
-   "text": " When Active Directory stops, almost nothing says \"Active Directory is down\". People cannot sign in, file shares ask for passwords, the database service will not start, and the backup fails. The directory sits under everything, so its faults look like somebody else's. I administered production Windows Server from 2014. Active Directory, Exchange, SQL Server and Failover Clustering are all in my skill set, and I took Microsoft's workshops on AD DS and AD troubleshooting in 2015 era infra engineer . The same ideas return in Entra ID , which I use with Azure today azure architecture . This chapter Part Page What you get 1 ad internals How AD works inside Partitions, replication, sites, how a client finds a domain controller, Kerberos step by step 2 ad operations security Running and securing AD Health checks, Group Policy, moving roles, forest recovery, attack paths and hardening 3 windows clustering hybrid identity Clustering and hybrid identity Quorum, Exchange groups, synchronisation with Entra ID, questions and answers The structure Term Meaning Why it matters Forest The outermost container An administrator of any domain can realistically take over the whole forest, so separate forests, not domains, separate trust Domain A unit of accounts and replication Most companies need only one OU A folder for delegation and policy Design it around who administers what, not around the organisation chart Site A group of well connected networks Sends users to a nearby domain controller Global catalog A partial copy of all objects in the forest Needed for sign in and searches across domains Most changes can be made on any domain controller. Five jobs belong to one server at a time, the FSMO roles . remember \"Some Dogs Run, Play and Investigate\" S chema, D omain naming, R ID, P DC emulator, I nfrastructure. If only one role holder is missing, users notice the PDC emulator first. It handles recent password changes and is the root of the time hierarchy. Two hidden dependencies DNS. A computer finds a domain controller by asking DNS for service records. Point a server at a public DNS resolver, and it can browse the web but not find its own domain. Time. Kerberos rejects tickets when clocks differ by more than five minutes by default. Virtual domain controllers should follow the domain time hierarchy, not their hypervisor, while the PDC emulator of the forest root follows a reliable external source. First checks Symptom Look first at One site cannot sign in, others can Network to its controllers, then site and subnet definitions New password works in one place, not in another Replication Policy applies to some computers only OU location, security filtering, gpresult /h report.html Service fails with \"cannot generate SSPI context\" Service principal name or time Everything fails after a restore of one controller How it was restored. See forest recovery in ad operations security Designing for failure Keep at least two domain controllers in every domain, on different hosts and preferably in different buildings. In a virtual environment, use an anti affinity rule so that one failed host cannot take both. Do not install other applications on them. A cluster survives by majority . Four nodes and a witness hold 5 votes, so 3 must agree. With two nodes and no witness, the loss of one node leaves no majority. That is why every small cluster needs a witness, ideally at a third location or in the cloud. Test the restore of the directory itself. Most disaster plans quietly assume that sign in works. What changed recently RC4 in Kerberos. Microsoft's updates for CVE 2026 20833 moved domain controllers to AES by default in April 2026, and the July 2026 updates removed the temporary rollback. Old service accounts, storage systems and Linux keytabs that only know RC4 fail to authenticate. Look for KDCSVC events 201 to 209 in the System log. Windows Server 2025 requires the domain and forest to be at functional level 2016 or later before it can join as a domain "
+   "words": 1154,
+   "text": " When Active Directory stops, almost nothing says \"Active Directory is down\". People cannot sign in, file shares ask for passwords, the database service will not start, and the backup fails. The directory sits under everything, so its faults look like somebody else's. I administered production Windows Server from 2014. Active Directory, Exchange, SQL Server and Failover Clustering are all in my skill set, and I took Microsoft's workshops on AD DS and AD troubleshooting in 2015 era infra engineer . The same ideas return in Entra ID , which I use with Azure today azure architecture . This chapter Part Page What you get 1 ad internals How AD works inside Partitions, replication, sites, how a client finds a domain controller, Kerberos step by step 2 ad operations security Running and securing AD Health checks, Group Policy, moving roles, forest recovery, attack paths and hardening 3 windows clustering hybrid identity Clustering and hybrid identity Quorum, Exchange groups, synchronisation with Entra ID, questions and answers 4 windows server year 120 servers through one year Patching in rings, Secure Boot, Windows Server 2016, service accounts, restarts 5 exchange operations Running Exchange Following a message, full disks, updates without an outage, DMARC, the end of old versions The structure Term Meaning Why it matters Forest The outermost container An administrator of any domain can realistically take over the whole forest, so separate forests, not domains, separate trust Domain A unit of accounts and replication Most companies need only one OU A folder for delegation and policy Design it around who administers what, not around the organisation chart Site A group of well connected networks Sends users to a nearby domain controller Global catalog A partial copy of all objects in the forest Needed for sign in and searches across domains Most changes can be made on any domain controller. Five jobs belong to one server at a time, the FSMO roles . remember \"Some Dogs Run, Play and Investigate\" S chema, D omain naming, R ID, P DC emulator, I nfrastructure. If only one role holder is missing, users notice the PDC emulator first. It handles recent password changes and is the root of the time hierarchy. Two hidden dependencies DNS. A computer finds a domain controller by asking DNS for service records. Point a server at a public DNS resolver, and it can browse the web but not find its own domain. Time. Kerberos rejects tickets when clocks differ by more than five minutes by default. Virtual domain controllers should follow the domain time hierarchy, not their hypervisor, while the PDC emulator of the forest root follows a reliable external source. First checks Symptom Look first at One site cannot sign in, others can Network to its controllers, then site and subnet definitions New password works in one place, not in another Replication Policy applies to some computers only OU location, security filtering, gpresult /h report.html Service fails with \"cannot generate SSPI context\" Service principal name or time Everything fails after a restore of one controller How it was restored. See forest recovery in ad operations security Designing for failure Keep at least two domain controllers in every domain, on different hosts and preferably in different buildings. In a virtual environment, use an anti affinity rule so that one failed host cannot take both. Do not install other applications on them. A cluster survives by majority . Four nodes and a witness hold 5 votes, so 3 must agree. With two nodes and no witness, the loss of one node leaves no majority. That is why every small cluster needs a witness, ideally at a third location or in the cloud. Test the restore of the directory itself. Most disaster plans quietly assume that sign in works. What changed recently RC4 in Kerberos. Microsoft's updates for CVE 2026 20833 moved domain controllers to AES by default in April 2026, and the July 2026 updates removed the temporary rollback. Old service"
+  },
+  {
+   "slug": "windows-server-year",
+   "title": "Windows deep dive 4: 120 Windows servers through one year",
+   "group": "infra",
+   "summary": "Patch Tuesday in three rings, an update without a restart, Secure Boot certificates that expired in 2026, the end of Windows Server 2016, service accounts nobody dares to touch, finding out why a server restarted, and seven interview questions.",
+   "years": "",
+   "order": 8.4,
+   "tags": [
+    "windows server",
+    "patching",
+    "patch tuesday",
+    "hotpatch",
+    "azure arc",
+    "secure boot",
+    "windows server 2016",
+    "end of support",
+    "gmsa",
+    "service accounts",
+    "event log",
+    "upgrade",
+    "esu",
+    "interview questions"
+   ],
+   "words": 2083,
+   "text": " Part 4 of the windows server ad Windows chapter . Previous windows clustering hybrid identity clustering and hybrid identity . Next exchange operations running Exchange . Windows Server was part of the platforms I built and ran. This page describes a typical year with an invented estate of 120 servers . The dates come from Microsoft's publications, as of December 2026. 1. The second Tuesday On the second Tuesday of each month, Microsoft publishes its security updates. From this moment there's a race attackers compare the old and the new file and see where the hole was. So \"we'll patch next quarter\" isn't caution. But \"everything tonight\" isn't either. Three rings are the compromise Ring When Which servers What it finds 1 Day 1 to 2 6 one of each kind, none critical Updates that don't start 2 Day 5 30 test systems and the second node of each pair Problems with applications 3 Day 9 to 12 84 the rest If a hole is already being used by attackers, the calendar shrinks ring 1 in the morning, ring 2 in the evening, ring 3 the next night. Agree on this beforehand , with one sentence that the business has signed \"For actively exploited holes, we may restart servers within 48 hours, including during the week.\" A small number that says a lot the share of servers that had all updates on day 14. Not on average. Look at the list of the missing ones . It's always the same eight, and each has a story \"only Mr X may restart it\". The restart is the work Installing takes minutes. What costs time is the restart, and the sequence around it. For a pair behind a load balancer take one out, patch it, check the application and not only Windows , put it back, then the other automation self service . Three classics after a restart A service starts before the network or the database is ready, and gives up. \"Delayed start\" or a restart rule for the service helps. Somebody had started a program by hand, in their own session, two years ago. After the restart it's gone. That program needs to become a service. The server is up, but it restarted before the database server it depends on. Write down the order. Fewer restarts with hotpatching With Windows Server 2025, updates can be put into the running system. A restart is then only needed in the baseline months of January, April, July and October , so four times instead of twelve. For servers outside Azure this needs a connection to Azure Arc. Microsoft announced a price of US$1.50 per core and month https //www.microsoft.com/en us/windows server/blog/2025/04/24/tired of all the restarts get hotpatching for windows server/ in 2025. In May 2026 it wrote about simplified access, so ask for the current terms. Whether that's cheap depends on the restart. For a server behind a load balancer it's money for nothing. For the one server that needs three people and a Sunday each time, it's a bargain. The company's own applications still have to be restarted for their updates. 2. The certificates nobody had on the list Secure Boot checks when a server starts whether the start program is genuine. The certificates for this are in the server's firmware. They date from 2011, and expired from June 2026 https //techcommunity.microsoft.com/t5/windows server news and best/windows server secure boot playbook for certificates expiring in/ba p/4495789 . The servers continue to start. But without the new certificates from 2023 they can no longer receive protection for this early phase of the start. And unlike ordinary PCs, Windows Server doesn't get the new ones by itself . Somebody has to trigger it. Check each server The order matters first the manufacturer's firmware, then the certificates , a few servers at the beginning. The system log tells you how it went event 1808 means done, 1801 not applied yet, 1800 a restart is missing. For virtual machines it's the version of the virtual hardware that counts, so include the virtualisation team. It's a good example of a kind of work that no monitoring announces. The date was known for y"
   },
   {
    "slug": "zero-trust-security",
@@ -4861,6 +4966,10 @@
   },
   {
    "source": "ad-internals",
+   "target": "exchange-operations"
+  },
+  {
+   "source": "ad-internals",
    "target": "s3-internals"
   },
   {
@@ -4874,6 +4983,10 @@
   {
    "source": "ad-internals",
    "target": "windows-server-ad"
+  },
+  {
+   "source": "ad-internals",
+   "target": "windows-server-year"
   },
   {
    "source": "ad-internals",
@@ -4909,6 +5022,10 @@
   },
   {
    "source": "ad-operations-security",
+   "target": "vdi-daily-operation"
+  },
+  {
+   "source": "ad-operations-security",
    "target": "vdi-design-operations"
   },
   {
@@ -4922,6 +5039,10 @@
   {
    "source": "ad-operations-security",
    "target": "windows-server-ad"
+  },
+  {
+   "source": "ad-operations-security",
+   "target": "windows-server-year"
   },
   {
    "source": "ad-operations-security",
@@ -5613,6 +5734,10 @@
   },
   {
    "source": "automation-self-service",
+   "target": "private-cloud-day-two"
+  },
+  {
+   "source": "automation-self-service",
    "target": "problem-change-practice"
   },
   {
@@ -5650,6 +5775,10 @@
   {
    "source": "automation-self-service",
    "target": "vrealize-automation"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "windows-server-year"
   },
   {
    "source": "azure-app-service",
@@ -5826,6 +5955,10 @@
   {
    "source": "azure-identity-governance",
    "target": "cross-tenant-runbook"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "exchange-operations"
   },
   {
    "source": "azure-identity-governance",
@@ -6229,6 +6362,10 @@
   },
   {
    "source": "capacity-forecast-practice",
+   "target": "private-cloud-day-two"
+  },
+  {
+   "source": "capacity-forecast-practice",
    "target": "project-nonerp-platform"
   },
   {
@@ -6254,6 +6391,10 @@
   {
    "source": "capacity-forecast-practice",
    "target": "tender-rfp-evaluation"
+  },
+  {
+   "source": "capacity-forecast-practice",
+   "target": "vdi-daily-operation"
   },
   {
    "source": "capacity-forecast-practice",
@@ -6597,6 +6738,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "private-cloud-day-two"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "project-bcp-chargeback"
   },
   {
@@ -6630,6 +6775,10 @@
   {
    "source": "chargeback-finops",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "chargeback-finops",
+   "target": "vdi-daily-operation"
   },
   {
    "source": "chargeback-finops",
@@ -6898,6 +7047,10 @@
   {
    "source": "data-guard-design",
    "target": "data-guard-operations"
+  },
+  {
+   "source": "data-guard-design",
+   "target": "exchange-operations"
   },
   {
    "source": "data-guard-design",
@@ -7668,6 +7821,34 @@
    "target": "storage-fundamentals"
   },
   {
+   "source": "exchange-operations",
+   "target": "major-incident-practice"
+  },
+  {
+   "source": "exchange-operations",
+   "target": "netbackup-operations"
+  },
+  {
+   "source": "exchange-operations",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "exchange-operations",
+   "target": "service-level-negotiation"
+  },
+  {
+   "source": "exchange-operations",
+   "target": "windows-clustering-hybrid-identity"
+  },
+  {
+   "source": "exchange-operations",
+   "target": "windows-server-ad"
+  },
+  {
+   "source": "exchange-operations",
+   "target": "windows-server-year"
+  },
+  {
    "source": "gpu-cuda-raytracer",
    "target": "gpu-infrastructure"
   },
@@ -7798,6 +7979,10 @@
   {
    "source": "infrastructure-business-case",
    "target": "pm-money-change"
+  },
+  {
+   "source": "infrastructure-business-case",
+   "target": "private-cloud-day-two"
   },
   {
    "source": "infrastructure-business-case",
@@ -8516,6 +8701,10 @@
    "target": "sre-failing-safely"
   },
   {
+   "source": "major-incident-practice",
+   "target": "vdi-daily-operation"
+  },
+  {
    "source": "multi-agent-systems",
    "target": "rag-and-agents"
   },
@@ -9264,6 +9453,34 @@
    "target": "software-delivery-flow"
   },
   {
+   "source": "private-cloud-day-two",
+   "target": "problem-change-practice"
+  },
+  {
+   "source": "private-cloud-day-two",
+   "target": "project-itsm-private-cloud"
+  },
+  {
+   "source": "private-cloud-day-two",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "private-cloud-day-two",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "private-cloud-day-two",
+   "target": "vcf-architecture"
+  },
+  {
+   "source": "private-cloud-day-two",
+   "target": "vcf-migration-path"
+  },
+  {
+   "source": "private-cloud-day-two",
+   "target": "vrealize-automation"
+  },
+  {
    "source": "problem-change-practice",
    "target": "project-itsm-private-cloud"
   },
@@ -9282,6 +9499,10 @@
   {
    "source": "problem-change-practice",
    "target": "sre-failing-safely"
+  },
+  {
+   "source": "problem-change-practice",
+   "target": "windows-server-year"
   },
   {
    "source": "procurement-vendor-management",
@@ -9466,6 +9687,10 @@
   {
    "source": "project-itsm-private-cloud",
    "target": "vcf-architecture"
+  },
+  {
+   "source": "project-itsm-private-cloud",
+   "target": "vdi-daily-operation"
   },
   {
    "source": "project-itsm-private-cloud",
@@ -9684,6 +9909,10 @@
    "target": "tender-in-practice"
   },
   {
+   "source": "risk-in-numbers",
+   "target": "windows-server-year"
+  },
+  {
    "source": "risk-management",
    "target": "sap-cutover-runbook"
   },
@@ -9798,6 +10027,10 @@
   {
    "source": "san-troubleshooting",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "san-troubleshooting",
+   "target": "vdi-daily-operation"
   },
   {
    "source": "san-troubleshooting",
@@ -9924,6 +10157,10 @@
    "target": "tender-in-practice"
   },
   {
+   "source": "service-level-negotiation",
+   "target": "vdi-daily-operation"
+  },
+  {
    "source": "service-owner-decisions",
    "target": "service-owner-year"
   },
@@ -9954,6 +10191,10 @@
   {
    "source": "service-owner-year",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "service-owner-year",
+   "target": "windows-server-year"
   },
   {
    "source": "service-ownership-lifecycle",
@@ -10124,6 +10365,10 @@
    "target": "storage-fundamentals"
   },
   {
+   "source": "sql-server-internals",
+   "target": "windows-server-year"
+  },
+  {
    "source": "sre-bridge",
    "target": "sre-failing-safely"
   },
@@ -10268,6 +10513,26 @@
    "target": "vsphere-design-operations"
   },
   {
+   "source": "vdi-daily-operation",
+   "target": "vdi-design-operations"
+  },
+  {
+   "source": "vdi-daily-operation",
+   "target": "vdi-horizon"
+  },
+  {
+   "source": "vdi-daily-operation",
+   "target": "vmware-broadcom-changes"
+  },
+  {
+   "source": "vdi-daily-operation",
+   "target": "vsphere-design-operations"
+  },
+  {
+   "source": "vdi-daily-operation",
+   "target": "windows-server-year"
+  },
+  {
    "source": "vdi-design-operations",
    "target": "vdi-horizon"
   },
@@ -10404,12 +10669,24 @@
    "target": "windows-clustering-hybrid-identity"
   },
   {
+   "source": "vsphere-design-operations",
+   "target": "windows-server-year"
+  },
+  {
    "source": "windows-clustering-hybrid-identity",
    "target": "windows-server-ad"
   },
   {
    "source": "windows-clustering-hybrid-identity",
+   "target": "windows-server-year"
+  },
+  {
+   "source": "windows-clustering-hybrid-identity",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "windows-server-ad",
+   "target": "windows-server-year"
   },
   {
    "source": "windows-server-ad",
