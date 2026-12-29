@@ -1,49 +1,70 @@
 ---
 title: How to use this brain
 group: growth
-summary: The map of the map. A reading path, the page template, and the honesty rules.
+summary: How to read this site: where to start for your question, what each coloured box means, how to learn from it so that it stays, and the rule that separates my experience from textbook practice.
 order: 1
 tags: start, guide, legend
 links: interview-the-copy-of-me, career-journey
 ---
 
-This is my personal knowledge base. It has two jobs: **keep my knowledge fresh** on systems I built over the years, and **explain them clearly** to anyone who works with the same technology. Every page connects to others, so you can start anywhere and follow the thread.
+This is my working memory, written down. It explains the systems I have built and run for well over a decade, the methods I use to deliver them, and what I am learning now. It should be useful to me in two years and to a colleague today.
 
-## Reading path
+## Where to start
 
 ```mermaid
 flowchart LR
-  B([Technical screen]) --> C[[Career era page]] --> T[[Technology deep dive]] --> Q[[Flashcards + likely questions]]
+  Q{Your question} -->|Who is this?| A[Career journey]
+  Q -->|How does X work?| B[Chapter hub]
+  Q -->|Explain it properly| C[Deep dives]
+  Q -->|Test me| D[Flashcards]
+  B --> C --> D
 ```
 
-- **Technical screening:** open the era page (e.g. [[project-erp-migration]]), then follow its links to the technology pages (e.g. [[oracle-data-guard]]) and flip the flashcards.
-
-## How each page is built
-
-| Block | What it gives you |
+| You want | Go to |
 |---|---|
-| **Summary line** | The one sentence to say if you only have one sentence |
-| **Diagram** | The picture to draw on a whiteboard |
-| **What I did** | Only facts from my CV or confirmed by me |
-| **Typical practice** | How practitioners usually do this work. Clearly labelled, *not* a claim about my project |
-| **Interview the copy of me** (red box) | Questions I still need to answer with real detail. All of them are gathered in [[interview-the-copy-of-me]] |
-| **Remember it** (green box) | A mnemonic or hook |
-| **Flashcards** | Tap to flip. Self-test before interviews |
-| **References** | Official docs, standards and peer-reviewed papers |
+| The story in five minutes | [[career-journey]] |
+| One large project | [[project-erp-migration]] or [[project-nonerp-platform]] |
+| A technology, quickly | A hub, such as [[vmware-vsphere]] or [[oracle-data-guard]] |
+| A technology, seriously | The deep dives listed at the top of each hub |
+| How decisions are made | [[capacity-planning]], [[chargeback-finops]], [[risk-management]] |
+| What connects to what | The [knowledge map](index.html#map) |
 
-::: remember The honesty rule
-**Evidence first.** A number is only "mine" if it is on my CV or I confirmed it. Everything else is labelled *typical practice* and cites a source.
+## What the boxes mean
+
+| Box | Meaning |
+|---|---|
+| **Remember** | One line worth keeping when the rest is forgotten |
+| **Story** | An event told as situation, task, action, result |
+| **Questions** (red) | What I still have to answer with real detail; collected in [[interview-the-copy-of-me]] |
+| **Flashcards** | Click to turn. Say the answer aloud first |
+
+## The honesty rule
+
+There are two kinds of statement here, and they are kept apart.
+
+- **What I did** comes from my CV or from my own confirmation.
+- **Typical practice** describes how such work is normally done, with sources. It isn't a claim about my projects. Worked examples use **invented numbers**, and say so.
+
+Technology pages link to the vendor's documentation, a standard or a paper. Products change, so a page is a good start and the linked source is the authority.
+
+## How to make it stay
+
+Reading feels like learning, and mostly isn't. In a large review of ten study methods, **testing yourself** and **spreading practice over time** came out as the most useful, while re-reading and highlighting came out low ([Dunlosky et al., 2013](https://doi.org/10.1177/1529100612453266)). So:
+
+1. Read one page, close it, and **draw its main diagram** from memory.
+2. Do the flashcards. Speak before you turn the card.
+3. Return after two days, a week and a month. Only the cards.
+4. **Explain it to someone** who will ask "why?".
+
+::: remember Close the page
+What you can say with the page closed is what you know.
 :::
 
-## Colour legend
+## Colours on the map
 
-The colours on the [knowledge map](index.html#map) match the groups in the side menu: orange = career journey, teal = non-ERP infrastructure, red = ERP & Oracle, blue = cloud & AI, purple = delivery & management, pink = research, green = growth & interviews.
-
-## Adding knowledge
-
-Pages are Markdown files in `content/`. Add a file, link other pages with double square brackets around their file name, then run `python3 tools/build.py` to rebuild the map. See the repository README.
+Orange is the career, teal infrastructure, red ERP and Oracle, blue cloud and AI, purple delivery and management, pink research, and green learning.
 
 ## References
 
-- Dunlosky, J. et al. (2013). *Improving students' learning with effective learning techniques.* Psychological Science in the Public Interest 14(1). Practice testing and spaced practice rated the most effective techniques. [doi:10.1177/1529100612453266](https://doi.org/10.1177/1529100612453266)
-- Roediger, H. L., & Karpicke, J. D. (2006). *Test-enhanced learning.* Psychological Science 17(3). [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
+- Dunlosky, J. et al. (2013). *Improving Students' Learning With Effective Learning Techniques.* Psychological Science in the Public Interest 14(1): [doi.org/10.1177/1529100612453266](https://doi.org/10.1177/1529100612453266)
+- Roediger, H. L., Karpicke, J. D. (2006). *Test-Enhanced Learning.* Psychological Science 17(3): [doi.org/10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x)

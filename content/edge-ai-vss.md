@@ -1,45 +1,76 @@
 ---
 title: Edge AI for video surveillance (TensorFlow)
 group: cloud
-summary: Running object-detection models next to the cameras to flag security breaches in real time, and the design trade-offs of edge inference.
+summary: Putting a TensorFlow model next to the cameras: the bandwidth arithmetic that justifies it, how frames become an alarm, why 99% accuracy can still be useless, and the privacy rules that apply in Europe.
 order: 9
 tags: edge ai, tensorflow, tflite, object detection, cctv, vss, rtsp, computer vision, inference
 links: era-service-delivery, ai-platform-architecture, education-its, kubernetes
 ---
 
-As IT Service Delivery Lead I owned the CCTV / video surveillance service and **designed an AI-based edge computing solution with TensorFlow for real-time security-breach detection** ([[era-service-delivery]]).
+As service delivery lead I was responsible for video surveillance and **designed an edge-computing solution with TensorFlow for detecting security breaches in real time** ([[era-service-delivery]]). The rest of this page explains how such systems work in general, with invented numbers.
 
-## Why at the edge?
+## Why compute at the edge?
 
-Streaming every camera to a central data center costs bandwidth, adds latency and creates a privacy burden. Running inference **next to the cameras** sends only **events** (alert + short clip) to the centre.
+```text
+200 cameras × 4 Mbit/s            = 800 Mbit/s, day and night
+Stored centrally for 30 days      = 259 TB
+
+Events only: 200 cameras × 20 clips × 5 MB = 20 GB a day
+```
+
+The film can stay on a recorder in the building. Only what matters travels. You also gain time, since the decision doesn't wait for a network, and privacy, because most video never leaves the site. The price is **operations**: 200 cameras in one server room is one system, while small computers in eleven buildings are eleven systems.
+
+## From frame to alarm
 
 ```mermaid
 flowchart LR
-  CAM[IP cameras<br/>RTSP streams] --> EDGE[Edge device / small server<br/>frame sampling → model inference]
-  EDGE --> RULE{Rules<br/>zone, time, class, confidence}
-  RULE -->|event| VMS[Video management system<br/>+ security operators]
-  RULE -->|no event| DROP[discard frames]
-  VMS --> FB[Operator feedback<br/>true / false alarm] -.retraining.-> EDGE
+  C[Camera<br/>RTSP stream] --> S[Decode,<br/>take 5 frames<br/>a second]
+  S --> D[Detect<br/>person, vehicle]
+  D --> T[Track<br/>same person<br/>across frames]
+  T --> R{Rule<br/>zone, time,<br/>duration}
+  R -->|breach| A[Alarm<br/>with a short clip]
+  R -->|normal| X[Discard]
+  A --> F[Guard says<br/>true or false]
+  F -.-> M[Better thresholds<br/>and training data]
 ```
 
-## How such a system is typically built
+The model only says "person, 87%". **A breach is a rule, not an object**: a person, in this area, after 22:00, for more than three seconds. Keeping rules outside the model has a practical benefit. The security team can change a zone without anybody training anything. Tracking matters for the same reason. Requiring the same person in several frames removes most of the single-frame mistakes made by rain, shadows and insects on the lens.
 
-- **Model**: a pre-trained object detector (e.g. SSD-MobileNet or EfficientDet from the TensorFlow model zoo), fine-tuned on site footage; converted to **TensorFlow Lite** or accelerated for the edge hardware.
-- **Detection logic**: person or vehicle in a restricted zone, after-hours presence, line crossing, loitering.
-- **Edge hardware**: CPU, small GPU (e.g. NVIDIA Jetson) or TPU accelerator, depending on cameras per device and frame rate.
-- **Operations**: model versioning and rollout to many sites, health monitoring of devices, threshold tuning per site.
+## The base-rate trap
 
-## The core trade-off
+A model is right 99% of the time. Is that good?
 
-| Lower threshold | Higher threshold |
-|---|---|
-| Fewer missed intrusions (higher recall) | Fewer false alarms (higher precision) |
-| More operator fatigue | Risk of missing real events |
+```text
+200 cameras × 5 frames × 86,400 seconds = 86.4 million decisions a day
+1% false                                = 864,000 false alarms a day
+```
 
-Measure **precision and recall** on labelled footage, and tune per camera and zone.
+Real breaches might be two a day. Nobody will look at the third thousand of false alarms, and the system is switched off in a week. When the event is rare, **the false-alarm rate decides everything**. So agree on a number people can live with, for example five alarms per guard per shift, and tune backwards from it.
 
-::: remember Edge AI in one line
-**Infer where the data is born; send events, not video.**
+| Measure | Question | Who cares |
+|---|---|---|
+| **Precision** | Of the alarms, how many were real? | The guard |
+| **Recall** | Of the breaches, how many did we catch? | The security manager |
+| **Time to alarm** | Can someone still act? | Both |
+
+Raising the threshold improves the first and harms the second. There is no best setting, only a choice, and the owner of the risk should make it.
+
+## Making the model small
+
+Edge devices have little memory, so models are **quantised**: weights stored in 8 bits instead of 32. Google's documentation gives about **4 times smaller and more than 3 times faster** for full-integer conversion, which also runs on Edge TPU accelerators ([LiteRT](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization)). TensorFlow Lite is called **LiteRT** today. Always measure accuracy again after quantising, with night images included. Small and distant objects suffer first.
+
+## Running it for years
+
+- **Version models like software**, roll out to one office first, and keep the previous version on the device.
+- **Watch for silence.** A device that sends no alarms is either in a quiet building or dead. Send a heartbeat with frame rate and temperature.
+- **Expect the world to move.** A new fence, a tree in leaf or a turned camera changes the picture. Check samples every month.
+
+## Privacy isn't a footnote
+
+In Europe, video of people is personal data. The data-protection board's [guidelines on video devices](https://www.edpb.europa.eu/system/files/2026-04/summary_edpb_guidelines_201903_video_devices_en.pdf) ask for a **specific purpose** ("property protection" is too vague, "preventing theft in the warehouse" isn't), a clear sign before the monitored area, and short storage, where a few days are often enough. **Recognising who someone is** is a different legal category from detecting *that someone is there*. A design that detects persons without identifying them avoids the hardest questions, so make that choice first and write it down ([[ai-governance]]).
+
+::: remember Detect at the edge, decide by rule, send the event
+And ask **how many false alarms per shift** before you ask about accuracy.
 :::
 
 ::: gap Interview the copy of me
@@ -49,13 +80,17 @@ Measure **precision and recall** on labelled footage, and tune per camera and zo
 :::
 
 ```flashcards
-Why edge inference for CCTV? | Less bandwidth, lower latency, less video leaving the site.
-Typical model format for edge TensorFlow? | TensorFlow Lite (optionally quantised).
-Precision vs recall here? | Precision = share of alerts that are real; recall = share of real events caught.
+Three reasons for edge inference? | Bandwidth, response time and privacy.
+Why is 99% per-frame accuracy not enough? | Millions of decisions a day turn 1% into hundreds of thousands of false alarms.
+Difference between a detection and a breach? | A breach is a rule about place, time and duration applied to detections.
+Effect of full-integer quantisation? | About 4 times smaller and over 3 times faster.
+Precision or recall: which one does a tired guard feel? | Precision.
+TensorFlow Lite's new name? | LiteRT.
 ```
 
 ## References
 
-- TensorFlow Lite / LiteRT documentation: [ai.google.dev/edge/litert](https://ai.google.dev/edge/litert)
-- Howard, A. et al. (2017). *MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications.* [arXiv:1704.04861](https://arxiv.org/abs/1704.04861)
-- Shi, W. et al. (2016). *Edge Computing: Vision and Challenges.* IEEE Internet of Things Journal 3(5). [doi:10.1109/JIOT.2016.2579198](https://doi.org/10.1109/JIOT.2016.2579198)
+- Google, *Post-training quantization* (LiteRT): [developers.google.com](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization)
+- European Data Protection Board, *Guidelines 3/2019 on processing of personal data through video devices*: [edpb.europa.eu](https://www.edpb.europa.eu/sites/default/files/files/file1/edpb_guidelines_201903_video_devices_en.pdf)
+- Howard, A. et al. (2017). *MobileNets.* [arXiv:1704.04861](https://arxiv.org/abs/1704.04861)
+- Axelsson, S. (2000). *The Base-Rate Fallacy and the Difficulty of Intrusion Detection.* ACM TISSEC 3(3): [doi.org/10.1145/357830.357849](https://doi.org/10.1145/357830.357849)

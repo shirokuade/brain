@@ -33,7 +33,7 @@ flowchart LR
   - **vSphere Replication** (host-based, per VM). No array dependency, choose RPO per VM (minutes to 24 hours), good for smaller sites or mixed storage.
 - **Placeholder VMs** at the recovery site reserve the inventory slots that real VMs will occupy at failover.
 
-Broadcom now markets SRM as part of **VMware Live Recovery** (Live Site Recovery). The concepts are unchanged ([[vmware-broadcom-changes]]).
+SRM became **VMware Live Site Recovery**, and in version 9.1 **VCF Protection and Recovery**: one appliance for SRM and vSphere Replication. The standalone appliances are deprecated there and [can't be upgraded in place](https://knowledge.broadcom.com/external/article/444864/vcf-protection-and-recovery-91-transitio.html). The concepts are unchanged ([[vmware-srm]], [[vmware-broadcom-changes]]).
 
 ## 2. Protection groups and recovery plans
 
