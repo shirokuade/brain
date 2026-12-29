@@ -74,7 +74,7 @@ flowchart TB
 
 Switching off isn't deleting. It's the most honest question you can ask. If nobody calls within 30 days, that was the answer.
 
-In our case, 62 machines are removed in the first round:
+In the invented example, 62 machines are removed in the first round:
 
 ```text
 62 × 16 GB of memory   =  992 GB   ≈  one entire host

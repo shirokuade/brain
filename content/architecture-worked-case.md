@@ -4,7 +4,7 @@ group: practice
 summary: A supplier invoice portal, designed step by step. Why 40,000 invoices a month is a small number, how one queue turns five hours of failure a month into thirty minutes, what happens when each arrow breaks, and what the review found.
 order: 9.1
 tags: solution architecture, worked example, non-functional requirements, sizing, availability, queue, asynchronous, integration, erp, idempotency, failure analysis, architecture review, atam, strangler fig, threat model, cost
-links: enterprise-architecture, architecture-exercises, azure-app-service, azure-network-deep-dive, sla-slo-kpi, sre-failing-safely, capacity-planning, software-delivery-flow, sap-infrastructure, azure-cost-design-questions, risk-management
+links: enterprise-architecture, architecture-exercises, azure-app-service, azure-network-deep-dive, sla-slo-kpi, sre-failing-safely, capacity-planning, software-delivery-flow, sap-infrastructure, azure-cost-design-questions, risk-management, s3-for-applications
 ---
 
 *Part 1 of the [[enterprise-architecture|architecture chapter]]. Next: [[architecture-exercises|five design exercises]].*
@@ -85,6 +85,8 @@ A picture with boxes always looks correct. So walk through it with one invoice i
 | Everything works, but one is missing | Nobody notices | **Count every evening:** received = booked + waiting + rejected |
 
 The last line is the most important in the whole design. It costs one day of work and is the real answer to "nothing may get lost". Without it you have a belief. With it you have a number.
+
+For the uploaded file itself the same question has its own answer: the file first, then the row in the database ([[s3-for-applications]]).
 
 ## 5. What does the attacker want?
 

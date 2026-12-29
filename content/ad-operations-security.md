@@ -4,7 +4,7 @@ group: infra
 summary: Weekly health checks, a method for policies that do not apply, moving the special roles, restoring a whole forest, why administrators need separate accounts, and five attacks with their defences.
 order: 8.2
 tags: active directory, dcdiag, repadmin, gpresult, group policy, loopback, fsmo seize, system state backup, authoritative restore, forest recovery, tiered admin, paw, laps, krbtgt reset, kerberoasting, golden ticket, ransomware, protected users, hardening
-links: windows-server-ad, ad-internals, windows-clustering-hybrid-identity, zero-trust-security, dr-patterns-ransomware, netbackup-backup, itil-incident-problem-change
+links: windows-server-ad, ad-internals, windows-clustering-hybrid-identity, zero-trust-security, dr-patterns-ransomware, netbackup-backup, itil-incident-problem-change, exchange-operations
 ---
 
 *Part 2 of the [[windows-server-ad|Windows Server chapter]]. Previous: [[ad-internals|how AD works inside]]. Next: [[windows-clustering-hybrid-identity|clusters and hybrid identity]].*
@@ -104,6 +104,8 @@ Microsoft's newer description is called the *enterprise access model*. The princ
 1. Separate accounts for domain administration, and no logon with them on normal computers.
 2. **Windows LAPS**: a different local password on each machine.
 3. A backup of the directory that a domain administrator cannot delete.
+
+A forgotten Exchange server is a typical way around all of this, because it is connected to the directory with extensive rights ([[exchange-operations]]).
 
 ## 6. Five attacks and their defences
 

@@ -7,7 +7,7 @@ tags: business case, tco, npv, discounting, cloud versus on premises, break even
 links: chargeback-first-year, chargeback-finops, capacity-forecast-practice, capacity-planning, azure-cost-design-questions, vmware-broadcom-changes, project-bcp-chargeback, stakeholder-management, pm-money-change, tender-rfp-evaluation, architecture-worked-case
 ---
 
-*A deep dive that continues [[chargeback-finops|chargeback, showback and FinOps]]. It goes together with [[capacity-forecast-practice|the forecast]].*
+*A deep dive that continues [[chargeback-finops|chargeback, showback and FinOps]]. It goes together with [[capacity-forecast-practice|the forecast]]. Next: [[chargeback-first-year|the first year of chargeback]].*
 
 I built a pricing and chargeback model together with finance ([[project-bcp-chargeback]]). This page is about the question that comes *before* a price: should we spend the money at all, and where? The example is invented.
 

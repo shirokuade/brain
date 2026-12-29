@@ -4,7 +4,7 @@ group: practice
 summary: A flat network with 250 servers becomes a house with doors. Which doors to build first, how to learn what talks to what, rules that say why they exist, the night on which everything was "suddenly" blocked, and how to measure success with one number.
 order: 14.1
 tags: segmentation, microsegmentation, zero trust, firewall, aci, nsx, management network, lateral movement, jump host, pam, east-west traffic, rule lifecycle, permissive mode, blast radius, legacy, ot, cisa
-links: zero-trust-security, security-incident-48-hours, cisco-networking-aci, azure-network-deep-dive, kubernetes-security-questions, ad-operations-security, itil-incident-problem-change, dr-patterns-ransomware, nis2-dora-compliance, stakeholder-management
+links: zero-trust-security, security-incident-48-hours, cisco-networking-aci, azure-network-deep-dive, kubernetes-security-questions, ad-operations-security, itil-incident-problem-change, dr-patterns-ransomware, nis2-dora-compliance, stakeholder-management, aci-in-practice
 ---
 
 *Part 1 of the [[zero-trust-security|security chapter]]. Next: [[security-incident-48-hours|the first 48 hours of an attack]].*
@@ -104,6 +104,8 @@ Without the second point, somebody will write "permit any any" at 3 a.m., and it
 **The laptop at home.** A VPN that opens the whole network is a long cable into the building. Better is access to *one application*, with a check of the person and the device.
 
 **Encrypted traffic.** You see that A talks to B, but not what. For segmentation that's enough. Whoever wants to look inside needs a very good reason and a conversation with the works council.
+
+In a Cisco ACI fabric, the groups and the log for this work have names and commands of their own ([[aci-in-practice]]).
 
 ## 7. One number for the management
 

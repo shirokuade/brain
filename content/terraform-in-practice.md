@@ -61,14 +61,14 @@ infrastructure/
     │   └── network-test/
     └── finance/
         ├── invoices-test/
-        └── invoices-prod/  calls ../../../modules/web-app with a version
+        └── invoices-prod/  calls the module at version v1.4.0
 ```
 
 Three ideas are inside:
 
 - **One state for each folder in `live`.** A mistake in `invoices-test` can't reach the network.
 - **Test and production use the same module**, with different values. So the test is really a test.
-- **Production names a fixed version** of the module. A change arrives there when somebody decides it, and not when somebody else saves a file.
+- **Production names a fixed version** of the module. A change arrives there when somebody decides it, and not when somebody else saves a file. This only works if the module is fetched from Git with a tag (`?ref=v1.4.0`) or from a registry. A module called by its folder path has no version: whoever changes the folder changes production with the next apply.
 
 It's tempting to have one folder and to switch between environments with a variable. It works until the day when somebody forgets to switch.
 

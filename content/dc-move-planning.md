@@ -57,7 +57,7 @@ flowchart LR
 
 **ERP alone.** Not together with mail "because we're there anyway". If something fails that night, you want to have *one* suspect.
 
-Leave two empty weekends in the plan, without a name on them. You'll use them. In a plan of 20 weeks it isn't pessimism but experience, and [[pm-schedule]] shows the arithmetic for it.
+Leave two empty weekends in the plan, without a name on them. You'll use them. Ten waves, one every second week, already take 20 weeks, so the plan is 24 weeks long. That isn't pessimism but experience, and [[pm-schedule]] shows the arithmetic for it.
 
 ### The bank that did it in one weekend
 

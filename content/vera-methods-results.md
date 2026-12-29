@@ -4,7 +4,7 @@ group: research
 summary: The experiment in detail: four kinds of memory use, how both recommenders were compared without touching a job, all results by job type, what the average hides, two failures, and what must come next.
 order: 2.3
 tags: vera, evaluation, methodology, headroom, baseline, vpa, gke, lammps, spark, 3d-unet, graph analytics, threats to validity, reproducibility, statistics, future work, gpu memory
-links: vera-paper, kubernetes-memory-internals, vera-mdp-reward, vera-interview, reinforcement-learning-ppo, capacity-planning, vllm-internals-tuning
+links: vera-paper, kubernetes-memory-internals, vera-mdp-reward, vera-interview, reinforcement-learning-ppo, capacity-planning, vllm-internals-tuning, edge-ai-operations
 ---
 
 *Part 3 of the [[vera-paper|VERA chapter]]. Previous: [[vera-mdp-reward|states, actions, rewards]]. Next: [[vera-interview|presenting the work]].*
@@ -118,6 +118,8 @@ Common cause of both failures? | Reducing the limit in the start phase.
 Where does VPA's −7.9% mainly come from? | From LAMMPS, with −51.5% in 18 runs.
 Which comparison is still missing? | A tuned VPA and a simple rule such as current use plus a margin.
 ```
+
+Shadow mode isn't special to memory. A camera system at a new site begins in the same way ([[edge-ai-operations]]).
 
 ## References
 

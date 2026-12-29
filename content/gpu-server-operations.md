@@ -4,7 +4,7 @@ group: cloud
 summary: What to clarify before a GPU server is ordered, what it does to a normal rack, how to test it before you sign, which driver to choose, how to read an Xid error at three in the morning, how often GPUs fail, sharing them fairly, and seven interview questions.
 order: 11.1
 tags: gpu, nvidia, xid, dcgm, acceptance test, driver lifecycle, cuda, power, cooling, ecc, nvlink, dynamic resource allocation, kubernetes, operations, interview questions
-links: gpu-infrastructure, ai-platform-architecture, ai-platform-kubernetes, llm-serving-vllm, vllm-internals-tuning, capacity-forecast-practice, blade-design-operations, tender-in-practice, infrastructure-business-case, sre-failing-safely, gpu-cuda-raytracer
+links: gpu-infrastructure, ai-platform-architecture, ai-platform-kubernetes, llm-serving-vllm, vllm-internals-tuning, capacity-forecast-practice, blade-design-operations, tender-in-practice, infrastructure-business-case, sre-failing-safely, gpu-cuda-raytracer, cuda-optimisation-practice
 ---
 
 *A deep dive that continues [[gpu-infrastructure|GPU infrastructure]].*
@@ -88,6 +88,8 @@ A card that isn't seated properly often works at half the width. Nobody notices,
 **3. Heat up.** Full load for 24 hours. Watch temperature, clock speed and errors. If the clock speed falls while the temperature is at its limit, the cooling is too weak *at this spot*. It's better to learn this now than in July.
 
 **4. Your own model.** Run the model you'll really use, with a fixed set of requests. Write down requests per second, time to the first word, power and temperature. This sheet of paper is the most valuable result of the two days. When somebody says in a year that "it used to be faster", you can repeat the test.
+
+Once the card is healthy, the program is the next place to look for speed ([[cuda-optimisation-practice]]).
 
 ## 4. Drivers: not the newest, the longest
 

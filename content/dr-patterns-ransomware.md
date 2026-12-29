@@ -4,7 +4,7 @@ group: practice
 summary: Recovery built layer by layer, four cloud strategies with their real limits, and why an attack needs a different plan from a fire. Includes the Maersk case, a clean-recovery sequence and restore arithmetic.
 order: 5.3
 tags: dr, dr patterns, dns, active directory, network, replication, cloud dr, pilot light, warm standby, multi-site, azure site recovery, ransomware, cyber recovery, isolated recovery environment, immutable backup, clean room, forest recovery
-links: bcp-dr-fundamentals, bia-dr-strategy, dr-test-playbook, dr-interview, oracle-data-guard, snapmirror-dr, srm-deep-dive, netbackup-backup, zero-trust-security, windows-server-ad, azure-architecture
+links: bcp-dr-fundamentals, bia-dr-strategy, dr-test-playbook, dr-interview, oracle-data-guard, snapmirror-dr, srm-deep-dive, netbackup-backup, zero-trust-security, windows-server-ad, azure-architecture, netbackup-internals
 ---
 
 *Part 3 of the [[bcp-dr-fundamentals|business continuity and DR chapter]]. Previous: [[dr-test-playbook|running a test]]. Next: [[dr-interview|questions and answers]].*
@@ -106,6 +106,8 @@ Sophos asked 2,158 organisations that had been hit in the previous year. In 2026
 | **Longer than the attacker's patience** | Keep monthly copies for months, not only days |
 
 "Cannot be changed" must also hold against an administrator with a stolen password. Test this by *trying to delete one yourself* ([[netbackup-operations]], [[s3-operations-security]]).
+
+What the backup software itself does with these copies, from the job to the catalog, is in [[netbackup-internals]].
 
 ## 5. Recovering cleanly
 

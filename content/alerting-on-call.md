@@ -4,7 +4,7 @@ group: infra
 summary: Why a 99.99% accurate check still cries wolf all day, how to cut 400 alerts to 20 in four weeks, what a good alert says at three in the morning, how many people an on-call rota needs, and interview questions with full answers.
 order: 13.2
 tags: alerting, on-call, alert fatigue, false positive, base rate, threshold, hysteresis, dependency, deduplication, runbook, escalation, rota, scom, solarwinds, prtg, prometheus, alertmanager, sre, incident response, interview questions
-links: splunk-observability, splunk-in-practice, observability-opentelemetry, itil-incident-problem-change, sla-slo-kpi, sre-bridge, service-ownership-lifecycle, era-infra-engineer, edge-ai-vss, stakeholder-management
+links: splunk-observability, splunk-in-practice, observability-opentelemetry, itil-incident-problem-change, sla-slo-kpi, sre-bridge, service-ownership-lifecycle, era-infra-engineer, edge-ai-vss, stakeholder-management, otel-in-practice
 ---
 
 *Part 2 of the [[splunk-observability|monitoring chapter]]. Previous: [[splunk-in-practice|Splunk in practice]].*
@@ -89,6 +89,8 @@ A core switch fails. 400 servers behind it can't be reached. The system sends 40
 - **Maintenance.** Planned work silences its own alerts, with an **end time**. An alert that was silenced "until later" is one of the usual findings after a large incident.
 
 And add the most useful line of all: *what was changed in the last two hours?* If your change calendar can be read by a program, attach it to every severe alert. Very often the cause is standing right there.
+
+Traces go one step further and show which service in a chain is the cause ([[otel-in-practice]]).
 
 ## 5. What it should say at three in the morning
 

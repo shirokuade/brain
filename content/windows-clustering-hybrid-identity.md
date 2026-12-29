@@ -7,7 +7,7 @@ tags: wsfc, failover cluster, quorum, cloud witness, file share witness, dynamic
 links: windows-server-ad, ad-internals, ad-operations-security, sql-server, azure-architecture, zero-trust-security, vmware-vsphere
 ---
 
-*Part 3 of the [[windows-server-ad|Windows Server chapter]]. Previous: [[ad-operations-security|running and securing AD]].*
+*Part 3 of the [[windows-server-ad|Windows Server chapter]]. Previous: [[ad-operations-security|running and securing AD]]. Next: [[windows-server-year|120 servers through one year]].*
 
 Failover Cluster and Exchange are in my skill list, and with Azure I use **Entra ID** ([[azure-architecture]]). Two questions connect these subjects. *Who may continue if we lose contact?* And: *who decides that you are you?*
 

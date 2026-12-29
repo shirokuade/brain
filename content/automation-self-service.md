@@ -4,7 +4,7 @@ group: cloud
 summary: A calculation that decides what is worth automating, why twenty good steps make a bad chain, patching 120 servers with Ansible and the default setting that turns one hour into five, a self-service people use, and interview questions.
 order: 10.2
 tags: automation, ansible, playbook, idempotent, rolling update, serial, forks, check mode, self-service, platform engineering, toil, payback, error handling, orchestration, rpa, ai agents, interview questions, vrealize
-links: terraform-iac, terraform-in-practice, vrealize-automation, sre-bridge, linux-security-patching, project-itsm-private-cloud, alerting-on-call, service-ownership-lifecycle, kubernetes-operations, rag-and-agents
+links: terraform-iac, terraform-in-practice, vrealize-automation, sre-bridge, linux-security-patching, project-itsm-private-cloud, alerting-on-call, service-ownership-lifecycle, kubernetes-operations, rag-and-agents, private-cloud-day-two
 ---
 
 *Part 2 of the [[terraform-iac|automation chapter]]. Previous: [[terraform-in-practice|Terraform in a real company]].*
@@ -161,6 +161,8 @@ Automation dies in the same way everywhere: the person who built it leaves, a ce
 ::: tip Where AI agents fit
 An AI model is good at the *beginning* of a chain (understanding a request in free text, proposing a class) and at the *end* (summarising). In the middle, where things are created and deleted, use fixed code with checks. Let the model **choose** from a list of tested actions and not invent commands. And keep a person at everything that can't be undone ([[rag-and-agents]]).
 :::
+
+What this means for a private cloud portal, week by week, is in [[private-cloud-day-two]].
 
 ## Six interview questions
 

@@ -4,7 +4,7 @@ group: research
 summary: From answering to acting. Four levels of freedom, whose rights an agent has, the three ingredients that together are dangerous, ten risks by OWASP in plain words, what must be in the log, a night when an agent went in circles, and seven interview questions.
 order: 5.2
 tags: ai agents, agent security, owasp agentic top 10, prompt injection, least privilege, mcp, a2a, human approval, audit log, kill switch, idempotency, limits, agent operations, incident, interview questions
-links: multi-agent-systems, llm-agent-teams, rag-and-agents, ai-intake-governance, llm-gateway-observability, era-ai-platform, zero-trust-security, automation-self-service, itil-incident-problem-change, sre-failing-safely
+links: multi-agent-systems, llm-agent-teams, rag-and-agents, ai-intake-governance, llm-gateway-observability, era-ai-platform, zero-trust-security, automation-self-service, itil-incident-problem-change, sre-failing-safely, langgraph-mcp-build
 ---
 
 *Part 2 of the deep dive on [[multi-agent-systems|multi-agent systems]]. Previous: [[llm-agent-teams|when is a team better than one?]]*
@@ -20,7 +20,7 @@ A chatbot that's wrong tells you nonsense. An agent that's wrong *does* it. The 
 | 3 | do things that can be undone | Assign a ticket, create a draft | Log, limits, a way back |
 | 4 | do things that can't be undone | Pay, delete, send to customers | Normally: don't |
 
-Begin at 1. Go up one level for each *kind of action*, and not for the agent as a whole: tickets at level 3, server restarts at level 2. And only with numbers: *"Of 200 proposals, 196 were accepted without a change."* Then people were evidently no longer needed for this action.
+Begin at 1. Go up one level for each *kind of action*, and not for the agent as a whole: tickets at level 3, server restarts at level 2. And only with numbers: *"Of 200 proposals, 196 were accepted without a change."* But check first that the people really looked. Slip in a few proposals that you know are wrong. If those are accepted too, 196 out of 200 proves nothing except a habit of clicking ([[ai-intake-governance]]). Only if they are caught may the action move up a level.
 
 ## 2. Whose rights does it have?
 
@@ -88,6 +88,8 @@ If somebody asks in three months, *"Why did the agent close this ticket?"*, you 
 - what it cost
 
 This log contains confidential things. So: rights, a period after which it's deleted, and don't let everybody read it. And test new versions against recorded cases before they go live. Changing the model means changing the employee, with the same name badge ([[llmops-evaluation]]).
+
+A small agent with such limits, written and run line by line, is in [[langgraph-mcp-build]].
 
 ## 7. Two standards, one roof
 

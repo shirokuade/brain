@@ -84,7 +84,7 @@ Nobody reads 778 GB. Most of it says "all is well". So keep:
 
 You keep each interesting trace and pay a twelfth.
 
-**One consequence is easily forgotten:** the kept traces aren't an average of reality any more. "3 of 8 traces are errors" doesn't mean that 38% of requests fail. Take rates and speeds from **metrics**, which are counted before the sampling. Traces are for examples.
+**One consequence is easily forgotten:** the kept traces aren't an average of reality any more. In the table, one kept trace in eight is an error, although only one request in a hundred fails. Take rates and speeds from **metrics**, which are counted before the sampling. Traces are for examples.
 
 ## 4. Deciding at the end, with its price
 

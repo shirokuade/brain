@@ -42,7 +42,7 @@ From Broadcom's [list of supported configurations](https://techdocs.broadcom.com
 |---|---|---|
 | Virtual switch | Distributed switch, 8.0 or later. Management interfaces on it | Old clusters still have standard switches |
 | Addresses of the hosts | Fixed, not by DHCP | |
-| Network cards | At least 10 Gbit/s | A remote office with 1 Gbit/s |
+| Network cards | At least 10 Gbit/s. In 9.1, 1 Gbit/s is accepted for everything except vSAN | A remote office with 1 Gbit/s and vSAN |
 | vCenters linked with each other | Enhanced Linked Mode **isn't supported** and must be removed | Many estates have used it for years |
 | Updates of the hosts | By **image** and no longer by baselines | Someone has to build and test the images |
 | Hosts | 2 with external storage, 3 with vSAN, 4 for high availability | |

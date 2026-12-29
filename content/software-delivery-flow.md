@@ -4,7 +4,7 @@ group: practice
 summary: Software delivery for somebody who comes from infrastructure. How to cut work so that it can be finished, why fewer things at once is faster, a forecast with an honest percentage, how a change reaches production, and how to change a database table without stopping the company.
 order: 1.5
 tags: software project, agile, scrum, kanban, backlog, user story, flow metrics, work in progress, throughput, cycle time, monte carlo, forecast, trunk-based development, ci/cd, azure devops, feature flag, expand and contract, database migration, definition of done
-links: project-management-pmp, software-team-lead, pm-schedule, era-ai-platform, azure-app-service, sre-bridge, sre-failing-safely, terraform-in-practice, sql-server, stakeholder-management, capacity-planning
+links: project-management-pmp, software-team-lead, pm-schedule, era-ai-platform, azure-app-service, sre-bridge, sre-failing-safely, terraform-in-practice, sql-server, stakeholder-management, capacity-planning, app-service-release
 ---
 
 *Part 1 of the software chapter. Next: [[software-team-lead|leading a development team]].*
@@ -110,6 +110,8 @@ flowchart LR
 **Delivered isn't switched on.** A switch in the code (*feature flag*) allows you to deliver on Tuesday and to turn it on for one department on Thursday. And off again within a minute, without a release. Note a date for each switch by which it must be removed. Otherwise you'll have two programs in one after a year.
 
 **Done means done.** Agree on one list for everything: tested, documented where it's needed, logs and alerts exist, somebody in operations knows about it. The people who get the calls at night should be allowed to add a line ([[sre-in-a-traditional-company]]).
+
+One release on this road, with a fault and the way back, is played through in [[app-service-release]].
 
 ## 6. Changing the table while people work
 

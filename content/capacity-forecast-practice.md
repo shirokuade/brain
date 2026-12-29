@@ -4,7 +4,7 @@ group: practice
 summary: One virtualisation cluster from the first measurement to the order. Finding the resource that runs out first, a range in place of a line, checking last year's forecast, buying when prices rise every quarter, a page for the management, and seven interview questions.
 order: 7.1
 tags: capacity planning, forecast, uncertainty, range, backtest, vmware cluster, memory, n+1, vcpu ratio, cpu ready, lead time, dram prices, procurement timing, management report, interview questions
-links: capacity-planning, infrastructure-business-case, chargeback-finops, vsphere-design-operations, project-nonerp-platform, service-owner-year, tender-rfp-evaluation, splunk-observability, risk-management
+links: capacity-planning, infrastructure-business-case, chargeback-finops, vsphere-design-operations, project-nonerp-platform, service-owner-year, tender-rfp-evaluation, splunk-observability, risk-management, sap-daily-operation
 ---
 
 *A deep dive that continues [[capacity-planning|capacity planning and performance]]. It goes together with [[infrastructure-business-case|the calculation for the investment]].*
@@ -28,6 +28,8 @@ Two checks before you believe the table:
 
 - *Used* or *assigned*? Let's say the machines have been assigned 13 TB. That works for as long as they don't all want it.
 - Is a processor at 38% really relaxed? Look at the waiting time (CPU ready). Few large machines with 32 virtual processors can wait in a cluster that looks idle ([[vsphere-design-operations]]).
+
+In an SAP system the first thing to run out may be neither memory nor disk but the work processes ([[sap-daily-operation]]).
 
 ## 2. A range and not a line
 
@@ -98,7 +100,7 @@ What the management gets, each quarter, on **one** page:
 
 | Resource | Enough until (range) | Decision needed | By when |
 |---|---|---|---|
-| Memory, production | May – October next year | HR system: yes or no? | 31 January |
+| Memory, production | May – December next year | HR system: yes or no? | 31 January |
 | Storage | More than 2 years | None | |
 | Backup | August | Order 40 TB | 15 March |
 | Internet line | Unclear, new video system | Measure for 4 weeks | February |

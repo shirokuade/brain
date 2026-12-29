@@ -4,7 +4,7 @@ group: infra
 summary: The morning routine with real commands, the status codes worth knowing by heart, restoring files, VMs and Oracle databases, rebuilding after the primary server is lost, hardening against ransomware, a restore-test programme, and interview answers.
 order: 11.2
 tags: netbackup, bpdbjobs, bperror, bpimagelist, nbstlutil, nbdevquery, status code, restore, bprestore, rman restore, catalog recovery, bprecover, dr package, passphrase, ransomware, worm, restore test, interview
-links: netbackup-backup, netbackup-internals, oracle-rman-backup, dr-patterns-ransomware, dr-test-playbook, s3-operations-security, itil-incident-problem-change, sla-slo-kpi
+links: netbackup-backup, netbackup-internals, oracle-rman-backup, dr-patterns-ransomware, dr-test-playbook, s3-operations-security, itil-incident-problem-change, sla-slo-kpi, rman-restore-drill
 ---
 
 *Part 2 of the [[netbackup-backup|NetBackup chapter]]. Previous: [[netbackup-internals|how it works inside]].*
@@ -85,6 +85,8 @@ RUN {
 ```
 
 To restore on a **different** host, the primary server must be told that this host may read the other client's images. That permission is refused by default. Set it up, and test it, before the disaster.
+
+For an Oracle database, a restore is a craft of its own. [[rman-restore-drill]] practises one from the first command to the check at the end.
 
 ## 4. When the primary server itself is gone
 

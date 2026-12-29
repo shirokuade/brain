@@ -4,7 +4,7 @@ group: cloud
 summary: Running business applications on App Service: what a plan really shares, how a slot swap works step by step, the port limit behind mysterious timeouts, zones, secrets, and a method for "the site is slow".
 order: 2
 tags: azure app service, paas, deployment slots, autoscale, managed identity, vnet integration, private endpoint, application insights, dotnet, azure devops
-links: app-service-release, era-ai-platform, azure-architecture, sql-server, cross-tenant-migration, itil4-service-management
+links: app-service-release, era-ai-platform, azure-architecture, sql-server, cross-tenant-migration, itil4-service-management, cross-tenant-runbook
 ---
 
 *This page is the overview. A deep dive follows: [[app-service-release|a safe .NET release and a wrong swap]].*
@@ -71,6 +71,8 @@ flowchart LR
 ```
 
 A **managed identity** is an account the app receives from Azure, with no password to store or to leak. Direction is what people mix up in the network part. **VNet integration is for traffic out** of the app. **A private endpoint is for traffic in.** An internal finance system usually needs both.
+
+How such an application moves to another company's directory, hour by hour, is in [[cross-tenant-runbook]].
 
 ## "The site is slow": a method
 

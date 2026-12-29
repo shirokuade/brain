@@ -4,7 +4,7 @@ group: practice
 summary: Follow an invented meeting-room service with 60 rooms from January to December. What it really costs, how to find the office that suffers behind a green average, what to do when the budget shrinks, and how one retirement is done properly.
 order: 4.1
 tags: service owner, service review, roadmap, budget, total cost, replacement plan, end of support, certification, capacity, availability, retirement, meeting rooms, handover, customer satisfaction, annual cycle
-links: service-ownership-lifecycle, service-owner-decisions, era-service-delivery, sla-slo-kpi, chargeback-finops, procurement-vendor-management, stakeholder-management, risk-management, itil-incident-problem-change, pm-money-change
+links: service-ownership-lifecycle, service-owner-decisions, era-service-delivery, sla-slo-kpi, chargeback-finops, procurement-vendor-management, stakeholder-management, risk-management, itil-incident-problem-change, pm-money-change, enterprise-architecture-first-year
 ---
 
 *Part 1 of the [[service-ownership-lifecycle|service ownership chapter]]. Next: [[service-owner-decisions|difficult decisions and interview questions]].*
@@ -42,6 +42,8 @@ The second list is a surprise in most companies. Here is ours for one year:
 | **Total** | | **€298,800** |
 
 That's **€415 a room each month**. The line in bold is the one that is usually missing. Nobody pays it this year, so nobody mentions it. After six years all the rooms are old at once, and the service "suddenly" needs half a million. A service without a replacement line isn't cheap. It is borrowing.
+
+The same four lists for *all* applications of a company are the first year's work of an enterprise architect ([[enterprise-architecture-first-year]]).
 
 ## March: the office behind the average
 

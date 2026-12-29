@@ -4,7 +4,7 @@ group: infra
 summary: Support for the c7000 generation has run out. How to size the new hosts from measurements instead of from the old list, why memory and not the processor decides, what happens to the licences, the order in which you empty an enclosure, what to wipe at the end, and seven interview questions.
 order: 5.06
 tags: blade, c7000, bl460c, end of support, hardware refresh, host sizing, consolidation, evc, vmotion, licensing cores, decommissioning, ilo security, rack servers, synergy, interview questions
-links: blade-design-operations, hpe-blade-fujitsu, vsphere-design-operations, vmware-broadcom-changes, vcf-migration-path, capacity-forecast-practice, infrastructure-business-case, dc-move-execution, san-troubleshooting, tender-in-practice, project-nonerp-platform
+links: blade-design-operations, hpe-blade-fujitsu, vsphere-design-operations, vmware-broadcom-changes, vcf-migration-path, capacity-forecast-practice, infrastructure-business-case, dc-move-execution, san-troubleshooting, tender-in-practice, project-nonerp-platform, engineered-system-lifecycle
 ---
 
 *Part 2 of the deep dive on [[hpe-blade-fujitsu|HPE and Fujitsu servers]]. Previous: [[blade-design-operations|enclosure-aware design, firmware and failures]].*
@@ -21,6 +21,8 @@ So there are two questions, and they shouldn't be mixed:
 
 - **How do we get through the next 12 months?** Spare parts in your own cupboard, maintenance by a third party, management network closed off.
 - **What comes afterwards?** That's the rest of this page.
+
+For a machine bought as one cabinet, everything reaches this date at once ([[engineered-system-lifecycle]]).
 
 ## 2. Measure, don't copy
 

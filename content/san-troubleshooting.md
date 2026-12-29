@@ -4,7 +4,7 @@ group: infra
 summary: The database is slow, is it the SAN? An order for answering, port counters in plain words, a bad cable that shows up three switches away, a slow server that punishes the innocent, planning the links between switches, and seven interview questions.
 order: 15.1
 tags: san, fibre channel, troubleshooting, porterrshow, crc, crc_g_eof, enc out, slow drain, c3 discards, sfp, isl, oversubscription, latency, brocade, cisco mds, zoning change, interview questions, storage network
-links: san-fibre-channel, aci-in-practice, storage-fundamentals, netapp-operations, linux-boot-storage, vsphere-design-operations, project-erp-migration, itil-incident-problem-change, alerting-on-call
+links: san-fibre-channel, aci-in-practice, storage-fundamentals, netapp-operations, linux-boot-storage, vsphere-design-operations, project-erp-migration, itil-incident-problem-change, alerting-on-call, storage-in-practice
 ---
 
 *A deep dive that continues [[san-fibre-channel|SAN and Fibre Channel fabrics]]. Its sister page is about [[aci-in-practice|the data network]].*
@@ -29,6 +29,8 @@ Then ask three questions:
 1. **One server or many?** One: its card, cable, driver, queue. Many: what do they *share*, the same storage port, the same switch, the same link?
 2. **One fabric or both?** If only fabric A is affected, switch the paths over there off for a test. If it becomes fast, you've found the half in which to search, and the users are happy already.
 3. **Since when?** And what was changed at that time?
+
+How to measure a disk by itself, before anybody argues about the path to it, is shown with a real test run in [[storage-in-practice]].
 
 ## 2. Counters in plain words
 

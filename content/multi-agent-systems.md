@@ -4,7 +4,7 @@ group: research
 summary: Agents before language models: beliefs, desires and intentions, Q-learning by hand, how agents share work, and what forty years of the field tell us about the LLM agents of today.
 order: 5
 tags: multi-agent systems, bdi, gama platform, agent-based modelling, q-learning, distributed ai, llm agents
-links: llm-agent-teams, agent-operations-security, era-kth, reinforcement-learning-ppo, rag-and-agents, ai-platform-architecture
+links: llm-agent-teams, agent-operations-security, era-kth, reinforcement-learning-ppo, rag-and-agents, ai-platform-architecture, reinforcement-learning-by-hand
 ---
 
 *This page is the overview. Two deep dives follow: [[llm-agent-teams|when a team of agents is better than one]] and [[agent-operations-security|running agents that are allowed to do things]].*
@@ -47,6 +47,8 @@ new Q   = 2.0 + 0.1 × 6.6 = 2.66
 It moves only a tenth of the way, because one experience may be luck. When situations are too many for a table, a neural network takes its place, and that road leads to the method in my thesis work ([[reinforcement-learning-ppo]]).
 
 With **many** learners there is a new difficulty: each agent's world contains the others, and they are learning too. What was right yesterday is wrong today, since everyone adapted to it.
+
+A complete agent that learns this way, with code that was run for the page, is in [[reinforcement-learning-by-hand]].
 
 ## How agents share work
 

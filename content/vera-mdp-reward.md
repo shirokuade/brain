@@ -4,7 +4,7 @@ group: research
 summary: How a memory problem becomes a game that a computer can learn: what the agent sees, what it may do, six rules for points, a loophole that makes a crash profitable, and learning from recordings with its limits.
 order: 2.2
 tags: vera, mdp, markov decision process, state, action, reward shaping, reward hacking, ppo, gymnasium, simulator, trace replay, frame stacking, sim-to-real, stable-baselines3, hyperparameters
-links: vera-paper, kubernetes-memory-internals, vera-methods-results, vera-interview, reinforcement-learning-ppo, kubernetes
+links: vera-paper, kubernetes-memory-internals, vera-methods-results, vera-interview, reinforcement-learning-ppo, kubernetes, reinforcement-learning-by-hand
 ---
 
 *Part 2 of the [[vera-paper|VERA chapter]]. Previous: [[kubernetes-memory-internals|memory in Kubernetes]]. Next: [[vera-methods-results|method and results]].*
@@ -71,6 +71,8 @@ In reality, the job is dead and there is no next move. The remedy is not a highe
 ::: remember Ask for the cheapest high score that you would hate
 If you can name one, the agent will find it. This is true for bonuses and performance targets for people, too. A service desk that is measured by closed tickets closes tickets.
 :::
+
+What a badly chosen reward or learning step does can be tried out on a much smaller example ([[reinforcement-learning-by-hand]]).
 
 ## 5. Learning from recordings
 

@@ -7,7 +7,7 @@ tags: blade, c7000, failure domain, ha admission control, power redundancy, virt
 links: blade-to-rack-refresh, hpe-blade-fujitsu, vsphere-design-operations, vsphere-internals, san-fibre-channel, capacity-planning, project-nonerp-platform, procurement-vendor-management, itil-incident-problem-change, risk-management
 ---
 
-*Deep dive for the [[hpe-blade-fujitsu|HPE and Fujitsu chapter]].*
+*Part 1 of the deep dive on [[hpe-blade-fujitsu|HPE and Fujitsu servers]]. Next: [[blade-to-rack-refresh|replacing the blades]].*
 
 The numbers below are illustrative and the practice is typical for the industry. The one fixed point from my own work is the scale: 192 blades in two data centres carrying about 1,200 virtual machines ([[project-nonerp-platform]]).
 

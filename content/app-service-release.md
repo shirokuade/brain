@@ -93,6 +93,8 @@ Use the script if a database administrator reviews changes, and the bundle if th
 
 And look at the SQL. A harmless-looking change can rebuild a table with 40 million rows and block it for the time ([[sql-server-internals]]).
 
+The same method for *renaming* a column, together with the way of working around it, is in [[software-delivery-flow]].
+
 ## 3. The case: invoices disappear
 
 *Tuesday, 14:05.* Swap completed, all lights green. *14:20:* Finance calls. New invoices can be saved, but nobody finds them afterwards. Old invoices are missing too.

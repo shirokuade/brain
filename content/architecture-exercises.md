@@ -7,7 +7,7 @@ tags: system design interview, solution architect, exercises, video surveillance
 links: enterprise-architecture, architecture-worked-case, edge-ai-vss, bia-dr-strategy, rag-deep-dive, cross-tenant-migration, data-center-migration-playbook, azure-network-deep-dive, capacity-planning, s3-operations-security, llm-serving-vllm
 ---
 
-*Part 2 of the [[enterprise-architecture|architecture chapter]]. Previous: [[architecture-worked-case|one case from wish to decision]].*
+*Part 2 of the [[enterprise-architecture|architecture chapter]]. Previous: [[architecture-worked-case|one case from wish to decision]]. Next: [[enterprise-architecture-first-year|the first year as an enterprise architect]].*
 
 In a design interview nobody expects the right solution. There isn't one. They want to see how you behave when information is missing. All figures here are invented for practice. Try each exercise on paper first, for ten minutes, *before* reading on.
 

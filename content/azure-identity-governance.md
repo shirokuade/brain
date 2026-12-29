@@ -4,7 +4,7 @@ group: cloud
 summary: Who may do what in Azure, and why the owner of a storage account may be refused its files. Two systems of roles, a sign-in without passwords for pipelines, emergency accounts under the new MFA rules, and how to introduce a policy without stopping the company.
 order: 1.2
 tags: azure, entra id, rbac, role assignment, managed identity, service principal, workload identity federation, oidc, github actions, pim, break glass, mfa, azure policy, deny, audit, deployifnotexists, management group, governance, landing zone
-links: azure-architecture, azure-network-deep-dive, azure-recovery, azure-cost-design-questions, windows-clustering-hybrid-identity, zero-trust-security, terraform-iac, cross-tenant-migration, nis2-dora-compliance
+links: azure-architecture, azure-network-deep-dive, azure-recovery, azure-cost-design-questions, windows-clustering-hybrid-identity, zero-trust-security, terraform-iac, cross-tenant-migration, nis2-dora-compliance, cross-tenant-runbook
 ---
 
 *Part 2 of the [[azure-architecture|Azure chapter]]. Previous: [[azure-network-deep-dive|the network]]. Next: [[azure-recovery|recovery and backup]].*
@@ -89,6 +89,8 @@ jobs:
 ```
 
 The danger moves into the comparison. If you accept *any* branch of the repository, then everybody who may open a branch can deploy to production. Register the **environment** `production`, and protect it in GitHub with an approval.
+
+In a move to another directory every one of these identities has to be made anew. [[cross-tenant-runbook]] shows how the rest of such a move is planned around one evening.
 
 ## 4. The new sign-in rule, and the emergency accounts
 

@@ -4,7 +4,7 @@ group: practice
 summary: A reusable playbook for testing recovery, up to a full interruption of production. Choosing the test, getting permission, writing success and stop criteria, running the day, measuring honestly, and using what broke.
 order: 5.2
 tags: dr test, full interruption, parallel test, tabletop, scenario, success criteria, abort criteria, test director, runbook, evidence, rto measurement, lessons learned, improvement
-links: bcp-dr-fundamentals, bia-dr-strategy, dr-patterns-ransomware, dr-interview, project-bcp-chargeback, srm-deep-dive, data-guard-operations, sap-ha-dr, itil-incident-problem-change, risk-management
+links: bcp-dr-fundamentals, bia-dr-strategy, dr-patterns-ransomware, dr-interview, project-bcp-chargeback, srm-deep-dive, data-guard-operations, sap-ha-dr, itil-incident-problem-change, risk-management, rman-restore-drill
 ---
 
 *Part 2 of the [[bcp-dr-fundamentals|business continuity and DR chapter]]. Previous: [[bia-dr-strategy|impact analysis]]. Next: [[dr-patterns-ransomware|patterns, cloud and ransomware]].*
@@ -63,6 +63,8 @@ Work backwards to find the latest decision time. Suppose that the business needs
 | The key engineer is unavailable | The quality of the runbook |
 
 The last one costs nothing. Send the specialist for coffee, and let someone else follow the document.
+
+For one database, a small version of such a test takes about one working day ([[rman-restore-drill]]).
 
 ## 4. Roles
 

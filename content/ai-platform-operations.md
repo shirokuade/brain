@@ -34,7 +34,7 @@ A new prompt is ready. On 200 test questions, A had 170 right answers and B has 
 
 The 168 and the 18 say nothing about the difference. Only 14 questions count: B repairs 12 and breaks 2. If both versions were equally good, that would be like throwing a coin 14 times and getting 12 heads or more extreme. The chance for this is about **1.3%**. So B is very probably better.
 
-Compare it with a second case: B repairs 9 and breaks 5. That's also four more right answers. But a coin does something like this in **42%** of cases. That's noise.
+Compare it with a second case: B repairs 9 and breaks 5. That's still four more right answers. But a coin does something like this in **42%** of cases. That's noise.
 
 This *sign test* fits into one line:
 
@@ -131,6 +131,8 @@ Before looking at personal texts, clarify whether you may ([[llm-gateway-observa
 Number 4 is the meanest. The service is "available", the answers come quickly, and they're worse. So let the substitute model leave a trace that somebody sees, and raise an alarm if its share is over 1%.
 
 A small protection against all four: run **30 fixed questions every night** and draw the result as a line. If it falls on the 14th, you know where to look.
+
+To see which of the four it was for *one* answer, you need the whole path of the request ([[otel-in-practice]]).
 
 ## The calendar beyond the week
 

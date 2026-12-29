@@ -7,7 +7,7 @@ tags: ai use cases, classification framework, prioritisation, azure ai, aws bedr
 links: ai-platform-architecture, vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, era-ai-platform, ai-governance, enterprise-architecture, tender-rfp-evaluation
 ---
 
-*Part 5 of the [[ai-platform-architecture|AI platform chapter]]. Previous: [[rag-deep-dive|answers from documents]].*
+*Part 5 of the [[ai-platform-architecture|AI platform chapter]]. Previous: [[rag-deep-dive|answers from documents]]. See also: [[single-sign-on-keycloak|one sign-in for the whole platform]].*
 
 From my CV: I **evaluated enterprise AI platforms** (Azure AI, AWS Bedrock, Databricks, Dataiku), **defined a framework to classify use cases**, and **applied Azure AI to sort incident tickets**. The framework below is a general one for learning, and not the document from my work.
 
