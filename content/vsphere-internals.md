@@ -1,7 +1,7 @@
 ---
 title: VMware deep dive 1: how vSphere works inside
 group: infra
-summary: The mechanisms behind every vSphere design rule. The CPU scheduler and CPU ready, memory reclamation (TPS, ballooning, compression, swap) and NUMA, the storage stack (VMFS, multipathing, queues, VAAI), virtual networking, and how HA, DRS and vMotion actually work.
+summary: What really happens inside an ESXi host: how processors are shared, how memory is taken back, the road from a virtual disk to the array, how HA decides that a host is dead, and why vMotion works. With calculations you can repeat.
 order: 1.1
 tags: vmware, vsphere, esxi, cpu scheduler, cpu ready, co-stop, numa, tps, ballooning, memory compression, swap, vmfs, psa, nmp, round robin, queue depth, vaai, vds, nioc, ha, fdm, isolation, admission control, drs, vmotion
 links: vmware-vsphere, vsphere-design-operations, vmware-srm, srm-deep-dive, vmware-interview, storage-fundamentals, san-fibre-channel, capacity-planning, linux-performance
@@ -9,90 +9,154 @@ links: vmware-vsphere, vsphere-design-operations, vmware-srm, srm-deep-dive, vmw
 
 *Part 1 of the [[vmware-vsphere|VMware chapter]]. Next: [[vsphere-design-operations|design, sizing and troubleshooting]].*
 
-I ran and designed vSphere platforms from 2014, up to the [[project-nonerp-platform|1,200-VM non-ERP platform]]. Most vSphere "best practices" are consequences of a handful of internal mechanisms. Learn the mechanisms and the rules stop being a list to memorise.
+Most vSphere advice comes as rules: small machines, no memory overcommitment for databases, do not switch off admission control. Each rule is the shadow of a mechanism. When you know the mechanism, you can also tell when the rule does *not* apply.
 
-## 1. CPU: scheduling vCPUs onto cores
+I worked with vSphere as project manager and technical lead for a platform of 1,200 virtual machines ([[project-nonerp-platform]]). The explanations below come from VMware's documentation, and the example numbers are invented.
 
-ESXi's scheduler maps **virtual CPUs** onto **physical cores** (or hyper-threads). A VM gets CPU time only when the scheduler finds free physical CPUs for its vCPUs.
+## 1. Processors: waiting is invisible from inside
 
-- **CPU ready** (`%RDY` in esxtop, "Ready" in vCenter) is time a vCPU **wanted to run but had to wait** for a physical CPU. It is the clearest sign of CPU overcommit.
-- **Co-stop** (`%CSTP`) appears when a multi-vCPU VM's vCPUs drift too far apart and the scheduler pauses the leading ones to let the others catch up (ESXi uses **relaxed co-scheduling**, so this is much rarer than in early versions).
+The ESXi scheduler places **virtual CPUs** on **physical cores**. A virtual CPU is always in one of a few states:
 
-Consequence: **oversized VMs hurt themselves and their neighbours**. An 8-vCPU VM that needs 2 vCPUs still makes the scheduler find room for 8, which raises ready time. Right-sizing is a performance fix, not just a cost fix.
-
-## 2. Memory: overcommit and reclamation
-
-ESXi can give VMs more configured memory than the host has. When the host runs short, it reclaims memory in increasing order of pain:
-
-| Technique | How | Cost |
+| State | Meaning | `esxtop` |
 |---|---|---|
-| **Transparent Page Sharing (TPS)** | Identical memory pages stored once | Little; since 2014 sharing **between** VMs is disabled by default for security (salting), so it mostly works within a VM |
-| **Ballooning** | The VMware Tools balloon driver inside the guest asks the guest OS for memory, which the guest frees from its least-useful pages | Guest may page to its own disk |
-| **Compression** | Pages compressed in host memory instead of swapped | CPU cost, small latency |
-| **Host swapping** | Pages written to the VM's swap file on the datastore | **Severe** latency: avoid |
+| **Run** | Working on a core | `%RUN` |
+| **Ready** | Has work, but no core is free | `%RDY` |
+| **Co-stop** | Paused, because its sisters have fallen behind | `%CSTP` |
+| **Wait** | Idle, or waiting for disk or network | `%WAIT` |
 
-::: remember Production rule
-**Don't overcommit memory for production databases.** Use memory reservations for critical VMs (Oracle SGA, SQL Server buffer pools, SAP) so they never balloon or swap.
-:::
+**Ready** is the state to watch. The guest operating system cannot see it. From inside, the machine is just slow, while its own CPU meter may show 60%.
 
-**NUMA:** modern servers have several memory nodes, each local to a CPU socket. ESXi tries to keep a VM's vCPUs and memory on one node. A VM with more vCPUs or memory than one NUMA node becomes "wide" and ESXi presents a **virtual NUMA topology** to the guest. Sizing VMs to fit inside a NUMA node, when possible, avoids remote memory access.
+### Convert the number correctly
 
-## 3. Storage: from VM to LUN
+vCenter shows ready time in milliseconds, summed over all virtual CPUs. The real-time chart covers 20 seconds:
+
+> ready % per virtual CPU = milliseconds ÷ 20,000 ÷ number of virtual CPUs × 100
+
+A machine with 4 virtual CPUs shows 4,000 ms. That is 20% for the whole machine and **5% for each virtual CPU**. The same 4,000 ms on the *daily* chart, where each point covers 300 seconds, is only 0.3%. Many false alarms begin with the wrong interval.
+
+**Why oversized machines suffer.** A machine with 8 virtual CPUs needs its CPUs to advance at about the same speed. ESXi does not demand that all eight start together (this is called *relaxed co-scheduling*), but a leader that runs too far ahead is stopped. On a busy host, eight are harder to place than two. Reducing an oversized machine often makes it *faster*.
+
+## 2. Memory: how a host takes back what it promised
+
+A host may promise more memory than it owns. When it runs short, it takes memory back, beginning with the gentlest method:
+
+| Method | How it works | Pain |
+|---|---|---|
+| **Page sharing** | Identical pages are stored once. Between different machines this has been off by default for security reasons since 2014 | None |
+| **Ballooning** | A driver inside the guest asks for memory, and the guest gives up what it needs least | Low to medium |
+| **Compression** | Pages are compressed and kept in memory | Medium |
+| **Host swapping** | Pages are written to disk, chosen *without* knowing what matters to the guest | Severe |
+
+The balloon looks strange, but it is clever. The host does not know which pages are important. The guest does. So the host lets the guest choose. If VMware Tools is missing, this step disappears, and the host goes faster to the painful ones.
+
+**Reservations** guarantee physical memory. Databases need them, because a database cache on swap is worse than no cache at all. If you reserve everything for everyone, however, you have bought one physical server per workload again.
+
+vSphere 9 adds **memory tiering**, which uses a local NVMe drive as a second, slower memory. It suits machines with much memory that is rarely touched, and it is a different thing from swapping, because the host decides by observing how pages are used.
+
+### NUMA
+
+A server with two sockets has two memory areas. Each socket reaches its own memory quickly, and the other one more slowly. ESXi tries to keep a machine within one area. With 2 × 32 cores and 1 TB, one area has 32 cores and 512 GB. A machine with 24 virtual CPUs and 600 GB does not fit, because of its *memory*. It works, but part of its memory is distant. Check both numbers before you approve a large machine.
+
+## 3. Storage: a road with several queues
 
 ```mermaid
 flowchart LR
-  VM[Guest OS<br/>vSCSI / PVSCSI] --> VMK[VMkernel storage stack]
-  VMK --> PSA[Pluggable Storage Architecture<br/>NMP: SATP + PSP]
-  PSA --> HBA[HBA queue]
-  HBA --> FAB[FC / iSCSI fabric]
-  FAB --> ARR[(Array LUN<br/>VMFS datastore)]
+  G[Guest<br/>queue 64] --> K[VMkernel<br/>queue per device]
+  K --> P[Path choice<br/>round robin]
+  P --> H[Adapter] --> F[Network or fabric] --> A[(Array)]
 ```
 
-- **VMFS** is a clustered file system: many hosts mount the same datastore and lock individual files (VMDKs), which is what makes vMotion and HA possible.
-- **Multipathing:** the Native Multipathing Plugin (NMP) uses a **SATP** (array-type plugin, e.g. ALUA) and a **PSP** (path selection policy): Most Recently Used, Fixed, or **Round Robin**, the usual recommendation for active-active and ALUA arrays such as NetApp ([[san-fibre-channel]]).
-- **Queues everywhere:** guest queue, VM disk queue, device (LUN) queue, HBA queue, array port queue. Latency appears where a queue overflows. esxtop splits latency into **DAVG** (device/array), **KAVG** (VMkernel, i.e. queuing in the host) and **GAVG** (what the guest sees ≈ DAVG + KAVG).
-- **VAAI** (vSphere APIs for Array Integration) offloads clones, zeroing and locking (ATS) to the array.
-- **PVSCSI** controllers give higher queue depth and lower CPU for I/O-heavy VMs.
+Every arrow has a queue. Latency appears at the first one that is full. `esxtop` divides the time:
 
-## 4. Networking
+| Value | Where the time was spent |
+|---|---|
+| **DAVG** | Outside the host: fabric and array |
+| **KAVG** | Inside the hypervisor. Should be close to zero |
+| **GAVG** | What the guest feels: the sum |
 
-- **vSphere Standard Switch** (per host) vs **Distributed Switch** (configured once in vCenter, consistent across hosts, with features such as Network I/O Control, LACP and port mirroring).
-- **NIC teaming** policies: route based on originating port ID (default, simple), physical NIC load, or IP hash (requires switch-side configuration).
-- **VMkernel adapters** carry management, vMotion, storage (iSCSI/NFS) and vSAN traffic; separate them by VLAN and, ideally, by uplink priority.
+Little's law gives the limit. One virtual disk with a queue of 64 and a latency of 1 ms can deliver at most 64 ÷ 0.001 = **64,000 operations per second**. At 5 ms, it is 12,800. If a database needs more, spread it over several disks and controllers, or increase the queue. The paravirtual adapter (**PVSCSI**) has 64 per disk and 254 for each adapter by default, and can be raised to 254 and 1,024.
 
-## 5. HA: restarting VMs after a host failure
+**VMFS** is a file system that many hosts open at once. Locks exist for each file, so only one host runs a given machine. This shared access is the foundation for vMotion and HA.
 
-vSphere HA runs an agent (**FDM**) on every host. One host is elected **primary** (formerly "master"); the others are secondaries.
+**Path choice.** Round robin sends 1,000 operations down one path before it changes. Some array vendors recommend changing after every operation. Follow the vendor's document for *your* array ([[san-fibre-channel]]).
 
-1. The primary monitors secondaries through **network heartbeats**, and through **datastore heartbeats** as a second channel.
-2. If a host stops responding on the network but still updates its datastore heartbeat, it is **isolated or partitioned**, not dead. Each host checks its own isolation by pinging an **isolation address** (by default the management gateway).
-3. An isolated host applies the **isolation response** (leave powered on, power off, or shut down) so its VMs can be restarted elsewhere without two copies running.
-4. For a genuinely failed host, the primary **restarts its VMs on surviving hosts**, in order of restart priority.
+**Array offloads** (VAAI) ask the array to copy or clear blocks itself. A clone of 100 GB then crosses the network as a few commands and not as 100 GB of data, twice.
 
-**Admission control** reserves enough spare capacity (as a percentage of the cluster, by slot size, or with dedicated failover hosts) so that restarts actually succeed. Turning it off to "gain capacity" means HA will fail when it is needed. HA is a **restart**: there is an outage of a few minutes while VMs boot. **Fault Tolerance** keeps a lock-step shadow VM for zero downtime, with vCPU limits.
+## 4. Network
 
-## 6. DRS and vMotion
+A **standard switch** is configured on each host. A **distributed switch** is configured once for all, which removes the classic fault "vMotion works to every host but one". Traffic types such as management, vMotion, storage and machines are separated by VLAN.
 
-**vMotion** moves a running VM between hosts: memory is copied in iterative passes while the VM runs (each pass copies pages changed since the last), then the VM is briefly stunned to copy the final dirty pages and switch execution, typically well under a second. **Storage vMotion** moves its disks between datastores the same way.
+For combining network cards, the default method assigns each virtual machine to one card. One machine therefore never gets more than one card's speed, but the switch needs no special configuration. *IP hash* can spread one machine over several cards, and requires a matching configuration on the physical switch. If only one side is changed, connections fail in confusing ways.
 
-**DRS** uses vMotion to balance the cluster: it computes per-VM "happiness" (whether each VM gets the resources it's entitled to) and recommends or performs migrations according to the **migration threshold**. **Affinity and anti-affinity rules** keep VMs together (app + cache) or apart (two domain controllers, two SAP application servers) so one host failure can't take both.
+## 5. HA: how to be sure that someone is dead
+
+On each host runs a small agent. One of them is elected **primary**. It needs to tell three situations apart, because the wrong conclusion would start a machine twice.
+
+```mermaid
+flowchart TD
+  L[No network heartbeat<br/>from a host] --> D{Still writing to the<br/>heartbeat datastores?}
+  D -- no --> X[Host is dead<br/>restart its machines]
+  D -- yes --> I{Can the host reach its<br/>isolation address?}
+  I -- no --> S[Isolated<br/>host applies its<br/>isolation response]
+  I -- yes --> P[Partitioned<br/>two groups, each with<br/>its own primary]
+```
+
+The **isolation response** is a real design decision:
+
+| Choice | Good when | Danger |
+|---|---|---|
+| **Leave running** | Management network and machine network are separate | Users may be cut off while the machine lives on |
+| **Power off or shut down** | Loss of management means loss of storage or users too | An error in the management network stops healthy machines |
+
+The isolation address is the default gateway, unless you set others. If that router is replaced one evening, a whole cluster may believe that it is alone. Add a second address.
+
+File locks are the last protection. Two hosts cannot run the same machine from the same disk file.
+
+### What admission control really counts
+
+This surprises experienced people. The percentage method counts **reservations**, and not actual use. A machine without reservations counts as 32 MHz of processor and only its small memory overhead. A cluster without any reservations can therefore pass the check, although real demand would never fit on the remaining hosts. Machines would restart and then run terribly.
+
+The setting *Performance degradation VMs tolerate* closes the gap. DRS checks whether the machines would still receive the same resources after one host fails. The default of 100% means that it never warns. Set it lower, for example to 25%. It only **warns**, and does not block.
+
+## 6. vMotion: copying something that keeps changing
+
+vMotion copies memory while the machine continues to write. Then it copies the pages that changed, then those that changed during *that* copy, and so on.
+
+Take 64 GB of memory, a network that carries 1.1 GB per second, and a machine that changes 0.2 GB per second:
+
+| Round | To copy | Time | Changed meanwhile |
+|---|---|---|---|
+| 1 | 64 GB | 58 s | 11.6 GB |
+| 2 | 11.6 GB | 10.6 s | 2.1 GB |
+| 3 | 2.1 GB | 1.9 s | 0.4 GB |
+| 4 | 0.4 GB | 0.35 s | 0.07 GB |
+| Switch | 0.07 GB | about 0.06 s | Machine is paused |
+
+In total about 71 seconds, and a pause that nobody notices. Now let the machine change 1.2 GB per second. Each round leaves *more* than the one before, and the copy never finishes. ESXi then slows the machine down on purpose until it converges. So for large, busy databases: a faster vMotion network, or a quieter hour.
+
+**DRS** uses vMotion to give each machine what it is entitled to. It balances *machine satisfaction* and not equal graphs, so hosts with 50% and 70% load can be perfectly fine.
+
+::: remember Four questions behind every rule
+**Who waits?** (ready time) · **Who chooses what to give up?** (balloon or swap) · **Which queue is full?** (DAVG or KAVG) · **How do we know that it is dead?** (heartbeats)
+:::
 
 ```flashcards
-What does CPU ready (%RDY) measure? | Time a vCPU was ready to run but waited for a physical CPU.
-Why do oversized VMs hurt performance? | The scheduler must find room for all vCPUs, increasing ready time.
-Memory reclamation order? | TPS, ballooning, compression, host swapping.
-Why reserve memory for database VMs? | Prevent ballooning and swapping of the database cache.
-DAVG vs KAVG? | DAVG = device/array latency; KAVG = queuing inside the VMkernel.
-Usual PSP for ALUA arrays? | Round Robin.
-How does HA tell an isolated host from a dead one? | Datastore heartbeats and the isolation address ping.
-What does admission control guarantee? | Enough spare capacity for HA restarts after host failure.
-How does vMotion copy memory? | Iterative pre-copy passes, then a sub-second stun for the final pages.
-DRS rule to keep two DCs on different hosts? | VM anti-affinity rule.
+4,000 ms ready on the 20-second chart, 4 virtual CPUs: percent per virtual CPU? | 5%.
+Why is ballooning better than host swapping? | The guest chooses which memory it needs least.
+A queue of 64 at 1 ms latency: maximum operations per second? | 64,000.
+High KAVG or high DAVG: which one points to the array? | DAVG.
+What does percentage-based admission control count? | Reservations, not real use.
+What does HA use besides the network to judge a host? | Heartbeats on shared datastores.
+When does vMotion not converge by itself? | When memory changes faster than the network can copy it.
+Why add a second isolation address? | If the default gateway disappears, healthy hosts may think they are isolated.
 ```
 
 ## References
 
-- Broadcom TechDocs, *vSphere Resource Management* (CPU, memory, NUMA, DRS): [techdocs.broadcom.com](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
-- Broadcom TechDocs, *vSphere Availability* (HA, admission control, FT): [techdocs.broadcom.com](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability.html)
-- Broadcom TechDocs, *vSphere Storage* (VMFS, PSA/NMP, VAAI): [techdocs.broadcom.com](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
-- Epping, D. *Yellow Bricks* (HA and DRS deep dives, esxtop guidance): [yellow-bricks.com](https://www.yellow-bricks.com/)
+- VMware, *vSphere Availability: admission control by percentage*: [docs.vmware.com](https://docs.vmware.com/en/VMware-vSphere/8.0/vsphere-availability/GUID-FAFEFEFF-56F7-4CDF-A682-FC3C62A29A95.html)
+- Epping, D. (April 2026), *Performance degradation VMs tolerate*: [yellow-bricks.com](https://www.yellow-bricks.com/2026/04/08/vsphere-ha-setting-performance-degradation-vms-tolerate/)
+- Broadcom KB 387750, *Understanding CPU ready values*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/387750/understanding-the-cpu-ready-values-in-th.html)
+- Broadcom KB 322784, *Host isolation response types*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/322784/vmware-vsphere-high-availability-host-is.html)
+- Broadcom KB 343323, *Large-scale workloads with intensive I/O (PVSCSI)*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/343323/largescale-workloads-with-intensive-io-p.html)
+- Waldspurger, C. (2002), *Memory Resource Management in VMware ESX Server*, OSDI: [usenix.org](https://www.usenix.org/conference/osdi-02/memory-resource-management-vmware-esx-server)
+- VMware, *vSphere 9 FAQ* (memory tiering): [vmware.com](https://www.vmware.com/docs/vsphere9-faq)

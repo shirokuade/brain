@@ -1,89 +1,15 @@
 ---
 title: VMware deep dive 3: Site Recovery Manager in depth
 group: infra
-summary: How SRM turns replicated VMs into a push-button DR plan. Architecture, array-based vs vSphere Replication, protection groups, recovery plans with priorities and IP changes, test recovery in an isolated network, planned migration vs disaster recovery, reprotect and failback, and the operational habits that make it work.
+summary: Site Recovery Manager as an engineer sees it: the parts and their limits, how to group machines, a plan calculated minute by minute, address changes, tests that tell the truth, the way back, and the habits that keep a plan alive.
 order: 1.3
 tags: srm, site recovery manager, live site recovery, vsphere replication, array-based replication, sra, snapmirror, protection group, recovery plan, priority group, ip customization, test recovery, planned migration, reprotect, failback, rpo, rto
 links: vmware-srm, vmware-vsphere, vsphere-internals, vsphere-design-operations, vmware-interview, netapp-ontap, bcp-dr-fundamentals, project-bcp-chargeback, data-center-migration-playbook
 ---
 
-*Part 3 of the [[vmware-vsphere|VMware chapter]]. Previous: [[vsphere-design-operations|design and troubleshooting]]. Next: [[vmware-interview|interview questions]]. Quick recall: [[vmware-srm]].*
+*Part 3 of the [[vmware-vsphere|VMware chapter]]. Previous: [[vsphere-design-operations|design and troubleshooting]]. Next: [[vmware-interview|questions and answers]]. Short version: [[vmware-srm]].*
 
-I worked with **VMware SRM** for DR of the virtualised estate, and led a full DR test that met its recovery-time target ([[project-bcp-chargeback]]). SRM is where DR stops being a document and becomes an executable plan.
-
-## 1. Architecture
-
-```mermaid
-flowchart LR
-  subgraph A["Protected site"]
-    VCA[vCenter A] --- SRMA[SRM server A]
-    VMS[Protected VMs] --> ARRA[(Array A)]
-  end
-  subgraph B["Recovery site"]
-    VCB[vCenter B] --- SRMB[SRM server B]
-    PH[Placeholder VMs] --> ARRB[(Array B)]
-  end
-  SRMA <-- paired --> SRMB
-  ARRA -- array replication via SRA<br/>or vSphere Replication --> ARRB
-```
-
-- **One SRM server (appliance) per site**, each paired with its site's vCenter. The pair is configured as a **site pair**.
-- **Replication** is separate from orchestration:
-  - **Array-based replication** (e.g. NetApp SnapMirror) controlled through the vendor's **Storage Replication Adapter (SRA)**. Replicates whole datastores; scales well; RPO set by the array schedule (or synchronous).
-  - **vSphere Replication** (host-based, per VM). No array dependency, choose RPO per VM (minutes to 24 hours), good for smaller sites or mixed storage.
-- **Placeholder VMs** at the recovery site reserve the inventory slots that real VMs will occupy at failover.
-
-SRM became **VMware Live Site Recovery**, and in version 9.1 **VCF Protection and Recovery**: one appliance for SRM and vSphere Replication. The standalone appliances are deprecated there and [can't be upgraded in place](https://knowledge.broadcom.com/external/article/444864/vcf-protection-and-recovery-91-transitio.html). The concepts are unchanged ([[vmware-srm]], [[vmware-broadcom-changes]]).
-
-## 2. Protection groups and recovery plans
-
-| Object | What it is |
-|---|---|
-| **Protection group** | Set of VMs replicated together: for array-based replication, all VMs on a set of replicated datastores; for vSphere Replication, chosen VMs |
-| **Recovery plan** | The runbook SRM executes: which protection groups, in what order, with which network mappings, IP changes and scripts |
-| **Priority groups (1–5)** | VMs in priority 1 start first (e.g. DNS, AD), then 2 (databases), 3 (applications), and so on |
-| **Dependencies** | Within a priority group, VM B waits for VM A |
-| **IP customisation** | New IP, gateway and DNS per VM at the recovery site (individually or via subnet mapping rules), unless networks are stretched |
-| **Callouts / scripts** | Run commands or pause for a manual step (e.g. "confirm the database is open") |
-
-::: remember Plan order = dependency order
-**Infrastructure first** (DNS, AD, DHCP), then **data** (databases), then **apps**, then **front ends**. A recovery plan is a dependency graph written as priority groups.
-:::
-
-## 3. The four operations
-
-| Operation | When | What happens |
-|---|---|---|
-| **Test** | Any time, no impact | Snapshots of replicas are presented at the recovery site and VMs boot in an **isolated test network** ("bubble"); replication continues |
-| **Cleanup** | After a test | Test VMs powered off, snapshots discarded, ready for the next test |
-| **Planned migration** | Controlled move (maintenance, data-centre migration) | Shuts down protected VMs cleanly, does a **final sync**, recovers at the other site; **stops if any step fails** |
-| **Disaster recovery** | Protected site is lost | Recovers with whatever was last replicated; **continues past errors** at the protected site |
-
-After either real operation, **Reprotect** reverses replication direction so the old protected site becomes the recovery site; running the plan again is the **failback**.
-
-## 4. Designing a recovery plan (typical practice)
-
-1. **Tier applications** by RTO/RPO with the business ([[bcp-dr-fundamentals]]): tier 1 recovered in the first hours, tier 3 days later or rebuilt.
-2. **Map dependencies**: an application is useless without its database, DNS, AD, and external interfaces.
-3. **Decide networking**: stretched VLANs keep IPs (simpler for applications, harder for networking); re-IP needs DNS updates and application configuration checks.
-4. **Databases**: protect them with their own replication (Data Guard, SQL AG) where possible, and use SRM priority groups or callouts to wait until the database is open ([[oracle-data-guard]]).
-5. **Size the recovery site**: enough capacity to run tier 1 and 2 at least, often by shutting down non-production that normally runs there.
-6. **Test quarterly** with SRM's test mode, and run a **real planned migration** at least yearly.
-
-## 5. What goes wrong (and the habit that prevents it)
-
-| Problem | Prevention |
-|---|---|
-| New VMs created on replicated datastores aren't in any recovery plan | Weekly report of unprotected VMs; make protection part of the provisioning workflow |
-| IP customisation wrong after network changes | Re-run test recoveries after every network change |
-| Test passes but real DR fails because AD/DNS weren't in the bubble | Include infrastructure VMs (or test copies) in test networks |
-| Recovery site capacity quietly consumed by other workloads | Capacity reservation and review |
-| Replication lag beyond RPO not noticed | Alerts on replication status and lag |
-| Runbook steps outside SRM (firewalls, DNS, partner notifications) forgotten | A DR runbook wrapping SRM, owned and rehearsed by people |
-
-::: tip Interview angle: "How did your DR test meet its RTO?"
-Structure the answer as: tiering agreed with the business, a recovery plan built from dependencies, test runs in isolated networks to tune timing, then the real test with measured RTO per tier. ✏️ Add our numbers: how many VMs, duration, the issues found and fixed. The 17-hour full DR test is in [[project-bcp-chargeback]].
-:::
+SRM is one of the tools that I worked with. My CV also confirms a 17-hour recovery test with business users ([[project-bcp-chargeback]]), but it does not say which tool controlled which part, so that is a question below. The design advice here is general practice.
 
 ::: gap Interview the copy of me
 - Array-based (SnapMirror + SRA) or vSphere Replication? How many protection groups and plans?
@@ -91,18 +17,145 @@ Structure the answer as: tiering agreed with the business, a recovery plan built
 - What did the first test recovery reveal?
 :::
 
+## 1. The parts
+
+```mermaid
+flowchart LR
+  subgraph A[Protected site]
+    VA[vCenter] --- SA[SRM]
+    VMA[Virtual machines] --> DA[(Storage)]
+  end
+  subgraph B[Recovery site]
+    VB[vCenter] --- SB[SRM]
+    PH[Placeholders] -.-> DB[(Storage)]
+  end
+  SA <-->|site pair| SB
+  DA -->|replication| DB
+```
+
+- **Both sites have their own vCenter and SRM.** The recovery site must be able to work when the other one is silent.
+- **Placeholders** are empty entries at the recovery site. They hold the place, folder, network and resource pool of each protected machine.
+- **Mappings** translate networks, folders and resource pools from one site to the other. Most "strange" failures are a missing mapping.
+
+### Two ways to copy
+
+| | By the array | vSphere Replication |
+|---|---|---|
+| Unit | A whole datastore or a group of them | One machine |
+| Needs | Compatible arrays and the vendor's adapter (SRA) | Only vSphere |
+| Smallest data loss | Set by the array, down to zero with synchronous copy | 1 minute with the enhanced mode, 5 minutes in older ones |
+| Fits | Large estates, consistent groups | Mixed storage, a few machines |
+| Watch | *Everything* on the datastore is copied and must be protected | New machines need to be added one by one |
+
+### Limits worth knowing
+
+For Live Site Recovery, VMware documents a maximum of 5,000 protected machines for a pair, 1,500 machines in one protection group, 500 protection groups, 250 recovery plans and **10 plans running at the same time**. The limits count both directions together. A design with one plan for each of 40 applications is legal, but in a real disaster only ten would start at once.
+
+## 2. Groups follow the storage, plans follow the business
+
+A **protection group** is the smallest thing that can fail over. With array replication, it is all machines on certain datastores. So the *placement of machines on datastores* decides your recovery options. If payroll and a test server share a datastore, they move together.
+
+A **recovery plan** contains one or more groups. A group may be part of several plans. That gives a useful pattern:
+
+| Plan | Contains | For |
+|---|---|---|
+| ERP | ERP group | Loss of one system |
+| Tier 1 | All tier 1 groups | Partial disaster |
+| Whole site | All groups | Fire |
+
+Within a plan, there are **five priority groups**. Priority 1 must be ready before priority 2 starts. **Dependencies** order machines *inside* one priority. "Ready" means that VMware Tools answers, within a time limit, and not that the application works. Add a script or a manual stop where the difference matters.
+
+## 3. A plan calculated in minutes
+
+An invented plan for 150 machines, at most 20 starting at the same time and 4 minutes for each start:
+
+| Step | Calculation | Minutes |
+|---|---|---|
+| Storage switched to writable, rescan | Measured in tests | 15 |
+| Priority 1: directory and names, 4 machines | 1 round × 4 | 4 |
+| Priority 2: databases, 16 machines | 1 round × 4, + 15 for recovery | 19 |
+| **Manual stop:** administrator confirms databases | | 10 |
+| Priority 3: applications, 70 machines | 4 rounds × 4 | 16 |
+| Priority 4: web and interfaces, 60 machines | 3 rounds × 4 | 12 |
+| Address changes | About 2 extra minutes for each of 7 rounds | 14 |
+| Checks | | 30 |
+| **Total** | | **120** |
+
+If the target is 4 hours, two hours remain for discovery and decision. The table also shows where improvement is possible. Faster machine starts would save a few minutes. A script that checks the databases would save almost ten.
+
+## 4. New addresses, or the same ones?
+
+| | Keep addresses (stretched network) | Change addresses |
+|---|---|---|
+| Applications | Notice nothing | May contain old addresses |
+| Network team | Must stretch or move networks, with a risk of spreading faults | Clean separation |
+| Names (DNS) | No change | Must be updated, and clients forget slowly |
+| Partial failover | Difficult: where is the gateway? | Easy |
+
+SRM can change the address of each machine, or translate a whole subnet by rule, for example `10.1.20.x` to `10.2.20.x`. Rules are better, because new machines are included automatically.
+
+Look for addresses in configuration files *before* the first test. A simple search over all servers for `10.1.` costs one afternoon and saves several test nights.
+
+## 5. Four operations
+
+| Operation | Data loss | Errors at the old site |
+|---|---|---|
+| **Test** | None, production continues | Not relevant |
+| **Planned migration** | None: machines are shut down and the last changes copied | **Stops** |
+| **Disaster recovery** | Up to the last copy | **Continues** |
+| **Reprotect** | None: turns the replication round | Requires both sites |
+
+**The way back** is reprotect, then a planned migration in the other direction, then reprotect again. Three steps, not one. After a real disaster, the old site may first need new storage and a complete copy. At 100 MB per second, 100 TB takes about **11.6 days**. Plan to live at the recovery site for some weeks.
+
+## 6. Tests that tell the truth
+
+A test starts copies in a closed network. It is safe, and too friendly. To make it honest:
+
+1. Put a **copy of the domain controller** and name server into the closed network. Without them, nothing can sign in. Never let this copy reach the real network.
+2. Let an **application owner** sign in and do something real.
+3. Let somebody **other than the author** run the plan.
+4. **Write down the time** for each step, and compare with the last test.
+5. Clean up, and store the report that SRM creates as evidence.
+
+Connections to partners, licences and mail are not covered. They need the larger test in [[dr-test-playbook]].
+
+## 7. Why plans become old
+
+| What happens | Habit that prevents it |
+|---|---|
+| A machine is created, and nobody protects it | Weekly list of machines without protection. Protection is part of the order form |
+| A machine is moved to an unreplicated datastore | Same list, plus an alarm |
+| A disk is added on another datastore | Check that all disks of a machine belong to the group |
+| A network gets a new number | A test after each network change |
+| The recovery site fills up | A review every quarter |
+| vCenter is upgraded, and replication stops | Read the compatibility list first ([[vmware-srm]]) |
+| The plan needs a person who has left | Rotate who runs the test |
+
+## 8. Where SRM is the wrong tool
+
+- **Oracle and other databases with their own replication.** Data Guard checks each block and opens in minutes. Let SRM start what is around it ([[oracle-data-guard]]).
+- **SPARC and other physical systems.** SRM knows only virtual machines ([[sap-ha-dr]]).
+- **Ransomware.** Replication brings the damage along ([[dr-patterns-ransomware]]).
+- **Applications already active at both sites.** They need load balancing and not recovery.
+
+::: remember Placement, order, address, people
+**Placement** on datastores decides what moves together. **Order** decides when it works. **Addresses** decide whether others find it. **People** decide when it starts.
+:::
+
 ```flashcards
-Two replication options with SRM? | Array-based replication via SRA, or vSphere Replication.
-What is a protection group? | VMs replicated and recovered together.
-What are priority groups? | Five start-order tiers within a recovery plan.
-Test recovery impact on production? | None: runs on snapshots in an isolated network while replication continues.
-Planned migration vs disaster recovery? | Planned migration syncs and stops on errors; DR continues past errors with last replica.
-What does Reprotect do? | Reverses replication so you can fail back.
-Most common SRM gap in operations? | New VMs not added to protection groups/recovery plans.
+What decides which machines move together with array replication? | Which datastores they are placed on.
+How many recovery plans can run at once? | 10, according to VMware's limits.
+What does "ready" mean between priority groups? | VMware Tools answers. It doesn't prove that the application works.
+Steps for returning home? | Reprotect, planned migration back, reprotect again.
+What happens on an error: planned migration or disaster recovery? | Planned migration stops, disaster recovery continues.
+100 TB at 100 MB per second: how long? | About 11.6 days.
+Why place a copy of the domain controller in the test network? | Without it, nothing can sign in and the test proves little.
+Why prefer subnet rules to addresses per machine? | New machines are included automatically.
 ```
 
 ## References
 
-- Broadcom TechDocs, *VMware Live Recovery / Site Recovery Manager* documentation (installation, administration, recovery plans): [techdocs.broadcom.com](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery.html)
-- NetApp, *ONTAP SnapMirror replication* concepts: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-replication-concept.html)
-- NIST SP 800-34 Rev. 1, *Contingency Planning Guide for Federal Information Systems*: [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final)
+- VMware, *Live Site Recovery: operational limits*: [docs.vmware.com](https://docs.vmware.com/en/VMware-Live-Recovery/services/vmware-live-site-recovery/GUID-3AD7D565-8A27-450C-8493-7B53F995BB14.html)
+- VMware, *Site Recovery Manager technical overview*: [vmware.com](https://vmware.com/docs/site-recovery-manager-technical-overview)
+- Broadcom KB 444864, *Transition to VCF Protection and Recovery 9.1*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/444864/vcf-protection-and-recovery-91-transitio.html)
+- NetApp, *SnapMirror replication concepts*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-replication-concept.html)
