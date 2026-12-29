@@ -4,12 +4,12 @@ group: practice
 summary: Why the most frequent incident is rarely the most expensive one, a review of a full disk that ends with three good actions, known errors people can use, why ten safe changes together aren't safe, a risk score that fits on a card, what CrowdStrike teaches about small updates, and seven interview questions.
 order: 11.2
 tags: problem management, change enablement, known error, root cause, blameless postmortem, cab, change risk, standard change, staged rollout, crowdstrike, dora metrics, rework rate, ai ticket classification, interview questions
-links: itil-incident-problem-change, major-incident-practice, itil4-service-management, sre-failing-safely, software-delivery-flow, project-itsm-private-cloud, automation-self-service, service-owner-year, ai-use-cases-interview, risk-in-numbers
+links: ticket-sorting-ai, itil-incident-problem-change, major-incident-practice, itil4-service-management, sre-failing-safely, software-delivery-flow, project-itsm-private-cloud, automation-self-service, service-owner-year, ai-use-cases-interview, risk-in-numbers
 ---
 
 *Part 2 of the deep dive on [[itil-incident-problem-change|incident, problem and change]]. Previous: [[major-incident-practice|a major incident, minute by minute]].*
 
-I managed the modernisation of a BMC service management platform and introduced Azure AI for sorting tickets and suggesting solutions ([[project-itsm-private-cloud]]). A tool like that makes the work faster. It doesn't decide **which** problem is worth solving. This page is about that decision, with invented figures and typical practice.
+I managed the modernisation of a BMC service management platform and introduced Azure AI for sorting tickets and suggesting solutions ([[project-itsm-private-cloud]]). A tool like that ([[ticket-sorting-ai]]) makes the work faster. It doesn't decide **which** problem is worth solving. This page is about that decision, with invented figures and typical practice.
 
 ## 1. Count the hours, not the tickets
 

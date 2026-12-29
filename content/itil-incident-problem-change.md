@@ -4,14 +4,14 @@ group: practice
 summary: Restore, remove, release. How to run a major incident, find causes without blame, and approve changes at the speed their risk deserves, with evidence from research and a worked example.
 order: 11
 tags: itil, incident management, problem management, change enablement, major incident, cab, rca, known error, mttr, change failure rate
-links: major-incident-practice, problem-change-practice, itil4-service-management, service-ownership-lifecycle, sla-slo-kpi, sre-bridge, project-itsm-private-cloud, era-service-delivery, linux-performance
+links: ticket-sorting-ai, major-incident-practice, problem-change-practice, itil4-service-management, service-ownership-lifecycle, sla-slo-kpi, sre-bridge, project-itsm-private-cloud, era-service-delivery, linux-performance
 ---
 
 *This page is the overview. Two deep dives follow: [[major-incident-practice|a major incident, minute by minute]] and [[problem-change-practice|problems worth solving, changes that don't hurt]].*
 
 Three processes decide whether operations feel calm or chaotic. They share data and sometimes people, but they pursue different goals, and most trouble begins when those goals are mixed.
 
-I led teams that delivered incident, problem and change management for security, media and connectivity services across 11 offices ([[era-service-delivery]]). I also managed the modernisation of the BMC platform that supports them ([[project-itsm-private-cloud]]), and introduced Azure AI for automated ticket classification and suggested solutions.
+I led teams that delivered incident, problem and change management for security, media and connectivity services across 11 offices ([[era-service-delivery]]). I also managed the modernisation of the BMC platform that supports them ([[project-itsm-private-cloud]]), and introduced Azure AI for automated ticket classification and suggested solutions. How such a sorter is built and tested is in [[ticket-sorting-ai]].
 
 ```mermaid
 flowchart LR

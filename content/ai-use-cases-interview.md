@@ -4,7 +4,7 @@ group: cloud
 summary: Five questions that sort ideas for AI, how to compare platforms fairly, a business case with numbers and its weak point, sorting service tickets as a worked example, and interview questions with answers.
 order: 6.5
 tags: ai use cases, classification framework, prioritisation, azure ai, aws bedrock, databricks, dataiku, build vs buy, tco, token cost, ticket classification, interview, ai platform, eu ai act
-links: ai-platform-architecture, vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, era-ai-platform, ai-governance, enterprise-architecture, tender-rfp-evaluation
+links: ticket-sorting-ai, ai-platform-architecture, vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, era-ai-platform, ai-governance, enterprise-architecture, tender-rfp-evaluation
 ---
 
 *Part 5 of the [[ai-platform-architecture|AI platform chapter]]. Previous: [[rag-deep-dive|answers from documents]]. See also: [[single-sign-on-keycloak|one sign-in for the whole platform]].*
@@ -66,6 +66,8 @@ Cost of the solution, operation included                 =  5,000 a month
 A gain of 7,500 a month. Now the weak point: *do 500 hours disappear?* They are spread over 80 people, about 6 hours each. Nobody leaves, and no money comes back. The honest benefit is **speed**: 1,000 tickets each month reach the right team hours earlier. Say this yourself. The finance manager will find it anyway, and will then doubt all other numbers.
 
 ## 4. The same example, built
+
+Here are the six steps in short. [[ticket-sorting-ai]] carries them out, with a program, its results and a limit calculated from the price of a mistake.
 
 1. **Data.** Old tickets with the team that *solved* them, and not the first one. Remove teams that no longer exist.
 2. **A simple beginning.** A classical text classifier is quick, cheap and runs anywhere. A language model with the list of teams and examples needs no training, and understands rare cases better. Test both. The simple one wins more often than its reputation suggests.
