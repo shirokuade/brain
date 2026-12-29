@@ -1,75 +1,123 @@
 ---
 title: Incident, problem and change management in practice
 group: practice
-summary: The three ITIL practices that decide whether operations feel calm or chaotic. How they link, what good looks like, major incidents, CAB vs automated change, and the metrics to watch.
+summary: Restore, remove, release. How to run a major incident, find causes without blame, and approve changes at the speed their risk deserves, with evidence from research and a worked example.
 order: 11
 tags: itil, incident management, problem management, change enablement, major incident, cab, rca, known error, mttr, change failure rate
 links: itil4-service-management, service-ownership-lifecycle, sla-slo-kpi, sre-bridge, project-itsm-private-cloud, era-service-delivery, linux-performance
 ---
 
-I ran these practices as a service owner across many offices ([[era-service-delivery]]) and built the platform for the ITSM tool itself ([[project-itsm-private-cloud]]). This page explains how the three practices fit together and what good practitioners do.
+Three processes decide whether operations feel calm or chaotic. They share data and sometimes people, but they pursue different goals, and most trouble begins when those goals are mixed.
 
-## How the three connect
+I led teams that delivered incident, problem and change management for security, media and connectivity services across 11 offices ([[era-service-delivery]]). I also managed the modernisation of the BMC platform that supports them ([[project-itsm-private-cloud]]), and introduced Azure AI for automated ticket classification and suggested solutions.
 
 ```mermaid
 flowchart LR
-  EV[Event / user report] --> INC[Incident<br/>restore service fast]
-  INC -- recurring or major --> PRB[Problem<br/>find root cause]
-  PRB --> KE[Known error<br/>+ workaround]
-  KE -- permanent fix --> CHG[Change<br/>implement safely]
-  CHG -- failed change --> INC
-  KE -. workaround .-> INC
+  U[User or alert] --> I[Incident<br/>RESTORE]
+  I -->|repeats or major| P[Problem<br/>REMOVE the cause]
+  P -->|workaround| I
+  P --> C[Change<br/>RELEASE the fix]
+  C -->|a change that fails| I
 ```
 
 ::: remember Restore, Remove, Release
-**Incident** restores service. **Problem** removes the cause. **Change** releases the fix safely. Mixing these goals (hunting root cause while users are down) is the classic mistake.
+**Incident** restores the service. **Problem** removes the cause. **Change** releases the fix. Ask which of the three you are doing at this moment.
 :::
 
-## Incident management
+## Incident: get people working again
 
-- **Priority = impact × urgency**, set on a matrix agreed with the business.
-- **Major incident** process: a named major incident manager, a bridge call, a communications lead, status updates on a fixed rhythm (e.g. every 30 minutes), and a review afterwards.
-- **Functional escalation** (to a more skilled team) vs **hierarchical escalation** (to management) are different things.
-- Good practice from SRE: separate **incident commander**, **operations lead** and **communications lead** roles (Google SRE book).
-
-## Problem management
-
-- **Reactive**: triggered by a major incident or repeat incidents.
-- **Proactive**: trend analysis finds weak spots before they fail.
-- Techniques: 5 Whys, Ishikawa (fishbone), fault-tree analysis, timeline reconstruction.
-- **Blameless** post-incident reviews focus on systems and decisions, not people; this is what makes engineers tell the truth.
-- Output: a **known error** record with a workaround, and a change to fix it permanently.
-
-## Change enablement
-
-ITIL 4 renamed "change management" to **change enablement**: the goal is to maximise successful changes, not to block them.
-
-| Change type | Approval | Example |
+| | Low urgency | High urgency |
 |---|---|---|
-| **Standard** | Pre-authorised, low risk, repeatable | Add a VM from a template, a routine patch |
-| **Normal** | Assessed by a change authority (often a CAB) | Storage firmware upgrade, network redesign |
-| **Emergency** | Expedited authority | Fix for an active major incident |
+| **High impact** | Priority 2 | **Priority 1** |
+| **Low impact** | Priority 4 | Priority 3 |
 
-Evidence from the DORA research: heavyweight external approval (a CAB for every change) is **not** associated with better stability, while peer review and automated testing are. A mature target: move most changes to *standard* through automation, and keep the CAB for genuinely risky ones.
+A real matrix has more steps, and the business should approve it *before* the first argument about priority.
 
-## Metrics that matter
+### The first hour of a major incident
 
-| Practice | Metric |
+| Minute | Action |
 |---|---|
-| Incident | MTTR (mean time to restore), % resolved at first line, major incidents per month |
-| Problem | Number of open known errors, repeat incidents eliminated |
-| Change | Change failure rate, % standard changes, emergency change ratio |
+| 0 to 5 | Confirm the impact. Declare it. One person takes command |
+| 5 to 15 | Open one call and one written log. Name a technical lead and a communicator |
+| 15 | First message: what is affected, since when, and when the next message comes |
+| 15 to 60 | Ask "what changed?" Try the fastest *safe* way back: roll back, fail over, restart |
+| Every 30 | Send an update, even when there is no news |
+
+The commander does not repair anything. When the commander opens a terminal, nobody is in command. Keep the evidence, such as logs or a memory dump, if that takes a minute. If it takes an hour, restore first.
+
+Good messages state facts and the next step. "Invoice posting has been unavailable since 09:10 for all offices. We are moving to the standby database. Next update at 10:00." Do not guess causes in public.
+
+### Where does the time go?
+
+An outage of 150 minutes might divide like this:
+
+| Phase | Minutes | What shortens it |
+|---|---|---|
+| Until someone notices | 40 | Monitoring from the user's side |
+| Until the right team is called | 35 | Service map, on-call list |
+| Until the cause area is known | 55 | Dashboards, a list of recent changes |
+| Repair | 20 | Runbooks, automation |
+
+Half of the outage passed before the right people were looking at it. A faster server would have saved nothing. Split your own outages in this way before you invest.
+
+## Problem: ask how, not who
+
+A review that looks for a guilty person finds one, and learns nothing. After that, people hide details. A **blameless** review assumes that everyone acted sensibly with what they knew, and asks what made the mistake easy.
+
+"Five whys" is a good start, but it tends to follow a single line. Serious failures have several contributing causes. Ask four questions:
+
+1. What triggered it?
+2. What allowed it to spread?
+3. Why did we not notice sooner?
+4. What made recovery slow?
+
+Each answer should lead to an action with an owner and a date. Two actions that get done are better than twelve that are recorded.
+
+A **known error** is a cause that you understand and have not fixed yet, together with its workaround. Publish it to the service desk. Accepting a problem permanently can be a proper decision, if somebody makes it openly.
+
+## Change: match the control to the risk
+
+| Type | Who approves | Example |
+|---|---|---|
+| **Standard** | Approved once, in advance | New virtual machine from a template |
+| **Normal** | The right authority for its risk: a colleague, a team or a board | Firmware upgrade on the storage |
+| **Emergency** | A small group, quickly, with paperwork afterwards | A fix during a major incident |
+
+### What the research says about approval boards
+
+The 2019 *State of DevOps* report found that heavyweight external approval, such as a change board for everything, **hurts delivery performance**. It found no evidence that it lowers the share of failed changes. A board that sees 40 changes in an hour spends 90 seconds on each. It cannot find a technical fault in that time.
+
+The report recommends review by colleagues, automated tests and clear rules. A board is still useful for what it does well: seeing conflicts between changes, protecting business dates and discussing the few truly risky ones.
+
+### Smaller changes fail more gently
+
+Ten changes released together fail together, and you must find which one was guilty. Released separately, each failure points to itself and is easy to undo. If your process makes every change expensive, people will bundle them, and the process will have created the risk that it was meant to prevent.
+
+Every plan needs four lines: how we know it worked, how we undo it, how long undoing takes, and the **latest time to decide**.
+
+## Measures that work as a pair
+
+| Speed | Quality beside it |
+|---|---|
+| Time to restore, as a median and with the worst cases | Incidents reopened |
+| Time to deliver a change | Share of changes that fail |
+| Problems closed | The same incident returning within 90 days |
 
 ```flashcards
-Goal of incident management? | Restore normal service as quickly as possible.
-Goal of problem management? | Find and remove the root causes of incidents.
-What is a known error? | A problem with a documented root cause and/or workaround.
-Three ITIL change types? | Standard, normal, emergency.
-What did DORA find about external change approval boards? | Not associated with better stability; peer review and automation work better.
+Goal of each: incident, problem, change? | Restore the service, remove the cause, release the fix safely.
+What must an incident commander not do? | Repair things personally.
+What belongs in the first message? | What is affected, since when, what is being done, and the time of the next message.
+Four review questions? | What triggered it, what let it spread, why was it noticed late, what slowed recovery?
+What is a known error? | A problem whose cause is understood but not yet fixed, with a workaround.
+What did the 2019 State of DevOps report find about external approval? | It hurts delivery performance, with no evidence of fewer failed changes.
+Why release changes separately? | A failure points to its own cause and is easier to undo.
+Four lines in every change plan? | Success check, undo method, time to undo, latest decision time.
 ```
 
 ## References
 
-- AXELOS/PeopleCert, *ITIL 4 practice guides*: [peoplecert.org](https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1)
-- Beyer, B. et al. (2016). *Site Reliability Engineering*, chapter 14, *Managing Incidents*: [sre.google](https://sre.google/sre-book/managing-incidents/)
-- Forsgren, N., Humble, J., Kim, G. (2018). *Accelerate.* IT Revolution. DORA research programme: [dora.dev](https://dora.dev/)
+- DORA, *Streamlining change approval*: [dora.dev](https://dora.dev/capabilities/streamlining-change-approval/)
+- DORA (2019), *Accelerate State of DevOps 2019*: [PDF](https://dora.dev/publications/pdf/state-of-devops-2019.pdf)
+- Beyer, B. et al. (2016). *Site Reliability Engineering*, chapter 14, *Managing Incidents*: [sre.google](https://sre.google/sre-book/managing-incidents/), and chapter 15, *Postmortem Culture*: [sre.google](https://sre.google/sre-book/postmortem-culture/)
+- AXELOS (2019). *ITIL Foundation: ITIL 4 Edition.* TSO.
+- Cook, R. (1998). *How Complex Systems Fail*: [how.complexsystems.fail](https://how.complexsystems.fail/)

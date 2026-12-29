@@ -1,65 +1,118 @@
 ---
 title: SLAs, SLOs, KPIs and error budgets
 group: practice
-summary: How to write service levels people can actually manage. Availability math (the nines), SLA vs SLO vs SLI, error budgets, OLAs and underpinning contracts, and the watermelon effect.
+summary: How to promise a service level you can keep. Choosing what to measure, the arithmetic of nines, targets that add up through suppliers, error budgets with burn rates, and reports that tell the truth.
 order: 12
 tags: sla, slo, sli, kpi, ola, availability, nines, error budget, underpinning contract, watermelon, service level management
 links: itil-incident-problem-change, service-ownership-lifecycle, sre-bridge, procurement-vendor-management, bcp-dr-fundamentals, itil4-service-management, chargeback-finops
 ---
 
-As a service owner I signed SLAs with the business and underpinning contracts with vendors ([[procurement-vendor-management]]). SRE added a sharper vocabulary. This page puts both together.
+A service level is a promise with a number in it. Two things go wrong with such promises. The number may measure something that users do not care about, or nobody checked whether the parts underneath can support it.
 
-## The vocabulary
+As a service delivery lead I tracked supplier performance against SLAs, escalated missed ones until they were fixed, and gave procurement the data for renewals. I have also drafted SOW and SLA terms ([[era-service-delivery]]). The reliability-engineering vocabulary below comes from Google's published practice.
 
-| Term | Who for | Example |
+## Six words, one picture
+
+```mermaid
+flowchart TB
+  SLI[SLI: what we measure<br/>share of invoices posted in 3 s] --> SLO[SLO: our own target<br/>99.9%]
+  SLO --> SLA[SLA: promise to the customer<br/>99.5%, with consequences]
+  OLA[OLA: promise between<br/>internal teams] --> SLA
+  UC[Supplier contract] --> SLA
+  SLA --> KPI[KPI: is the service<br/>worth its cost?]
+```
+
+| Term | Ask |
+|---|---|
+| **SLI**, indicator | What do we count? |
+| **SLO**, objective | What do we aim for? |
+| **SLA**, agreement | What did we promise, and what happens if we miss it? |
+| **OLA**, operational agreement | What do our own teams promise each other? |
+| **Underpinning contract** | What did the supplier promise us? |
+| **KPI** | Does this help the business? |
+
+Keep the SLO **stricter** than the SLA. The space between them is your warning time.
+
+## Choose what to measure
+
+Measure where the user stands. "Server up" is easy to collect and says little. "Share of invoice postings that finish within 3 seconds" is what the finance team feels.
+
+A good indicator is a ratio: **good events ÷ all events**. It works for speed, errors and freshness alike, and it always reads as a percentage where higher is better. Use percentiles for time and not averages, because an average hides the slow tenth of the users.
+
+## The arithmetic
+
+| Availability | Downtime in 30 days | In a year |
 |---|---|---|
-| **SLI** (indicator) | Engineers | % of requests served in < 300 ms |
-| **SLO** (objective) | Team target | 99.9% of requests < 300 ms over 28 days |
-| **SLA** (agreement) | Customer contract | 99.5% availability, service credits if missed |
-| **OLA** (operational level agreement) | Internal teams | Database team responds to P1 in 15 min |
-| **UC** (underpinning contract) | Vendors | Storage vendor replaces a failed part in 4 hours |
-| **KPI** | Management | Customer satisfaction, cost per user, change success rate |
+| 99% | 7.2 hours | 3.65 days |
+| 99.5% | 3.6 hours | 1.83 days |
+| 99.9% | 43 minutes | 8.8 hours |
+| 99.95% | 22 minutes | 4.4 hours |
+| 99.99% | 4.3 minutes | 53 minutes |
 
-::: remember SLO is tighter than SLA
-Set the **SLO stricter than the SLA** so you see trouble before you owe credits. And make sure the **OLAs and UCs underneath add up** to the SLA, or you have promised something nobody can deliver.
+**A chain multiplies.** An application, a database and a network at 99.9% each give 0.999³ = **99.7%**, or 2.2 hours a month. Promising 99.9% on top of them is a promise already broken.
+
+**Redundancy helps, if failures are independent.** Two servers at 99% give 1 − 0.01² = 99.99%. A shared power feed, a shared switch or the same faulty patch on both removes most of that gain.
+
+**Repair time counts as much as failure rate.** Availability = time between failures ÷ (time between failures + time to repair). One failure per 1,000 hours that takes 4 hours to fix gives 99.6%. Halve the repair time and you get 99.8%, with no better hardware. Runbooks are availability.
+
+### Does the promise add up?
+
+Suppose the business wants priority-1 incidents fixed within **4 hours**. Add the pieces underneath:
+
+| Step | Promise | Time used |
+|---|---|---|
+| Service desk recognises and assigns | OLA: 15 minutes | 0:15 |
+| Infrastructure team diagnoses | OLA: 45 minutes | 1:00 |
+| Supplier brings the part | Contract: 4 hours | **5:00** |
+
+The promise fails before the repair begins. Shorten the supplier contract, keep spare parts on site, or make the service survive the failed part. Discover this on paper and not during an outage.
+
+::: remember Add it up before you sign
+Times in sequence **add**. Availabilities in sequence **multiply**. If the parts do not support the promise, change the parts or change the promise.
 :::
-
-## The nines
-
-| Availability | Downtime per year | Per 30 days |
-|---|---|---|
-| 99% | 3.65 days | 7.2 hours |
-| 99.5% | 1.83 days | 3.6 hours |
-| 99.9% | 8.77 hours | 43.2 minutes |
-| 99.95% | 4.38 hours | 21.6 minutes |
-| 99.99% | 52.6 minutes | 4.3 minutes |
-
-**Serial dependencies multiply**: an app at 99.9% on a database at 99.9% on a network at 99.9% gives about 99.7%. **Redundancy helps**: two independent 99% components in parallel give 1 − 0.01² = 99.99% (if failures are truly independent, which they rarely are).
 
 ## Error budgets
 
-If the SLO is 99.9%, the **error budget** is the 0.1% you are allowed to fail: about 43 minutes per 30 days. The SRE rule: while budget remains, ship features; when it's spent, focus on reliability. It turns the argument between "move fast" and "keep it stable" into a number both sides agreed on.
+With an SLO of 99.9%, one request in a thousand may fail. That is a **budget** of 43 minutes in 30 days, and it can be spent on purpose, for example on releases and maintenance. While budget remains, change is welcome. When it is gone, reliability work comes first. The argument between "faster" and "safer" becomes a number that both sides agreed on earlier.
 
-```numbers
-43 min | error budget per 30 days at 99.9%
-4.3 min | per 30 days at 99.99%
-99.7% | three 99.9% components in series
-```
+**Burn rate** makes the budget useful for alerts. A burn rate of 1 uses the budget exactly by the end of the period. At a rate of 14.4, one hour consumes 14.4 ÷ 720 = **2%** of a 30-day budget. Google's workbook suggests waking someone at that rate, and opening an ordinary ticket for a slow burn over days. The result is fewer alarms that mean more.
 
-## The watermelon effect
+## The watermelon report
 
-Green on the outside, red inside: every SLA metric is met, yet users are unhappy. It happens when SLAs measure what is easy (ticket response time, server uptime) rather than what users feel (can they post an invoice?). Fixes practitioners use: **measure end-to-end user journeys**, add **experience metrics** (ITIL 4 and Version 5 put more weight on experience), and review SLAs with users, not just reports.
+Green outside and red inside: every target was met and the users are unhappy. The usual reasons are these:
+
+- The target covers response time, while users wait for the *solution*.
+- The clock stops whenever a ticket is "waiting for user".
+- Planned maintenance is excluded, and there is a lot of it.
+- One average covers every office, and one of them is suffering.
+
+Three habits keep a report honest. Show the **worst** site beside the average. Include one user's story each month. Ask the customer what they would remove from the report.
+
+There is also a law about it. Goodhart's observation is usually quoted as: *when a measure becomes a target, it ceases to be a good measure*. A desk that is judged on closed tickets will close tickets. Pair every speed measure with a quality measure, such as tickets reopened.
+
+## Writing one well
+
+1. Name the **service in the user's words**.
+2. Define what is measured, where, and by whom.
+3. Set the target from data. Look at the last six months first.
+4. State the hours, the exclusions and the maintenance windows.
+5. Agree on what happens after a miss. An improvement plan is often more useful than a credit.
+6. Set a review date. A target that has never been missed or discussed is probably too low, or unread.
 
 ```flashcards
-SLI vs SLO vs SLA? | Indicator (measurement) / objective (target) / agreement (contract with consequences).
-Downtime per year at 99.9%? | About 8.77 hours.
-What is an error budget? | 1 − SLO: the amount of unreliability allowed in the window.
-What is an underpinning contract? | A contract with an external supplier that supports an SLA.
-What is the watermelon effect? | SLA reports green while users experience red.
+SLI, SLO and SLA in one line? | What we measure, what we aim for, and what we promised with consequences.
+Why is the SLO stricter than the SLA? | The gap warns you before the promise is broken.
+Three components at 99.9% in sequence? | About 99.7%.
+Downtime allowed at 99.9% in 30 days? | 43 minutes.
+One failure per 1,000 hours, repaired in 4 hours? | 99.6%. Halving the repair time gives 99.8%.
+What does a burn rate of 14.4 mean over one hour? | 2% of a 30-day error budget is gone.
+How should you express an indicator? | Good events divided by all events.
+Goodhart's law? | When a measure becomes a target, it ceases to be a good measure.
 ```
 
 ## References
 
 - Beyer, B. et al. (2016). *Site Reliability Engineering*, chapter 4, *Service Level Objectives*: [sre.google](https://sre.google/sre-book/service-level-objectives/)
-- Beyer, B. et al. (2016). *Site Reliability Engineering*, chapter 3, *Embracing Risk*: [sre.google](https://sre.google/sre-book/embracing-risk/)
-- AXELOS/PeopleCert, *ITIL 4 Service Level Management practice*: [peoplecert.org](https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1)
+- Beyer, B. et al. (2018). *The Site Reliability Workbook*, chapter 5, *Alerting on SLOs*: [sre.google](https://sre.google/workbook/alerting-on-slos/)
+- AXELOS (2019). *ITIL Foundation: ITIL 4 Edition.* TSO.
+- Strathern, M. (1997). *"Improving ratings": audit in the British University system.* European Review 5(3), the usual source of the wording of Goodhart's law.
