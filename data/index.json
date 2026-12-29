@@ -2163,8 +2163,8 @@
     "governance",
     "steering committee"
    ],
-   "words": 1041,
-   "text": " This page is the overview. Three deep dives follow pm schedule schedules , pm money change money, contracts and change , and pm difficult situations difficult situations and interview questions . I have led projects since 2016 and earned the PMP in 2025 . The order matters I recognised most of the theory from things that had already gone right or wrong. The work in five verbs In the project erp migration ERP programme these were visible things. Initiate finance and supply chain must keep running. Plan sizing, market assessments, proofs of concept, and the recovery site before the primary. Execute vendors, network, application and SAP Basis teams. Monitor progress and risk reports to management. Close a go live with about 300 engineers and more than 2,000 users. Choosing an approach The question isn't which method is modern. It is how expensive it is to change your mind . Changing late is expensive Changing late is cheap We know what we need Predictive data centres, hardware Either; keep it simple We are still finding out Prove it small first, then predictive Agile applications, AI use cases A server order can't be refactored. A screen can. Most of my work today is hybrid a fixed frame for budget, security and go live dates, with short iterations inside. Earned value, read like a doctor A project has a budget of 1,000,000 over 10 months. After month 4, the plan said 40% should be finished. In reality 30% is, and 360,000 has been spent. The accountant's view says \"360,000 of 400,000 spent 40,000 under budget\". Earned value says the project is late and expensive. The same data gives opposite conclusions, and that is the reason to learn it. Two cautions. SPI returns to 1.0 at the end of every project, however late, because all the work is finally earned. And \"30% finished\" must be counted in accepted pieces of work, not in feelings. A task reported as \"90% done\" may stay there for months. Risk with numbers Risk Probability Cost if it happens Expected Hardware arrives six weeks late 30% 200,000 60,000 Interface to a bank fails in test 40% 50,000 20,000 Key person leaves 10% 150,000 15,000 Reserve to ask for 95,000 The reserve isn't padding it is the price of known uncertainty, and it can be defended line by line. It also has a limit. Expected value works for many small risks. One that could end the project needs a plan , not 10% of a number risk management . What the evidence says Flyvbjerg and colleagues studied 5,392 IT projects and found that cost overruns follow a power law , not the bell curve managers assume. Most overruns are small, and a few are enormous. The likely cause is dependency one component's problem sets off others 2022 https //ora.ox.ac.uk/objects/uuid a6ea9269 366c 4c7a 8b05 782f5fa3b0d2 . For a project manager this means average overrun is a useless comfort. Reduce dependencies, deliver in separable pieces, and watch for the chain reaction. Papers worth writing One page charter why, success criteria, limits, who decides. RAID log risks, assumptions, issues, dependencies, each with an owner and a date. Decision log what was decided, by whom, and what was rejected. It is the document you will be happiest to have a year later. Status on one page what changed, what worries me, what I need from you . If a steering group leaves without a decision, the meeting was a presentation stakeholder management . The standards today The exam changed on 9 July 2026. I passed the earlier version, so learn from the new outline if you are preparing now. The weights moved clearly towards business value Domain Before Since 9 July 2026 People 42% 33% Process 50% 41% Business environment 8% 26% It still has 180 questions, now in 240 minutes, with artificial intelligence and sustainability added PMI https //www.pmi.org/certifications/project management pmp/new exam . The PMBOK Guide also moved. The sixth edition described 49 processes in ten knowledge areas. The seventh 2021 replaced them with principles and performance domains, which "
+   "words": 1060,
+   "text": " This page is the overview. Three deep dives follow pm schedule schedules , pm money change money, contracts and change , and pm difficult situations difficult situations and interview questions . I have led projects since 2016 and earned the PMP in 2025 . The order matters I recognised most of the theory from things that had already gone right or wrong. The work in five verbs In the project erp migration ERP programme these were visible things. Initiate finance and supply chain must keep running. Plan sizing, market assessments, proofs of concept, and the recovery site before the primary. Execute vendors, network, application and SAP Basis teams. Monitor progress and risk reports to management. Close a go live with about 300 engineers and more than 2,000 users. Choosing an approach The question isn't which method is modern. It is how expensive it is to change your mind . Changing late is expensive Changing late is cheap We know what we need Predictive data centres, hardware Either; keep it simple We are still finding out Prove it small first, then predictive Agile applications, AI use cases A server order can't be refactored. A screen can. Most of my work today is hybrid a fixed frame for budget, security and go live dates, with short iterations inside. How the software half works is described in software delivery flow from a wish to a release and software team lead leading a development team . Earned value, read like a doctor A project has a budget of 1,000,000 over 10 months. After month 4, the plan said 40% should be finished. In reality 30% is, and 360,000 has been spent. The accountant's view says \"360,000 of 400,000 spent 40,000 under budget\". Earned value says the project is late and expensive. The same data gives opposite conclusions, and that is the reason to learn it. Two cautions. SPI returns to 1.0 at the end of every project, however late, because all the work is finally earned. And \"30% finished\" must be counted in accepted pieces of work, not in feelings. A task reported as \"90% done\" may stay there for months. Risk with numbers Risk Probability Cost if it happens Expected Hardware arrives six weeks late 30% 200,000 60,000 Interface to a bank fails in test 40% 50,000 20,000 Key person leaves 10% 150,000 15,000 Reserve to ask for 95,000 The reserve isn't padding it is the price of known uncertainty, and it can be defended line by line. It also has a limit. Expected value works for many small risks. One that could end the project needs a plan , not 10% of a number risk management . What the evidence says Flyvbjerg and colleagues studied 5,392 IT projects and found that cost overruns follow a power law , not the bell curve managers assume. Most overruns are small, and a few are enormous. The likely cause is dependency one component's problem sets off others 2022 https //ora.ox.ac.uk/objects/uuid a6ea9269 366c 4c7a 8b05 782f5fa3b0d2 . For a project manager this means average overrun is a useless comfort. Reduce dependencies, deliver in separable pieces, and watch for the chain reaction. Papers worth writing One page charter why, success criteria, limits, who decides. RAID log risks, assumptions, issues, dependencies, each with an owner and a date. Decision log what was decided, by whom, and what was rejected. It is the document you will be happiest to have a year later. Status on one page what changed, what worries me, what I need from you . If a steering group leaves without a decision, the meeting was a presentation stakeholder management . The standards today The exam changed on 9 July 2026. I passed the earlier version, so learn from the new outline if you are preparing now. The weights moved clearly towards business value Domain Before Since 9 July 2026 People 42% 33% Process 50% 41% Business environment 8% 26% It still has 180 questions, now in 240 minutes, with artificial intelligence and sustainability added PMI https //www.pmi.org/certifications/project management pmp/new exam . The PMBOK Guide also moved."
   },
   {
    "slug": "project-nonerp-platform",
@@ -2755,6 +2755,64 @@
    ],
    "words": 1209,
    "text": " Part 2 of the netapp ontap NetApp chapter . Previous ontap internals how ONTAP works . Next netapp operations operations . SnapMirror needs little explanation once you know snapshots. It takes one, compares it with the previous one, and sends the blocks that differ. The interesting part is everything around it how old the copy really is, what is not copied, and how to come back. My CV confirms recovery sites with NetApp storage for non ERP and ERP systems. It does not say how the data was replicated, so that is a question for me. The text describes general practice. gap Interview the copy of me SnapMirror schedule and RPO for the non ERP platform; did we use SnapVault for backup retention? Was MetroCluster ever considered for the ERP? How did DR tests use SnapMirror FlexClone tests or real breaks? 1. The mechanism 1. Baseline everything is sent once. 2. Updates by schedule, only changed blocks. 3. The destination is read only until you break the relationship. Both sides need one common snapshot . If it is deleted, the whole baseline has to be sent again. At 1 Gbit/s with 70% usable, 87.5 MB per second, a baseline of 50 TB takes 6.6 days . Treat the common snapshot like a house key. The real recovery point \"We replicate every 15 minutes\" does not mean \"we lose at most 15 minutes\". Suppose 40 GB change in each interval. At 87.5 MB per second, the transfer takes 7.6 minutes . If the disaster comes one moment before a transfer finishes, the last complete copy is from the beginning of the previous interval worst case = interval + transfer = 15 + 7.6 ≈ 23 minutes If the change doubles during month end, the transfer takes 15.2 minutes, longer than the interval. From then on, the copy falls further behind with each round. Watch the lag , and never the schedule. The shortest schedule that NetApp supports for asynchronous replication is 5 minutes for normal volumes, 15 for a whole SVM and 30 for FlexGroups. A shorter one may simply be skipped. 2. Mirror, vault or both One engine, several policies Policy The destination keeps For MirrorAllSnapshots The same snapshots as the source Recovery XDPDefault vault Daily and weekly copies, longer than the source Long retention MirrorAndVault , Asynchronous Latest state plus daily and weekly copies Both Sync Each write, but continues if the link fails Almost no loss StrictSync Each write, and stops the source if the link fails No loss, less availability The difference between a mirror and a vault is important on the day when someone deletes a folder. A mirror repeats the deletion of old snapshots. A vault still has last month. 3. Copies without loss Protects Distance limit Application notices SnapMirror Synchronous Chosen volumes Low latency between sites A failover by hand SnapMirror active sync Groups of LUNs, and files from ONTAP 9.19.1 Less than 10 ms round trip Little servers have paths to both sites MetroCluster The whole system Metro distance, dedicated links Little the other site takes over Active sync needs a mediator at a third place. When the sites cannot see each other, both might continue. The mediator gives one of them the casting vote. If you put it in one of the two sites, it dies together with that site and helps nobody. Every synchronous method adds the travel time to each write. With 5 ms round trip, a write that took 0.5 ms takes 5.5. A database that commits one thousand times in sequence needs 5.5 seconds and not half a second. Measure with the application before you promise \"zero\". remember Schedule, transfer, lag Schedule is a wish. Transfer needs time. Lag is the truth. 4. What the storage does not know Databases. A snapshot is like a power cut. Databases survive that, but for a clean restore, a tool such as SnapCenter prepares the database first. Data and logs must be captured at the same moment, by a consistency group, if they are on several volumes. For Oracle, many teams use Data Guard for the database and SnapMirror for the files around it sap ha dr . Settings. Volume"
+  },
+  {
+   "slug": "software-delivery-flow",
+   "title": "Software projects 1: from a wish to a release",
+   "group": "practice",
+   "summary": "Software delivery for somebody who comes from infrastructure. How to cut work so that it can be finished, why fewer things at once is faster, a forecast with an honest percentage, how a change reaches production, and how to change a database table without stopping the company.",
+   "years": "",
+   "order": 1.5,
+   "tags": [
+    "software project",
+    "agile",
+    "scrum",
+    "kanban",
+    "backlog",
+    "user story",
+    "flow metrics",
+    "work in progress",
+    "throughput",
+    "cycle time",
+    "monte carlo",
+    "forecast",
+    "trunk-based development",
+    "ci/cd",
+    "azure devops",
+    "feature flag",
+    "expand and contract",
+    "database migration",
+    "definition of done"
+   ],
+   "words": 1631,
+   "text": " Part 1 of the software chapter. Next software team lead leading a development team . Today I lead the delivery of finance and procurement applications, from requirements to go live era ai platform . I came from data centres, and the largest surprise in that move is this a server arrives finished. Software never does. So the skill isn't to plan the end, but to be able to stop at any time with something useful. The invented example in this page is an application for purchase requests with 2,000 users. The methods are typical practice. 1. Cut the cake from top to bottom An infrastructure person builds in layers first the network, then the server, then the database. In software this is a trap. After three months the database is beautiful, the interface doesn't exist, and nobody can try anything. Cut vertically . Each slice goes through all layers and does one small thing for one real person Slice What it can do What you learn 1 One department enters a request, one manager says yes or no Login, rights, hosting, release everything works once 2 Attach a file, e mail to the manager Do people use it at all? 3 Amounts above €10,000 go to a second manager The real rules of finance 4 Send the order to the ERP system The most difficult interface And here is the infrastructure instinct that you should keep ask which slice is the most dangerous. It's number 4. So try a tiny piece of it in week one a single order, by hand, into the test system. Pretty screens can wait. An interface that doesn't exist can't. A good slice fits into a few days, and it has an example that everybody can check Given a request for €12,000, when the first manager approves it, then it waits for the second one, and the ERP system has received nothing yet . One such sentence replaces two pages of specification, because the tester, the developer and the finance department read the same thing. 2. Fewer things at once is faster A team finishes 4 items a week and has 24 in progress. How long does one take? It's Little's law again, the same formula as for disks and web servers capacity planning Nobody has worked faster. There's simply less lying around half finished. So the most effective sentence of a project manager isn't \"please start with this as well\". It is \"what can we finish first?\" Four numbers are enough to steer definitions https //www.scrum.org/resources/blog/4 key flow metrics and how use them scrums events Number Question Work in progress How much have we started and not finished? Throughput How many items do we finish in a week? Cycle time How long did a finished one take? Age How long has this open one been open? The last one is the most useful each morning, since it's the only one that warns before it's too late. An item that is nine days old when most take four needs help today. 3. \"When will it be done?\" There are 40 items on the list. In the last ten weeks the team has finished You have just made a promise with less than an even chance. Let the computer throw dice instead draw one of the ten real weeks at random, again and again, until 40 items are finished. Repeat it 100,000 times and count Finished within Chance 10 weeks 48% 11 weeks 71% 12 weeks 86% 14 weeks about 95% So the answer to the director is \"Twelve weeks, with about 85% confidence. Ten is a coin toss.\" It needs no estimates, no meeting about estimates, and just a dozen lines of code. The week with zero is in it too, because holidays and illness are part of life. The infrastructure version of the same idea is in pm schedule . Two conditions apply. The items must be cut to a roughly similar size, and the list must not grow. It will grow. So run it again every second week, and show the new date with the reason . 4. Frame and freedom Finance wants a budget and a date. The team wants to learn on the way. Both are possible when you fix the frame and leave the content open Fixed Open Budget, date, security rules, interfaces Order and details of the functions The five things without which we can't s"
+  },
+  {
+   "slug": "software-team-lead",
+   "title": "Software projects 2: leading a development team",
+   "group": "practice",
+   "summary": "How to lead people whose code you couldn't write yourself. Good questions instead of good answers, technical debt with a price, meetings that earn their cost, AI assistants without illusions, external developers, and eight interview questions.",
+   "years": "",
+   "order": 1.6,
+   "tags": [
+    "team lead",
+    "engineering management",
+    "software team",
+    "technical debt",
+    "code review",
+    "ai coding assistants",
+    "dora",
+    "one-on-one",
+    "outsourcing",
+    "security",
+    "sbom",
+    "product owner",
+    "interview questions",
+    "leadership",
+    "delegation"
+   ],
+   "words": 1837,
+   "text": " Part 2 of the software chapter. Previous software delivery flow from a wish to a release . Anyone who moves from infrastructure to software leads people who know more about their work than the leader does. It can be uncomfortable. It's also normal a hospital director doesn't operate. This page is typical practice with invented cases. My own answers belong in the box at the end. 1. Your value isn't the code What does the team need from you, if not technical answers? The team needs You do To know why Tell what the finance department really suffers from. Better bring them along One order of priority Protect them from five people with five \"most urgent\" things An empty road Test access, licences, firewall rules, decisions. This is your home ground Honest limits Say \"no\" to the outside, so that they needn't A mirror Ask the question that everyone is too deep in to ask And your infrastructure past is worth more than you think. Many developers have never seen what a slow disk does, what happens to a connection when a cluster switches over, or how long 4 TB take to restore. Bring it in early, as a question. 2. Seven questions that always work You can ask them without reading a line of code 1. What happens if the user clicks twice? 2. What does the user see if the ERP system is down? 3. How would we notice that it's broken, before they call? 4. How do we go back? 5. What is the largest customer, file or list that we've tried it with? 6. Who may see this, and how do we know? 7. What are you least sure about? The seventh is the best one. Ask it often, and thank people for the answer. The first time that somebody is punished for an honest one, it was the last. 3. Technical debt, with a price \"We need to clean up the code\" is refused every time. It's a feeling without a figure. Translate it Each change in the approval module takes 5 days. In comparable modules it takes 2. We make about 12 such changes a year. Cost of the debt 36 days a year. Repair 25 days. It pays back in eight to nine months. Now it's an investment and can compete with others. And some debt doesn't have to be paid an ugly module that nobody has touched for three years costs nothing. Leave it alone, and spend the money where you change things every week. As a rhythm, many teams reserve about a fifth of their time for repair and improvement. Don't ask for permission each time. Tell people once, and show what came of it. 4. Meetings have a price too Eight people, one hour a day, 220 days a year 1,760 hours, so one full time person. Which of the meetings would you hire somebody for? Daily, 15 minutes not \"what did I do yesterday?\" but \"what is oldest on the board, and who helps?\" Demonstration, every second week with real users, in the real system. No slides. If there's nothing to show, show that. Looking back, once or twice a month one change, with a name. A list of twelve is a wish list. One to one, every second week, half an hour it belongs to the other person. Never cancel it. Move it if you must. 5. AI assistants, without illusions I have worked on a proof of concept for coding assistants on our own servers era ai platform , so I follow the question closely. What does the evidence say? DORA asked nearly 5,000 professionals for its 2025 report summary https //www.infoq.com/news/2025/09/dora state of ai in dev 2025 . About 90% use AI at work, and more than 80% believe that they have become more productive. Delivery does get faster with it. And at the same time it becomes less stable . The authors' picture is an amplifier it makes good organisations better, and disorder louder. For a team lead it follows Writing was never the bottleneck. If a change waits four days for a review, an assistant that writes it in one hour makes the queue longer. Smaller changes, not larger ones. An assistant likes to produce 800 lines. Nobody reads 800 lines. Whoever submits it answers for it. \"The AI wrote that\" isn't an explanation. Tests first. The more is generated, the more you need some"
   },
   {
    "slug": "solaris-zfs-zones",
@@ -3815,6 +3873,10 @@
   },
   {
    "source": "ai-governance",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "ai-governance",
    "target": "zero-trust-security"
   },
   {
@@ -4108,6 +4170,10 @@
   {
    "source": "azure-app-service",
    "target": "observability-opentelemetry"
+  },
+  {
+   "source": "azure-app-service",
+   "target": "software-delivery-flow"
   },
   {
    "source": "azure-app-service",
@@ -4612,6 +4678,10 @@
   {
    "source": "capacity-planning",
    "target": "s3-operations-security"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "software-delivery-flow"
   },
   {
    "source": "capacity-planning",
@@ -5344,6 +5414,14 @@
   {
    "source": "era-ai-platform",
    "target": "rag-and-agents"
+  },
+  {
+   "source": "era-ai-platform",
+   "target": "software-delivery-flow"
+  },
+  {
+   "source": "era-ai-platform",
+   "target": "software-team-lead"
   },
   {
    "source": "era-ai-platform",
@@ -6134,6 +6212,10 @@
    "target": "rag-deep-dive"
   },
   {
+   "source": "llmops-evaluation",
+   "target": "software-team-lead"
+  },
+  {
    "source": "multi-agent-systems",
    "target": "rag-and-agents"
   },
@@ -6719,6 +6801,10 @@
   },
   {
    "source": "pm-difficult-situations",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "pm-difficult-situations",
    "target": "stakeholder-management"
   },
   {
@@ -6743,6 +6829,10 @@
   },
   {
    "source": "pm-money-change",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "pm-money-change",
    "target": "stakeholder-management"
   },
   {
@@ -6764,6 +6854,10 @@
   {
    "source": "pm-schedule",
    "target": "sap-cutover-runbook"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "software-delivery-flow"
   },
   {
    "source": "procurement-vendor-management",
@@ -6947,6 +7041,14 @@
   },
   {
    "source": "project-management-pmp",
+   "target": "software-delivery-flow"
+  },
+  {
+   "source": "project-management-pmp",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "project-management-pmp",
    "target": "stakeholder-management"
   },
   {
@@ -7099,6 +7201,10 @@
   },
   {
    "source": "risk-management",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "risk-management",
    "target": "stakeholder-management"
   },
   {
@@ -7227,6 +7333,10 @@
   },
   {
    "source": "service-owner-decisions",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "service-owner-decisions",
    "target": "stakeholder-management"
   },
   {
@@ -7280,6 +7390,42 @@
   {
    "source": "snapmirror-dr",
    "target": "srm-deep-dive"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "sql-server"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "sre-bridge"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "software-delivery-flow",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "software-team-lead",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "software-team-lead",
+   "target": "stakeholder-management"
   },
   {
    "source": "solaris-zfs-zones",

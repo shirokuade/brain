@@ -4,7 +4,7 @@ group: practice
 summary: How I run projects, and what the PMP adds: the 2026 exam and the current PMBOK Guide, choosing an approach, a schedule and a budget read through earned value, risk reserves, and evidence on why IT projects overrun.
 order: 1
 tags: pmp, pmi, pmbok, project management, hybrid, agile, risk, stakeholder, earned value, governance, steering committee
-links: pm-schedule, pm-money-change, pm-difficult-situations, project-nonerp-platform, project-erp-migration, project-itsm-private-cloud, procurement-vendor-management, data-center-migration-playbook, certifications, era-ai-platform
+links: software-delivery-flow, software-team-lead, pm-schedule, pm-money-change, pm-difficult-situations, project-nonerp-platform, project-erp-migration, project-itsm-private-cloud, procurement-vendor-management, data-center-migration-playbook, certifications, era-ai-platform
 ---
 
 *This page is the overview. Three deep dives follow: [[pm-schedule|schedules]], [[pm-money-change|money, contracts and change]], and [[pm-difficult-situations|difficult situations and interview questions]].*
@@ -33,7 +33,7 @@ The question isn't which method is modern. It is **how expensive it is to change
 | **We know what we need** | Predictive: data centres, hardware | Either; keep it simple |
 | **We are still finding out** | Prove it small first, then predictive | Agile: applications, AI use cases |
 
-A server order can't be refactored. A screen can. Most of my work today is **hybrid**: a fixed frame for budget, security and go-live dates, with short iterations inside.
+A server order can't be refactored. A screen can. Most of my work today is **hybrid**: a fixed frame for budget, security and go-live dates, with short iterations inside. How the software half works is described in [[software-delivery-flow|from a wish to a release]] and [[software-team-lead|leading a development team]].
 
 ## Earned value, read like a doctor
 

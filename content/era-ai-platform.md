@@ -5,7 +5,7 @@ summary: Leading 11 engineers on finance and procurement applications, designing
 order: 9
 years: 2026–present
 tags: solution architect, azure, app service, entra id, devops, dotnet, sql server, vllm, litellm, keycloak, langfuse, grafana, ai platform, team lead
-links: ai-use-cases-interview, career-journey, era-kth, azure-architecture, azure-app-service, cross-tenant-migration, ai-platform-architecture, llm-serving-vllm, rag-and-agents, ai-governance, kubernetes, enterprise-architecture, project-management-pmp
+links: software-delivery-flow, software-team-lead, ai-use-cases-interview, career-journey, era-kth, azure-architecture, azure-app-service, cross-tenant-migration, ai-platform-architecture, llm-serving-vllm, rag-and-agents, ai-governance, kubernetes, enterprise-architecture, project-management-pmp
 ---
 
 After KTH I returned to Pertamina, to **IT System Solution**. The main subject is now **applications**, the part that infrastructure carries. I work as **project manager, technical lead and solution architect**, and **11 engineers** report to me.
