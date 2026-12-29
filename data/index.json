@@ -1163,6 +1163,97 @@
    "text": " Part 1 of the vera paper VERA chapter . Next vera mdp reward states, actions and rewards . My research asks a small question with large costs how much memory should a container have, from moment to moment? To judge any answer, you must know what happens below who counts, who kills, and who recommends. 1. Two numbers Who uses it What it means Request The scheduler A promise. This much is set aside on the node Limit The Linux kernel A wall. Whoever runs into it is stopped Together, they decide the protection class of a pod Class Condition When the node has no memory Guaranteed Request equal to limit, for memory and CPU in every container Goes last Burstable Something in between In the middle BestEffort Nothing set Goes first The economic problem is in the first row. A job that requests 57 GB and uses 20 blocks 37 GB for everybody, though nobody needs them. 2. What is counted Ask three tools how much memory a container uses, and you get three answers Value Contains Good for RSS Memory that the program itself uses What cannot be given back Usage This, and files that the kernel keeps in memory Always looks high Working set Usage without old file cache The practical value for \"will it be killed?\" An example a job uses 6 GB for calculation and has read a file of 9 GB. Usage may show 15 GB, and working set perhaps 8. With a limit of 12 GB, the job still lives, because the kernel throws away old file pages first. The last line is valuable. A rising counter says that the kernel is already fighting for memory, before anything dies. My agent uses a related signal, the rate of memory failures, as an early warning. 3. Two killers Kernel Kubelet Reason This container reached its limit The node has too little memory Speed At once After a check Victim A process in the container A whole pod, unprotected ones first What you see OOMKilled , exit code 137 Evicted What helps A higher limit or less use Honest requests, more nodes People mix them up and raise limits because of an eviction. This makes the node problem worse. For a web service, one killed copy of ten is a small event. A scientific job usually consists of processes that calculate together . If one dies, all stop, and hours of work are lost unless the program saved its state. So the same event has a very different price. 4. How the standard recommender calculates The Vertical Pod Autoscaler VPA has three parts one recommends, one evicts pods that differ too much, and one writes the new values into the new pod. The recommender keeps a histogram of the highest memory use over about eight days, where old values slowly lose weight. Then For a web service this is sensible. Thursday resembles Wednesday. For scientific jobs, three assumptions fail 1. There is a past. Many jobs run once with this input. There is no history. 2. The past resembles the future. Memory often depends on the input . Twice as many atoms need about twice the memory. 3. Restarting is harmless. A classical update means stop the pod and start a new one. This is the damage that we wanted to avoid. An invented example of the second the peaks of the last ten runs were 4, 4, 5, 5, 5, 6, 6, 6, 7 and 7 GB. The recommendation is about 7 × 1.15 = 8 GB. Today's input needs 12. The statistics were correct, and the job is dead. remember Promise, wall, memory of yesterday Request is a promise to the scheduler, limit is a wall for the kernel, and VPA has a good memory of yesterday. None of them knows what the job will do in ten seconds. 5. Resizing a running pod Until recently, the size of a container was fixed for its life. In place resize changes that first as a test in Kubernetes 1.27, on by default from 1.33, and stable since 1.35 in December 2025. Two details matter for any automatic controller Enlarging can be refused or delayed if the node has no space. The status then says Deferred or Infeasible . So a controller must check if its wish came true. Making smaller is the delicate direction. If the new limit is below the current us"
   },
   {
+   "slug": "kubernetes-networking",
+   "title": "Kubernetes deep dive 1: from a click to a container",
+   "group": "cloud",
+   "summary": "The way of a request through a cluster, one station at a time. Why an address that belongs to nobody still answers, what replaces the retired ingress controller, how to close a network that starts wide open, and how to find the station where a request is lost.",
+   "years": "",
+   "order": 4.1,
+   "tags": [
+    "kubernetes",
+    "networking",
+    "service",
+    "clusterip",
+    "endpointslice",
+    "kube-proxy",
+    "iptables",
+    "nftables",
+    "ipvs",
+    "cni",
+    "ingress",
+    "ingress-nginx",
+    "gateway api",
+    "httproute",
+    "networkpolicy",
+    "dns",
+    "coredns",
+    "ndots",
+    "troubleshooting",
+    "load balancer"
+   ],
+   "words": 1625,
+   "text": " Part 1 of the kubernetes Kubernetes chapter . Next kubernetes operations running a cluster . A network engineer who sees Kubernetes for the first time looks for the switch. There isn't one. There are Linux machines, each with its own small set of rules, and a program that keeps these rules equal everywhere. This page follows one request. It describes typical practice with version 1.38, the newest in December 2026. 1. The pod an address for a short life Every pod gets its own IP address, and every pod can reach every other one without translation. This is the basic rule of the network, and a network plugin CNI makes it true. The plugin decides whether packets are wrapped on their way, or whether the routers of the building learn the pod addresses. The address dies with the pod. So nobody should ever write one down, neither in a configuration nor in a firewall rule. A practical calculation, before the cluster is built. Each node usually gets a block of addresses, often a /24, for its pods The second cluster is full with 16 nodes, although each has free memory. This is hard to change afterwards. And as always, the range must not collide with the office network azure network deep dive . 2. The service an address that belongs to nobody A service gives a group of pods one name and one address that stays. Try to ping it, and usually nothing answers. Is it broken? No. This address exists on no network card in the world. It exists only as a rule , on every node. Two parts work together The control plane keeps a list of the pods that match and are ready . The list is called EndpointSlice . kube proxy on every node writes it as rules into the Linux kernel. Some network plugins do this themselves. If you see a cluster configured for the IPVS mode, plan a change. It has been deprecated since version 1.35 and will be removed announcement https //kubernetes.io/blog/2026/11/16/ipvs removal/ . The successor is nftables , stable since 1.33. The default in 1.38 is still iptables , and the project says that a later version will change this to nftables. A trap long connections. The choice is made once per connection , not per request. A client with one HTTP/2 or gRPC connection sends everything to the same pod, for hours. You scale from two pods to ten, and eight stay idle. The cure is a layer that understands requests a gateway, a service mesh , or clients that open their connection anew from time to time. 3. The entrance Ingress is not what it was For years, traffic from outside came through an Ingress object, and in very many clusters through the controller ingress nginx . That project ended in March 2026 . There are no more releases and no more security corrections. The Kubernetes committees estimated that about half of all environments https //www.kubernetes.io/blog/2026/01/29/ingress nginx statement/ used it. The dangerous part is that nothing happened. Existing installations go on working, and nobody notices until the first hole. So look today If you find something, plan a project and not an evening. In the committees' words, none of the alternatives is a direct drop in replacement. The many small annotations rewrite target , body size, timeouts are the actual work. The direction for new things is the Gateway API . Its best idea is about people Object Belongs to Says GatewayClass The provider Which product does the work Gateway The platform team Entrance, port, certificate, who may use it HTTPRoute The application team Which path goes to which service The finance team can send 5% of its users to the new version without asking for a change of the certificate or the entrance. What used to be a ticket is now a line, and the platform still keeps the door. 4. Names Inside the cluster, services have names api in the same namespace, api.finance from another, and in full api.finance.svc.cluster.local . There is a small cost that you will see in the DNS server's figures. For a name with fewer than five dots, Linux in the pod first tries the cluster"
+  },
+  {
+   "slug": "kubernetes-operations",
+   "title": "Kubernetes deep dive 2: running a cluster without surprises",
+   "group": "cloud",
+   "summary": "The part after the tutorial. What the control plane needs to stay alive, updates three times a year and the order they demand, releases without lost requests, how a well-meant rule blocks a whole update, and a restore of the cluster's memory.",
+   "years": "",
+   "order": 4.2,
+   "tags": [
+    "kubernetes",
+    "operations",
+    "etcd",
+    "quorum",
+    "backup",
+    "restore",
+    "upgrade",
+    "version skew",
+    "drain",
+    "poddisruptionbudget",
+    "graceful shutdown",
+    "prestop",
+    "sigterm",
+    "topology spread",
+    "stateful",
+    "storage class",
+    "monitoring",
+    "capacity",
+    "day 2"
+   ],
+   "words": 1831,
+   "text": " Part 2 of the kubernetes Kubernetes chapter . Previous kubernetes networking the network . Next kubernetes security questions security and interview questions . Installing a cluster takes an afternoon. Then come the years. This page is typical practice for a cluster that you run yourself, for example on VMware. With a service such as AKS or GKE the provider runs the control plane, and sections 1 and 5 are mostly theirs. All the rest remains yours. 1. The memory of the cluster Everything you have ever described to Kubernetes is in etcd , a small database. If it's gone, the containers go on running for a while, but nobody knows any more what they should be. etcd keeps several copies, and a majority must agree to every change Members Majority May fail 1 1 0 3 2 1 4 3 1 5 3 2 Four members survive no more than three, and there is one more that can break. That's why the number is always odd. The Kubernetes documentation recommends five in production https //kubernetes.io/docs/tasks/administer cluster/configure upgrade etcd/ . Five allow you to repair one while another fails. Two data centres don't give you a majority. With three members, one side has two. If that side fails, the rest can't decide anything. It is the same arithmetic as in rac internals Oracle RAC and Windows clusters you need a third place, even a small one. What etcd needs most is a disk that confirms small writes quickly . A busy shared storage system is a classic cause of clusters that are \"sometimes strange\". Leaders change, and the API answers slowly, while the processor sleeps. The etcd project wants 99% of these writes to take less than 10 ms https //etcd.io/docs/v3.7/faq/ . Measure that before you suspect the network. 2. Updates three times a year, in order The project supports the three newest minor versions. In December 2026 these are 1.38, 1.37 and 1.36. Each receives corrections for about a year policy https //kubernetes.io/releases/version skew policy/ . So anyone who doesn't update at least once a year is running without security corrections. Put it into the calendar as normal work, and not as a project. The order is fixed, because an old part may talk to a newer API server but not the other way round API servers must not skip a version. From 1.35 to 1.38 means three steps. Nodes may be up to three versions older than the API server. So you can take the control plane through several steps and update the nodes once. But a node that is already three behind blocks the next step. \"Later\" has an end. The nodes are the larger work. Take one out, renew it, put it back How long does it take? With 40 nodes, one at a time and 12 minutes each 8 hours . With four at a time it is 2 hours, but then you need free space for four nodes. This is a capacity question, and it must be answered when the hardware is ordered capacity planning . Before every update look for interfaces that will disappear. Old versions of objects are removed according to a published list https //kubernetes.io/docs/reference/using api/deprecation guide/ . The usual victim isn't your own application. It's a monitoring tool that somebody installed three years ago and nobody has touched since. Try the update in a test cluster with the same add ons , or the test proves nothing. 3. A release without a lost request You start a new version. For ten seconds users see errors, although new pods are ready. Why? When a pod is to stop, two things happen at the same time documentation https //kubernetes.io/docs/concepts/workloads/pods/pod termination/ Nobody guarantees that the list is updated on every node before the program stops. So let the program wait for a moment And the program must do its part on TERM , take no new work, finish what has begun, and leave. The time must fit 10 seconds of waiting plus the longest request, for example 30, must be less than the 60 allowed. A frequent mistake sits in the image. If the program is started through a shell script, the script is process number 1 and receives the "
+  },
+  {
+   "slug": "kubernetes-security-questions",
+   "title": "Kubernetes deep dive 3: security, sharing, and interview questions",
+   "group": "cloud",
+   "summary": "Why the right to start a pod is almost the right to everything, secrets that are not secret, three levels for what a container may do, how to share a cluster between teams, and nine interview questions with full answers.",
+   "years": "",
+   "order": 4.3,
+   "tags": [
+    "kubernetes",
+    "security",
+    "rbac",
+    "secrets",
+    "encryption at rest",
+    "pod security standards",
+    "restricted",
+    "namespaces",
+    "multi-tenancy",
+    "resourcequota",
+    "service account",
+    "workload identity",
+    "admission",
+    "image",
+    "supply chain",
+    "interview questions"
+   ],
+   "words": 1741,
+   "text": " Part 3 of the kubernetes Kubernetes chapter . Previous kubernetes operations running a cluster . A new cluster trusts everybody inside it. That is comfortable for the tutorial and wrong for a company. This page shows the few settings that change the most, as typical practice. After that come questions as they are asked in interviews. 1. \"They may only start pods\" A team asks for the right to create deployments in its namespace, and nothing more. It sounds harmless. What does it contain? The Kubernetes documentation says it plainly anyone who may create a pod in a namespace can read every secret in it https //kubernetes.io/docs/concepts/configuration/secret/ . So the namespace is the smallest unit of trust. If two teams mustn't see each other's passwords, they need two namespaces, and no clever role can replace that. Other rights that are larger than they look list https //kubernetes.io/docs/concepts/security/rbac good practices/ Right In reality list or watch on secrets Reads the contents of all of them escalate , bind , impersonate Gives itself every other right nodes/proxy Commands in every pod of the node Changing admission webhooks Can read and change whatever is created Check yourself, and check the robots The second command is a good question for the first day in a new job. The list should fit on a hand. 2. Secrets are not secret A Secret object is coded in base64. That's a spelling and not a lock By default they also lie unencrypted in etcd, and therefore in every backup of it. What helps, beginning with the most effective 1. Have none. The pod's service account signs in to the cloud with a short lived statement, like the pipeline in azure identity governance . 2. Keep them outside , in a vault, and bring them in at the start. 3. Encrypt them in etcd , with a key that isn't on the same machine. 4. Never put them into Git, not even in base64. If it happened, change the password. Deleting the line doesn't help, because history remembers. 3. What a container may do Kubernetes knows three levels Level Allows For privileged Everything Network and storage programs of the platform baseline The usual, without known ways out Older applications restricted Only what is needed Everything new You switch them on with labels on the namespace. The gentle way uses all three modes at once One detail causes confusion. Enforce examines pods , not deployments documentation https //kubernetes.io/docs/concepts/security/pod security admission/ . So the deployment is created without an error, and there are simply no pods. The reason is in the events of the ReplicaSet kubectl describe rs . What restricted wants from an application The most frequent obstacle is an image that starts as root because it wants port 80. Let it listen on 8080. The service can still offer 80. 4. One cluster for many teams? One shared cluster One for each team Cost Low, good use of the machines Higher; every cluster has a basic cost Update One date for all Each on its own A mistake hits Everybody One team Separation A strong agreement A wall A frequent middle way is three clusters production, test, platform experiments with namespaces for teams, and a separate one only where a regulator or a very high risk demands it. In a shared cluster each namespace gets four things from the first day roles, a closed network kubernetes networking , a security level, and limits Without a quota, one team with a wrong number in a file replicas 200 in place of 20 takes the space of all. With it, they get an error message that they understand. The quota is also the base for a fair price chargeback finops . 5. Where does the image come from? Whoever controls the image controls the program. Four rules that a small team can keep Only from your own registry , enforced by a policy. Name the fingerprint @sha256 … or at least a fixed version, never latest . \"Latest\" means that two copies of the same application can be different. Search for known holes when building, and again every week . The im"
+  },
+  {
    "slug": "kubernetes",
    "title": "Kubernetes for infrastructure people",
    "group": "cloud",
@@ -1184,8 +1275,8 @@
     "gpu",
     "operators"
    ],
-   "words": 974,
-   "text": " My practical depth in Kubernetes comes from research. At KTH I ran experiments on Google Kubernetes Engine and designed a memory recommender that did better than the standard one in our tests vera paper . Coming from VMware, I found one idea that explains the rest. You describe, it repairs In vCenter you do things create, start, move. In Kubernetes you write what should exist, and loops compare that with reality, for ever. So if you delete a pod to get rid of it, another appears. The system isn't disobeying. You changed reality, not the wish. From VMware helpful, and misleading VMware Kubernetes Where the comparison fails Virtual machine Pod A pod is never repaired or moved, only replaced, with a new address ESXi host Node You don't care which one DRS Scheduler It places once , and doesn't rebalance afterwards HA restart Controller No restart on shared storage a new pod is made Reservation Request The same idea, and just as often set wrongly Template Image and manifest Changes go through Git, not through a console The first line changes design. Anything written inside a pod is gone with it, so data belongs in a volume, a database or object storage. Requests and limits A request is what the scheduler sets aside. A limit is the ceiling the kernel enforces. A node with 16 GB available The scheduler counts promises, not usage . This is why clusters are expensive while the graphs show idle machines. Exceeding the limit has different results Above the limit CPU Slowed down. The application becomes slow, and no error appears Memory Killed at once, OOMKilled , exit code 137 If the node itself runs out of memory, pods using more than they requested are the first to go. A pod with requests equal to limits is the best protected. Use that for databases and other things that must stay. A frequent recommendation always set memory requests and limits, set CPU requests, and think twice before setting CPU limits. More in kubernetes memory internals . Three autoscalers Changes Reacts to Weakness HPA Number of pods Load now New pods need time to start VPA Size of pods Usage in the past Can't foresee a peak it has never seen Cluster autoscaler, Karpenter Number of nodes Pods that don't fit Minutes, not seconds Don't let HPA and VPA both act on the same measure, or they will fight. The weakness of VPA is exactly what I studied scientific jobs with a sudden peak on their first run. Resizing used to mean restarting. Since version 1.35 a running pod can be resized in place https //kubernetes.io/blog/2025/12/19/kubernetes v1 35 in place pod resize ga/ as a stable feature, which makes vertical scaling practical for long jobs. In 1.37, scaling to zero with HPA reached beta. A pod that won't start Read the status, because it already says which part to look at Status Meaning Look at Pending No node fits Requests, GPU, node taints, volume in another zone ImagePullBackOff Can't fetch the image Name, tag, registry access CrashLoopBackOff Starts and dies The log of the previous attempt Running , no traffic Not ready, or labels don't match Readiness probe, service endpoints And a classic a liveness probe that asks the database. The database is slow for a minute, every pod fails its probe, all restart together, and the database receives a storm of new connections. Liveness should ask \"am I stuck?\". Readiness may ask \"can I serve?\". Do you need it? Kubernetes brings standard operations to many services, and brings a platform that itself needs care, with a new version about every four months. For three web applications, azure app service is less work and just as good. For dozens of services, for GPUs shared between teams, or for running the same way on site and in a cloud, it earns its keep ai platform kubernetes . remember Out, up, more HPA scales out , VPA scales up , the cluster autoscaler adds more nodes. And the scheduler counts promises. References Kubernetes, Resource Management for Pods and Containers kubernetes.io https //kubernetes.io/docs/concepts/con"
+   "words": 998,
+   "text": " This page is the overview. Three deep dives follow kubernetes networking the network , kubernetes operations running a cluster , and kubernetes security questions security and interview questions . Memory has kubernetes memory internals its own page . My practical depth in Kubernetes comes from research. At KTH I ran experiments on Google Kubernetes Engine and designed a memory recommender that did better than the standard one in our tests vera paper . Coming from VMware, I found one idea that explains the rest. You describe, it repairs In vCenter you do things create, start, move. In Kubernetes you write what should exist, and loops compare that with reality, for ever. So if you delete a pod to get rid of it, another appears. The system isn't disobeying. You changed reality, not the wish. From VMware helpful, and misleading VMware Kubernetes Where the comparison fails Virtual machine Pod A pod is never repaired or moved, only replaced, with a new address ESXi host Node You don't care which one DRS Scheduler It places once , and doesn't rebalance afterwards HA restart Controller No restart on shared storage a new pod is made Reservation Request The same idea, and just as often set wrongly Template Image and manifest Changes go through Git, not through a console The first line changes design. Anything written inside a pod is gone with it, so data belongs in a volume, a database or object storage. Requests and limits A request is what the scheduler sets aside. A limit is the ceiling the kernel enforces. A node with 16 GB available The scheduler counts promises, not usage . This is why clusters are expensive while the graphs show idle machines. Exceeding the limit has different results Above the limit CPU Slowed down. The application becomes slow, and no error appears Memory Killed at once, OOMKilled , exit code 137 If the node itself runs out of memory, pods using more than they requested are the first to go. A pod with requests equal to limits is the best protected. Use that for databases and other things that must stay. A frequent recommendation always set memory requests and limits, set CPU requests, and think twice before setting CPU limits. More in kubernetes memory internals . Three autoscalers Changes Reacts to Weakness HPA Number of pods Load now New pods need time to start VPA Size of pods Usage in the past Can't foresee a peak it has never seen Cluster autoscaler, Karpenter Number of nodes Pods that don't fit Minutes, not seconds Don't let HPA and VPA both act on the same measure, or they will fight. The weakness of VPA is exactly what I studied scientific jobs with a sudden peak on their first run. Resizing used to mean restarting. Since version 1.35 a running pod can be resized in place https //kubernetes.io/blog/2025/12/19/kubernetes v1 35 in place pod resize ga/ as a stable feature, which makes vertical scaling practical for long jobs. In 1.37, scaling to zero with HPA reached beta. A pod that won't start Read the status, because it already says which part to look at Status Meaning Look at Pending No node fits Requests, GPU, node taints, volume in another zone ImagePullBackOff Can't fetch the image Name, tag, registry access CrashLoopBackOff Starts and dies The log of the previous attempt Running , no traffic Not ready, or labels don't match Readiness probe, service endpoints And a classic a liveness probe that asks the database. The database is slow for a minute, every pod fails its probe, all restart together, and the database receives a storm of new connections. Liveness should ask \"am I stuck?\". Readiness may ask \"can I serve?\". Do you need it? Kubernetes brings standard operations to many services, and brings a platform that itself needs care, with a new version about every four months. For three web applications, azure app service is less work and just as good. For dozens of services, for GPUs shared between teams, or for running the same way on site and in a cloud, it earns its keep ai platform kubernetes ."
   },
   {
    "slug": "linux-boot-storage",
@@ -3592,6 +3683,18 @@
   },
   {
    "source": "ai-platform-kubernetes",
+   "target": "kubernetes-networking"
+  },
+  {
+   "source": "ai-platform-kubernetes",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "ai-platform-kubernetes",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "ai-platform-kubernetes",
    "target": "llm-gateway-observability"
   },
   {
@@ -3665,6 +3768,10 @@
   {
    "source": "azure-app-service",
    "target": "kubernetes"
+  },
+  {
+   "source": "azure-app-service",
+   "target": "kubernetes-security-questions"
   },
   {
    "source": "azure-app-service",
@@ -3796,6 +3903,10 @@
   },
   {
    "source": "azure-identity-governance",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "azure-identity-governance",
    "target": "nis2-dora-compliance"
   },
   {
@@ -3817,6 +3928,10 @@
   {
    "source": "azure-network-deep-dive",
    "target": "cisco-networking-aci"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "kubernetes-networking"
   },
   {
    "source": "azure-network-deep-dive",
@@ -4104,6 +4219,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "capacity-planning",
    "target": "linux-performance"
   },
   {
@@ -4336,6 +4455,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "llm-gateway-observability"
   },
   {
@@ -4389,6 +4512,10 @@
   {
    "source": "cisco-networking-aci",
    "target": "kubernetes"
+  },
+  {
+   "source": "cisco-networking-aci",
+   "target": "kubernetes-networking"
   },
   {
    "source": "cisco-networking-aci",
@@ -5148,6 +5275,10 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "linux-performance"
   },
   {
@@ -5228,6 +5359,18 @@
   },
   {
    "source": "kubernetes",
+   "target": "kubernetes-networking"
+  },
+  {
+   "source": "kubernetes",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "kubernetes",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "kubernetes",
    "target": "linux-performance"
   },
   {
@@ -5280,6 +5423,14 @@
   },
   {
    "source": "kubernetes-memory-internals",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "kubernetes-memory-internals",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "kubernetes-memory-internals",
    "target": "linux-performance"
   },
   {
@@ -5305,6 +5456,58 @@
   {
    "source": "kubernetes-memory-internals",
    "target": "vera-paper"
+  },
+  {
+   "source": "kubernetes-networking",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "kubernetes-networking",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "kubernetes-networking",
+   "target": "linux-rhel"
+  },
+  {
+   "source": "kubernetes-networking",
+   "target": "zero-trust-security"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "kubernetes-security-questions"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "observability-opentelemetry"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "rac-internals"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "sql-server-ha-performance"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "sre-bridge"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "vsphere-design-operations"
+  },
+  {
+   "source": "kubernetes-security-questions",
+   "target": "vera-interview"
+  },
+  {
+   "source": "kubernetes-security-questions",
+   "target": "vera-paper"
+  },
+  {
+   "source": "kubernetes-security-questions",
+   "target": "zero-trust-security"
   },
   {
    "source": "linux-boot-storage",

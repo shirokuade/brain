@@ -4,8 +4,10 @@ group: cloud
 summary: Kubernetes for someone who ran VMware: the one idea behind it, where the comparison helps and where it misleads, requests and limits with arithmetic, what is killed first, three autoscalers, and a method for a pod that will not start.
 order: 4
 tags: kubernetes, k8s, gke, aks, pods, requests, limits, oom, hpa, vpa, cluster autoscaler, gpu, operators
-links: kubernetes-memory-internals, ai-platform-kubernetes, era-kth, vera-paper, linux-rhel, vmware-vsphere, ai-platform-architecture, llm-serving-vllm, sre-bridge, azure-architecture, vrealize-automation
+links: kubernetes-networking, kubernetes-operations, kubernetes-security-questions, kubernetes-memory-internals, ai-platform-kubernetes, era-kth, vera-paper, linux-rhel, vmware-vsphere, ai-platform-architecture, llm-serving-vllm, sre-bridge, azure-architecture, vrealize-automation
 ---
+
+*This page is the overview. Three deep dives follow: [[kubernetes-networking|the network]], [[kubernetes-operations|running a cluster]], and [[kubernetes-security-questions|security and interview questions]]. Memory has [[kubernetes-memory-internals|its own page]].*
 
 My practical depth in Kubernetes comes from research. At KTH I ran experiments on **Google Kubernetes Engine** and designed a memory recommender that did better than the standard one in our tests ([[vera-paper]]). Coming from VMware, I found one idea that explains the rest.
 
