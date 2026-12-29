@@ -1,7 +1,7 @@
 ---
 title: Linux deep dive 1: boot, systemd, storage and SAN multipath
 group: infra
-summary: How a RHEL server comes up and how it sees storage. The boot chain from firmware to systemd targets, writing and debugging unit files, journald, LVM from disk to filesystem with a worked online extension, XFS vs ext4, multipath for SAN LUNs, and recovering an unbootable server.
+summary: What happens between the power button and the login, how a unit file works, how to grow a disk while people use it, how two paths become one disk, and how to rescue a server that does not start.
 order: 10.1
 tags: linux, rhel, boot, uefi, grub2, initramfs, dracut, systemd, unit file, target, journalctl, lvm, pv, vg, lv, lvextend, xfs, ext4, multipath, dm-multipath, wwid, fstab, rescue mode, rd.break
 links: linux-rhel, linux-security-patching, linux-database-tuning, linux-performance, san-fibre-channel, storage-fundamentals, netapp-ontap
@@ -9,120 +9,131 @@ links: linux-rhel, linux-security-patching, linux-database-tuning, linux-perform
 
 *Part 1 of the [[linux-rhel|Linux chapter]]. Next: [[linux-security-patching|security and patching]].*
 
-I administered production RHEL from 2014 and commissioned the RHEL servers behind the BMC ITSM platform ([[linux-rhel]]). Two areas cause most "the server won't come back" calls: **boot** and **storage**. This page covers both, using Red Hat's documentation.
+I administered production Red Hat servers and commissioned the RHEL servers behind a service-management project ([[linux-rhel]]). Two moments make every Linux administrator nervous: a restart, and a change to storage. Both become calm if you know the order of events.
 
-## 1. The boot chain
+
+
+## 1. From the power button to the login
 
 ```mermaid
 flowchart LR
-  F[UEFI / BIOS<br/>POST, boot device] --> G[GRUB2<br/>kernel + initramfs]
-  G --> K[Kernel<br/>drivers, mount initramfs]
-  K --> I["initramfs (dracut)<br/>find root: LVM, multipath, LUKS"]
-  I --> S[systemd PID 1<br/>default.target]
-  S --> M[multi-user.target<br/>services up]
+  F[Firmware<br/>finds a disk] --> G[GRUB<br/>loads a kernel]
+  G --> K[Kernel<br/>starts]
+  K --> I[Initramfs<br/>finds the real disk]
+  I --> S[systemd<br/>starts services]
+  S --> L[Login]
 ```
 
-- **GRUB2** config is generated, not hand-edited: change `/etc/default/grub` or use `grubby`, then regenerate.
-- The **initramfs** must contain drivers for the root disk (HBA, multipath, LVM). After changing storage drivers or multipath config: `dracut -f`.
-- **systemd** starts units in parallel according to dependencies and reaches the default **target** (`multi-user.target` for servers).
+The least known part is the **initramfs**: a small file system in memory with only the drivers needed to reach the real disk. The kernel cannot read a disk behind Fibre Channel and LVM without them. After a change of storage drivers or multipath settings, it must be rebuilt with `dracut -f`. If you forget, the server runs well for months, and fails at the next restart.
 
-## 2. systemd in practice
+::: remember Which stage did I reach?
+**Firmware, GRUB, kernel, initramfs, systemd.** The last message on the screen tells you the stage, and the stage tells you where to look. A server that shows a service name has working disks.
+:::
 
-A unit file for an in-house service:
+## 2. systemd: describe a service
 
 ```ini
 # /etc/systemd/system/report-api.service
 [Unit]
 Description=Report API
-After=network-online.target
 Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/app/data
 
 [Service]
 User=reportapi
 ExecStart=/opt/report-api/bin/server --port 8080
 Restart=on-failure
 RestartSec=5
-LimitNOFILE=65536
 
 [Install]
 WantedBy=multi-user.target
 ```
 
+Three lines cause most mistakes:
+
+- **`After` is an order and not a requirement.** It says "if both start, me second". `Wants` or `Requires` makes the other one start.
+- **`RequiresMountsFor`** prevents a well-known accident. Without it, the program starts before its disk is mounted, and writes into the empty directory on the system disk. Later the mount hides these files, and people say that data has disappeared.
+- **`Restart=on-failure`** repairs the symptom. Monitor the number of restarts, or a program that dies every hour looks healthy.
+
 ```bash
 systemctl daemon-reload && systemctl enable --now report-api
-systemctl status report-api           # state, last log lines
-journalctl -u report-api --since "1 hour ago"
-systemctl list-units --failed         # what failed at boot
-systemd-analyze blame                 # slowest units at boot
+systemctl --failed
+journalctl -u report-api -b -1        # what did it say BEFORE the last restart?
 ```
 
-Make the journal persistent (`/var/log/journal`) so logs survive a reboot, which is exactly when you need them. Ship them centrally too ([[splunk-observability]]).
+The option `-b -1` needs a persistent journal. Create `/var/log/journal`, because otherwise the log of a crash disappears with the crash. Also send logs to a central system ([[splunk-observability]]).
 
-## 3. LVM: from disk to filesystem
+## 3. Grow a disk while people work
 
-```mermaid
-flowchart LR
-  D1["/dev/mapper/mpatha"] --> PV1[PV]
-  D2["/dev/mapper/mpathb"] --> PV2[PV]
-  PV1 & PV2 --> VG[VG: vg_app]
-  VG --> LV1[LV: lv_data] --> FS1[XFS /app/data]
-  VG --> LV2[LV: lv_logs] --> FS2[XFS /app/logs]
-```
+LVM places a flexible layer between disks and file systems: **physical volumes** form a **volume group**, from which **logical volumes** are cut.
 
-**Worked example: grow `/app/data` online after the storage team grew the LUN** (typical practice):
+The storage team has enlarged the disk of `/app/data` by 200 GB. Now the news must travel upwards through every layer:
 
 ```bash
-# 1. rescan the device so Linux sees the new LUN size
-echo 1 > /sys/block/sdc/device/rescan          # for each path, or: rescan-scsi-bus.sh -s
-multipathd resize map mpatha                    # if multipath
-# 2. grow the physical volume, then the logical volume and filesystem in one step
-pvresize /dev/mapper/mpatha
-lvextend -r -L +200G /dev/vg_app/lv_data        # -r resizes the filesystem too
+multipath -ll mpatha                              # note all paths, e.g. sdc sdd sde sdf
+for d in sdc sdd sde sdf; do
+  echo 1 > /sys/block/$d/device/rescan            # 1. every path learns the size
+done
+multipathd resize map mpatha                      # 2. the combined disk
+pvresize /dev/mapper/mpatha                       # 3. LVM
+lvextend -r -L +200G /dev/vg_app/lv_data          # 4. volume, and with -r the file system
 df -h /app/data
 ```
 
-Points to remember: **XFS can grow but cannot shrink**; ext4 can shrink only offline. LVM **snapshots** are useful before risky changes but slow writes while they exist and fill up; remove them soon. Use filesystem **UUIDs** or LVM paths in `/etc/fstab`, never `/dev/sdX` names, which can change between boots.
+The usual mistake is to rescan only one path. Then step 2 refuses, because the paths report different sizes.
 
-## 4. Multipath for SAN LUNs
+**What you cannot undo:** XFS, the standard on RHEL, grows and does not shrink. So extend in moderate steps. Fifty GB that you add next month cost one command. A terabyte given away needs a migration to come back.
 
-A SAN LUN seen through two HBAs and two fabrics appears as several `/dev/sdX` devices. **dm-multipath** combines them into one device identified by its **WWID**, providing failover and load balancing ([[san-fibre-channel]]).
+**Snapshots** of a logical volume are practical before a change. They need space for every changed block. When it is full, the snapshot is invalid. Treat them as something for one night. They are not a backup.
+
+## 4. Two paths, one disk
+
+A disk in a storage network is reached over two cards and two switches. Linux sees four disks, and they are the same one. If you mounted two of them, you would destroy the data. **Multipath** recognises the common identity number (**WWID**) and creates one device.
 
 ```bash
 mpathconf --enable --with_multipathd y
-multipath -ll        # each LUN with its paths and states (active ready / failed faulty)
+multipath -ll
 ```
 
-Use the storage vendor's recommended settings (for NetApp ONTAP, the Host Utilities guidance; ALUA path priorities so I/O prefers optimised paths) ([[netapp-ontap]]). Always test by disabling one path or fabric before go-live: a "redundant" setup that was never tested often isn't.
+Read the output with one question: *how many paths should there be, and how many are active?* A system with 2 of 4 paths works well, and nobody notices that the next fault stops it. So the **number** of active paths belongs in monitoring, and not only "disk reachable".
 
-## 5. Recovering an unbootable server
+Use the settings from your storage vendor, and test before going live: switch off one path under load and watch for errors ([[san-fibre-channel]]).
 
-| Symptom | Likely cause | Recovery |
+## 5. The server does not start
+
+| What you see | Probable cause | Way back |
 |---|---|---|
-| Drops to emergency shell | Bad `/etc/fstab` entry (missing disk) | Fix fstab; add `nofail` for non-essential mounts |
-| Kernel panic, can't find root | initramfs missing driver after update | Boot the previous kernel from GRUB; `dracut -f` |
-| Forgotten root password | — | `rd.break` at GRUB, `mount -o remount,rw /sysroot`, `chroot`, reset, `touch /.autorelabel` (SELinux) |
-| Boot stuck on a service | Unit waiting on network/storage | `systemd.unit=rescue.target`; fix or mask the unit |
+| Emergency shell, "dependency failed for /data" | A line in `/etc/fstab` for a missing disk | Correct the line. For unimportant disks add `nofail` |
+| "Cannot find root device" | The initramfs lacks a driver | Choose the previous kernel in GRUB, then `dracut -f` |
+| Stops at one service | It waits for network or storage | Start with `systemd.unit=rescue.target`, repair |
+| Kernel panic after an update | New kernel | Previous kernel, and make it the default |
+| Nobody knows the root password | | Start with `rd.break`, change it, and create `/.autorelabel` |
 
-::: remember Boot order: "Firmware Gets Kernel Into Systemd"
-**F**irmware → **G**RUB → **K**ernel → **I**nitramfs → **S**ystemd. When it fails, ask which stage you reached.
-:::
+The last row shows that a person with access to the console is an administrator. Protect the console of the virtualisation platform as well as the server.
+
+**Two habits before every restart:**
+
+```bash
+mount -a && systemctl daemon-reload      # is fstab correct? Better now than at 02:00
+systemctl --failed ; uptime              # was everything well before? How long since the last start?
+```
+
+A server which has not been restarted for 900 days is no reason for pride. It carries 900 days of changes which have never been tested together. I would restart it in a planned window with somebody from the application team, *before* patching, so that old and new problems do not mix.
 
 ```flashcards
-Command to rebuild the initramfs? | dracut -f.
-Default target for servers? | multi-user.target.
-List units that failed at boot? | systemctl list-units --failed.
-Grow an LV and its filesystem in one command? | lvextend -r -L +SIZE /dev/vg/lv.
-Can XFS shrink? | No, only grow.
-What identifies a multipath device? | Its WWID.
-Show multipath paths and states? | multipath -ll.
-Why use UUIDs in fstab? | /dev/sdX names can change between boots.
-Option so a missing non-essential disk doesn't stop boot? | nofail in fstab.
+What is in the initramfs? | The drivers needed to reach the real root disk.
+What does After= in a unit file guarantee? | Only the order, not that the other unit starts.
+What does RequiresMountsFor prevent? | A program writing into the empty directory before its disk is mounted.
+How do you read the log from before the last restart? | journalctl -b -1, with a persistent journal.
+Order for growing a multipath disk online? | Rescan all paths, resize the map, pvresize, lvextend -r.
+Can XFS shrink? | No.
+What should monitoring count for multipath? | The number of active paths against the expected number.
 ```
 
 ## References
 
-- Red Hat, *RHEL 9: Configuring basic system settings* (systemd, journald): [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/index)
+- Red Hat, *RHEL 9: Managing multipathed volumes*: [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_device_mapper_multipath/managing-multipathed-volumes_configuring-device-mapper-multipath)
 - Red Hat, *RHEL 9: Configuring and managing logical volumes*: [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/index)
-- Red Hat, *RHEL 9: Configuring device mapper multipath*: [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_device_mapper_multipath/index)
 - Red Hat, *RHEL 9: Managing file systems*: [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_file_systems/index)
-- freedesktop.org, *systemd.service* manual: [freedesktop.org](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)
+- freedesktop.org, *systemd.unit*: [freedesktop.org](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html)

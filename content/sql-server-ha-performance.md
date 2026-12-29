@@ -1,7 +1,7 @@
 ---
 title: SQL Server deep dive 2: Always On, performance troubleshooting and interview questions
 group: infra
-summary: Keeping SQL Server available and fast. Availability Groups in depth (commit modes, listener, readable secondaries, failover types, distributed AGs), FCIs compared, a wait-statistics method for performance, Query Store, index and statistics maintenance, licensing traps, and senior interview answers.
+summary: Availability groups and the promise that "synchronous" does not always keep, two queues that tell loss and delay, a method for slow systems that starts with waiting, licences for the second server, and interview answers.
 order: 9.2
 tags: sql server, always on, availability groups, synchronous commit, asynchronous commit, listener, readable secondary, automatic failover, forced failover, fci, distributed ag, wait statistics, pageiolatch, writelog, cxpacket, query store, parameter sniffing, index maintenance, statistics, licensing, interview
 links: sql-server, sql-server-internals, windows-clustering-hybrid-identity, oracle-data-guard, linux-performance, oracle-licensing, bia-dr-strategy, vmware-vsphere
@@ -9,111 +9,131 @@ links: sql-server, sql-server-internals, windows-clustering-hybrid-identity, ora
 
 *Part 2 of the [[sql-server|SQL Server chapter]]. Previous: [[sql-server-internals|storage engine and backups]].*
 
-## 1. Always On Availability Groups
+The first page kept the data safe. This one keeps the service available and fast. The interview part is at the end.
 
-An **Availability Group (AG)** replicates a set of databases from a **primary replica** to up to eight **secondary replicas** by shipping log blocks. It runs on Windows Server Failover Clustering for health and failover ([[windows-clustering-hybrid-identity]]), or on Pacemaker on Linux.
+
+
+## 1. Availability groups
+
+A group of databases has one **primary** and up to **eight secondary** copies. Each server has its own disks. Changes travel as log records. A Windows cluster decides who is primary, and the application connects to a **listener**, a name that follows the primary.
 
 ```mermaid
 flowchart LR
-  APP[Application] --> L[AG listener<br/>virtual name + IP]
-  L --> P[(Primary<br/>Site A)]
-  P -- synchronous commit --> S1[(Secondary 1<br/>Site A, auto failover)]
-  P -- asynchronous commit --> S2[(Secondary 2<br/>DR site, readable)]
+  A[Application] --> L[Listener]
+  L --> P[(Primary<br/>site A)]
+  P -->|synchronous| S[(Secondary<br/>site A)]
+  P -->|asynchronous| D[(Secondary<br/>site B)]
 ```
 
-| Setting | Options | Trade-off |
-|---|---|---|
-| **Availability mode** | **Synchronous commit**: primary waits for the secondary to harden log · **Asynchronous**: doesn't wait | Sync = zero data loss, adds latency; async = for distance |
-| **Failover mode** | **Automatic** (sync replicas only) · **Manual** · **Forced** (possible data loss) | Automatic needs sync and healthy quorum |
-| **Readable secondary** | No · Read-intent only · Yes | Offload reporting and backups; licensing implications |
-| **Listener** | Virtual network name clients connect to | `MultiSubnetFailover=True` in connection strings for fast cross-subnet failover |
+- **Synchronous:** the commit waits until the secondary has written the log. Up to five copies including the primary, since 2019. Automatic failover is possible.
+- **Asynchronous:** the commit does not wait. For distance. A failover can lose data and must be forced by a person.
 
-It's the SQL Server equivalent of Oracle Data Guard: sync vs async is **Maximum Availability vs Maximum Performance**, the listener is the role-based service, forced failover is failover with possible data loss ([[oracle-data-guard]]).
+### The promise with a small print
 
-Health monitoring:
+Many people say: "Synchronous means that we never lose data." Look at what happens when the secondary disappears:
+
+1. For **10 seconds** by default, commits wait.
+2. Then the primary marks it as disconnected **and continues alone**.
+3. If the primary fails now, everything since step 2 is lost.
+
+SQL Server prefers to stay available. If the business prefers "rather stop than lose", set `REQUIRED_SYNCHRONIZED_SECONDARIES_TO_COMMIT = 1`. Then the primary refuses writes without a healthy copy, and you should have two synchronous copies. Oracle offers the same choice under other names: *Maximum Availability* and *Maximum Protection* ([[data-guard-design]]).
+
+### Two queues
 
 ```sql
-SELECT ar.replica_server_name, drs.database_id, drs.synchronization_state_desc,
-       drs.log_send_queue_size, drs.redo_queue_size, drs.last_commit_time
+SELECT ar.replica_server_name, drs.synchronization_state_desc,
+       drs.log_send_queue_size AS not_sent_kb,
+       drs.redo_queue_size     AS not_applied_kb, drs.redo_rate
 FROM sys.dm_hadr_database_replica_states drs
 JOIN sys.availability_replicas ar ON drs.replica_id = ar.replica_id;
 ```
 
-**Log send queue** is data not yet sent (your potential data loss for async); **redo queue** is data received but not yet applied (your failover time).
+- **Not sent** is what you would *lose*.
+- **Not applied** is how long you would *wait*. An example: 6,000,000 KB with a rate of 50,000 KB/s means **2 minutes** before the database opens after a failover.
 
-Variants: **Basic AGs** (Standard Edition, one database, two replicas), **contained AGs** (logins and jobs replicate with the AG, SQL Server 2022), **distributed AGs** (an AG of AGs across clusters, used for migrations and multi-region).
+::: remember Send is loss, redo is delay
+Two different numbers, two different alarms.
+:::
 
-### FCI vs AG
+### What is not copied
 
-| | Failover Cluster Instance | Availability Group |
+Logins, jobs and linked servers do not belong to a database, and stay behind. **Contained availability groups** (2022) take logins and jobs with them. Otherwise, compare both servers with a script every week. And in the connection string, `MultiSubnetFailover=True` makes clients find the new address quickly.
+
+### Which form?
+
+| | Cluster instance (FCI) | Availability group |
 |---|---|---|
-| Storage | Shared (SAN, S2D) | Each replica has its own |
-| Protects against | Server failure | Server, storage and site failure |
-| Unit | Whole instance (logins, jobs included) | Set of databases |
-| Readable copies | No | Yes |
+| Disks | One shared set | Each has its own |
+| Protects against loss of storage | No | Yes |
+| Moves | The whole instance with logins | Selected databases |
+| Second copy for reading | No | Yes, Enterprise Edition |
+| Standard Edition | Two nodes | *Basic* form: one database, two copies |
 
-## 2. A method for performance problems: waits first
+An FCI is still a good answer for many small databases with good storage. It is simpler and needs less space.
 
-When a query or server is slow, SQL Server records **what threads waited for**. Start there rather than guessing.
+## 2. Slow: ask what it waits for
 
-```sql
-SELECT TOP 10 wait_type, wait_time_ms/1000.0 AS wait_s,
-       100.0*wait_time_ms/SUM(wait_time_ms) OVER() AS pct
-FROM sys.dm_os_wait_stats
-WHERE wait_type NOT LIKE 'SLEEP%' AND wait_type NOT IN ('BROKER_TASK_STOP','XE_TIMER_EVENT','LAZYWRITER_SLEEP')
-ORDER BY wait_time_ms DESC;
-```
+A query either works or waits. SQL Server counts every wait. So begin there and not with adding processors.
 
-| Top wait | Usually means | Look at |
+| Wait | Usually means | Look at |
 |---|---|---|
-| `PAGEIOLATCH_*` | Reading data pages from disk | Storage latency, missing indexes, memory pressure ([[linux-performance]] for the same thinking) |
-| `WRITELOG` | Log flush latency | Log disk latency; sync AG replica latency |
-| `CXPACKET` / `CXCONSUMER` | Parallelism | MAXDOP and cost threshold for parallelism (raise the default 5) |
-| `LCK_M_*` | Blocking | Long transactions, isolation level, indexing |
-| `SOS_SCHEDULER_YIELD` | CPU pressure | Expensive queries, plan regressions |
-| `HADR_SYNC_COMMIT` | Waiting for sync secondary | Network and secondary disk latency |
+| `PAGEIOLATCH_*` | Reading from disk | First *why so much is read*: a missing index? Then the disk |
+| `WRITELOG` | Writing the log | Delay of the log disk, many tiny commits |
+| `HADR_SYNC_COMMIT` | Waiting for the synchronous copy | Network, log disk on the other side |
+| `LCK_*` | Somebody holds a lock | The head of the chain |
+| `CXPACKET` | Parallel work | Often normal. Look at `MAXDOP` and cost threshold |
+| `RESOURCE_SEMAPHORE` | No memory for sorting | Bad estimates, too large requests |
 
-Then find the queries responsible with **Query Store** (on by default for new databases since SQL Server 2022): top resource consumers, and **plan regressions** where a new plan is slower; you can **force** the previous good plan. **Parameter sniffing** (a plan compiled for one parameter value used for very different ones) is a frequent cause; Parameter Sensitive Plan optimisation in SQL Server 2022 helps.
+The counters begin at the last start of the server. A value over 200 days says little about this morning. Take them twice, 60 seconds apart, and compare.
 
-Maintenance: update **statistics** regularly (stale stats cause bad plans); rebuild or reorganise fragmented indexes based on measured benefit rather than blindly every night.
+Then use **Query Store** to find the statement. It keeps plans and times over weeks, so you can see: *this query took 40 ms until Tuesday and 9 seconds since then, with a new plan.* You can force the old plan with one click and look for the reason in peace.
 
-## 3. On virtualisation and storage
+**A typical reason: parameter sniffing.** The first call after a restart asks for a customer with 3 orders, and SQL Server chooses a plan for few rows. The next one asks for a customer with 2 million orders and gets the same plan. Users say: "It is slow only for some customers, and only sometimes." Since 2022, SQL Server can keep several plans for such cases.
 
-- Separate volumes (or at least separate virtual disks) for data, log and tempdb; log needs low write latency.
-- On vSphere, avoid CPU overcommit for production SQL; reserve memory if ballooning is a risk; use paravirtual SCSI adapters ([[vmware-vsphere]]).
-- Format data volumes with 64 KB allocation units on Windows.
+**On statistics and indexes.** Old statistics lead to bad plans, so update them often. Rebuilding all indexes every night was right for old disks. On modern storage it mainly fills the log and slows down the copies. Measure if anybody benefits.
 
-## 4. Licensing traps
+## 3. On virtual servers
 
-SQL Server is licensed **per core** (minimum four per VM or physical processor) or server + CAL. Points that cost money in audits: **readable or backup-performing secondaries** need licences unless covered by Software Assurance benefits for passive replicas; licensing all physical cores of a host allows unlimited VMs only with SA. Read the current Microsoft licensing guide, as with Oracle ([[oracle-licensing]]).
+- No overcommitment of processors for important databases, and a memory reservation ([[vsphere-design-operations]]).
+- Separate virtual disks for data, log and tempdb, with 64 KB units.
+- A snapshot of a busy database server can freeze it for seconds, and the cluster believes that it is dead. Coordinate the backup product with the cluster's timeouts.
 
-## 5. Senior interview questions, with answers
+## 4. Licences for the second server
 
-**"Design SQL Server HA/DR with RPO zero locally and 15 minutes across regions."**
-AG with two synchronous replicas in the primary site for automatic failover (RPO 0, RTO seconds), one asynchronous replica in the DR site (RPO = log send queue, seconds normally), listener with MultiSubnetFailover, cloud or third-site witness, plus log backups every 15 minutes to immutable storage for corruption and ransomware. Validate with failover tests and measure against the BIA ([[bia-dr-strategy]]).
+SQL Server is licensed by core, with at least four per virtual machine. With **Software Assurance** or a subscription, each licensed server may have **passive** copies without extra licences: one for high availability, one for disaster recovery, and one for disaster recovery in Azure.
 
-**"The transaction log disk is full at 2 a.m. What do you do?"**
-Check `log_reuse_wait_desc`. If LOG_BACKUP: run a log backup now (or add a second log file on another volume temporarily). If ACTIVE_TRANSACTION: find and resolve the open transaction with the application owner. If AVAILABILITY_REPLICA: fix or, as a last resort, remove the lagging replica. Never switch to SIMPLE in a panic without understanding you break the log chain; if you must, take a full backup immediately after. Then problem management: log size, backup schedule, alerting.
+*Passive* means that it serves no users. As soon as a report reads from it, it is active and needs licences. **Without Software Assurance, there is no free passive copy at all.** Somebody who connects a reporting tool to the "free" secondary has just bought a server. Tell the reporting team.
 
-**"Users say the system is slow since this morning."**
-Compare current waits and Query Store to the baseline; check for a plan regression after statistics updates or deployments; check blocking chains (`sys.dm_exec_requests` with `blocking_session_id`); correlate with storage and host metrics. Fix the cause, then add the signal to monitoring.
+Limits of Standard Edition: 24 cores and 128 GB up to version 2022, and **32 cores and 256 GB in 2025** ([[sql-server]]). Old advice about "Enterprise because of memory" may no longer be true.
+
+## 5. Interview questions, with answers
+
+**"Design for zero loss locally and 15 minutes at the other site."**
+*Short:* two synchronous copies at site A, one asynchronous at site B, witness at a third place, log backups every 15 minutes to storage that cannot be changed. *Full:* explain the 10 seconds, and ask if the business wants to stop or to continue without protection. Explain that copies repeat a deletion, so backups remain. Test twice a year. *Trap:* promising zero loss without mentioning the small print.
+
+**"02:00, the log disk is full."**
+*Short:* ask why it cannot be reused, then act. *Full:* `LOG_BACKUP`: make one. `ACTIVE_TRANSACTION`: find the owner. Copy behind: repair it, or remove it from the group and build it again tomorrow. If nothing helps quickly, add a second log file on another disk, to win time. *Trap:* switching to the simple model. It breaks the chain, and until the next full or differential backup you cannot restore to a point in time. *Next question:* what happens tomorrow? An alarm at 70%, and a problem record ([[itil-incident-problem-change]]).
+
+**"Slow since this morning."**
+*Short:* what changed, and what does it wait for? *Full:* two measurements of waits, blocking chain, Query Store for new plans, then the server and storage. *Trap:* restarting. It removes the evidence, empties the cache, and sometimes helps by accident, because plans are new. Then it returns.
+
+**"Oracle Data Guard or SQL Server availability groups?"**
+*Full:* the same principle: send the log, apply it there. Data Guard copies the whole database. An availability group copies selected databases of an instance. Data Guard needs no cluster and can use an observer. A group normally uses a Windows cluster with votes. In both, the difficult part is not the technology. It is deciding who may give the order to switch ([[oracle-data-guard]]).
 
 ```flashcards
-Max secondaries in an AG (2019+)? | Eight.
-Which replicas can fail over automatically? | Synchronous-commit replicas.
-Log send queue vs redo queue? | Send queue = potential data loss; redo queue = failover time.
-Connection string flag for multi-subnet listeners? | MultiSubnetFailover=True.
-FCI vs AG storage? | FCI shared storage; AG each replica has its own.
-Top wait WRITELOG means? | Log flush latency (log disk or sync replica).
-Tool to find and fix plan regressions? | Query Store (force the good plan).
-Never do in a log-full panic? | Switch to SIMPLE without a full backup afterwards (breaks the chain).
+What happens when a synchronous secondary is gone for more than 10 seconds? | The primary continues alone, and later changes are unprotected.
+Which setting makes the primary refuse writes instead? | REQUIRED_SYNCHRONIZED_SECONDARIES_TO_COMMIT.
+Which queue is loss and which is delay? | Send queue is loss, redo queue is delay.
+Why compare waits over 60 seconds? | The counters add up since the last start.
+Slow only for some customers, sometimes? | Parameter sniffing: one plan for very different values.
+When does a passive copy need licences? | When it serves users, or when there is no Software Assurance.
+Why not restart a slow server at once? | It destroys the evidence and may hide a plan problem.
 ```
 
 ## References
 
-- Microsoft Learn, *What is an Always On availability group?*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/overview-of-always-on-availability-groups-sql-server)
-- Microsoft Learn, *Availability modes (Always On availability groups)*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/availability-modes-always-on-availability-groups)
-- Microsoft Learn, *sys.dm_os_wait_stats*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-os-wait-stats-transact-sql)
-- Microsoft Learn, *Monitor performance by using the Query Store*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store)
-- Microsoft, *SQL Server licensing guide*: [microsoft.com](https://www.microsoft.com/en-us/licensing/product-licensing/sql-server)
-- VMware/Broadcom, *Architecting Microsoft SQL Server on VMware vSphere* best practices guide: [vmware.com](https://www.vmware.com/docs/sql-server-on-vmware-best-practices-guide)
+- Microsoft, *What is an Always On availability group?*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/overview-of-always-on-availability-groups-sql-server)
+- Microsoft, *Availability modes*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/availability-modes-always-on-availability-groups)
+- Microsoft, *Query Store*: [learn.microsoft.com](https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store)
+- Microsoft, *Licensing guidance for SQL Server*: [microsoft.com](https://www.microsoft.com/licensing/guidance/SQL)
+- Broadcom, *Architecting Microsoft SQL Server on VMware vSphere*: [vmware.com](https://www.vmware.com/docs/sql-server-on-vmware-best-practices-guide)
