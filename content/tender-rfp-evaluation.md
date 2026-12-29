@@ -4,8 +4,10 @@ group: practice
 summary: A tender from first question to signed contract. Requirements that can be tested, a fully worked scoring example, the flaw in relative price scoring, and the EU rules including the 2026 reform proposal.
 order: 17
 tags: tender, rfp, rfi, rfq, procurement, evaluation criteria, weighted scoring, meat, tco, negotiation, eu procurement directive, lou
-links: procurement-vendor-management, oracle-licensing, risk-management, sla-slo-kpi, project-nonerp-platform, nis2-dora-compliance
+links: tender-in-practice, procurement-vendor-management, oracle-licensing, risk-management, sla-slo-kpi, project-nonerp-platform, nis2-dora-compliance
 ---
+
+*This page is the overview. A deep dive follows: [[tender-in-practice|writing the document, evaluating, defending the decision]].*
 
 A tender is a structured way to make a decision that others can check. If a losing bidder, an auditor or your successor asks why vendor B won, the file should answer without you in the room.
 

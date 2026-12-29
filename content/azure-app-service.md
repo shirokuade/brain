@@ -4,8 +4,10 @@ group: cloud
 summary: Running business applications on App Service: what a plan really shares, how a slot swap works step by step, the port limit behind mysterious timeouts, zones, secrets, and a method for "the site is slow".
 order: 2
 tags: azure app service, paas, deployment slots, autoscale, managed identity, vnet integration, private endpoint, application insights, dotnet, azure devops
-links: era-ai-platform, azure-architecture, sql-server, cross-tenant-migration, itil4-service-management
+links: app-service-release, era-ai-platform, azure-architecture, sql-server, cross-tenant-migration, itil4-service-management
 ---
+
+*This page is the overview. A deep dive follows: [[app-service-release|a safe .NET release and a wrong swap]].*
 
 The finance and procurement applications my team delivers use **Azure App Service**, **.NET**, **SQL Server**, **Entra ID** and **Azure DevOps** ([[era-ai-platform]]). For someone who built server platforms, App Service is a pleasure and a small loss of control. This page is about knowing what you still control.
 

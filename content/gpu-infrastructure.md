@@ -4,8 +4,10 @@ group: cloud
 summary: GPUs for people who know servers. Memory decides what fits, bandwidth decides how fast it writes, and power decides where it can stand. Sharing, networks, and a sizing method with numbers.
 order: 11
 tags: gpu, nvidia, h100, a100, l40s, hbm, nvlink, infiniband, roce, mig, kubernetes, gpu operator, power, cooling, sizing
-links: ai-platform-architecture, llm-serving-vllm, kubernetes, gpu-cuda-raytracer, capacity-planning, era-ai-platform, edge-ai-vss
+links: gpu-server-operations, ai-platform-architecture, llm-serving-vllm, kubernetes, gpu-cuda-raytracer, capacity-planning, era-ai-platform, edge-ai-vss
 ---
+
+*This page is the overview. A deep dive follows: [[gpu-server-operations|from the purchase order to the first failure]].*
 
 Someone who has sized storage and virtual machines already knows most of what GPU planning requires: capacity, contention, redundancy and cost. What differs is that three limits arrive in a fixed order. First **memory**, then **memory bandwidth**, then **power and cooling**. Computing speed, the number on the box, is often the last to matter for serving language models.
 

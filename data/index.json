@@ -312,6 +312,31 @@
    "text": " Part 2 of the splunk observability monitoring chapter . Previous splunk in practice Splunk in practice . A monitoring system is easy to judge. Go to the team at nine in the morning and ask what do you do when an alert comes in? If somebody laughs, you know enough. This page shows how it gets that far and how to come back. It describes typical practice, and the cases are invented. 1. The arithmetic of crying wolf You watch 1,000 servers, each checked every five minutes. The check is excellent it is wrong only once in 10,000 times. Of 30 alerts, one is real. After two weeks the team has learnt, quite correctly, that alerts mean nothing. This isn't carelessness. It is statistics, the same effect that spoils medical tests for rare diseases, and camera alarms edge ai vss . The cheapest cure alert only when two checks in a row fail. The price is five minutes. For almost every disk, fan or certificate that is a splendid trade. For the payment service it isn't, and there you measure more often instead. The calculation assumes that errors are independent. A busy network makes several checks fail together, so reality is a little worse. 2. Four questions for every alert Only the last box may ring at night. In a normal company that is perhaps a dozen kinds of alert, and not three hundred. \"And count it\" isn't a detail. A script that restarts a service every night hides a fault. If it runs more than three times a week, it becomes a problem ticket itil incident problem change . 3. Better than \"above 90%\" Weak alert Better Why Disk above 90% Full in less than 4 days at the present rate 10% of 20 TB is a lot; 10% of 50 GB isn't Processor above 95% Response time above the target A busy processor is what you paid for Service stopped The function fails a test login, a test order Services can run and do nothing Any error in the log More errors than usual at this hour One error is noise Backup failed No good backup for 26 hours Also catches the backup that never started The last line is the most valuable of all. \"Failed\" needs a program that is still able to report. Absence of success needs nothing from the broken side. The same idea protects certificates, replication and log collection splunk in practice . Against flickering let the alert begin at 90% and end only at 80%. Otherwise a value that moves between 89 and 91 produces forty messages in an hour. In Prometheus, the disk that will be full looks like this The second condition keeps it calm when a large disk, almost empty, happens to grow for six hours. 4. One failure, one message A core switch fails. 400 servers behind it can't be reached. The system sends 401 messages, and the important one is number 212. Dependencies. Tell the tool what stands behind what. If the switch is down, the servers behind it are unknown , and not down . SolarWinds, PRTG and SCOM can all do this. It must be maintained, and nobody likes doing it. Grouping. Combine messages from the same place within, for example, 30 seconds. Maintenance. Planned work silences its own alerts, with an end time . An alert that was silenced \"until later\" is one of the usual findings after a large incident. And add the most useful line of all what was changed in the last two hours? If your change calendar can be read by a program, attach it to every severe alert. Very often the cause is standing right there. 5. What it should say at three in the morning ~~CRITICAL SRV APP 0417 HTTP check failed code 2 ~~ Invoices can't be created all users, since 02 51 Test order fails with a database timeout. The database itself answers. Last change firewall rule set, 02 45, by Rahmat. First step runbook \"Invoice, database timeout\". If it isn't clear by 03 20, call the database on call. Who is affected, since when, what is known, what to do first, and when to ask for help. A half asleep person reads the first line only. So the first line belongs to the user's problem and not to the server's name. A runbook is useful if a colleague from another team can"
   },
   {
+   "slug": "app-service-release",
+   "title": "Azure App Service deep dive: a safe .NET release, a wrong swap, and the bill",
+   "group": "cloud",
+   "summary": "One small change to a finance application, from the pull request to production. A pipeline without passwords, a database change that old and new code both survive, a slot swap that sent invoices to the test database, health checks, connection limits, and seven interview questions.",
+   "years": "",
+   "order": 2.2,
+   "tags": [
+    "azure app service",
+    ".net",
+    "azure devops",
+    "azure pipelines",
+    "deployment slots",
+    "slot swap",
+    "ef core migrations",
+    "managed identity",
+    "workload identity federation",
+    "health check",
+    "connection pool",
+    "scaling",
+    "interview questions"
+   ],
+   "words": 2338,
+   "text": " A deep dive that continues azure app service Azure App Service . I led a team that delivered finance and procurement applications with .NET, Azure DevOps, App Service, SQL Server and Entra ID. This page describes how a release on that kind of platform should run. The incident and the figures are invented, and the technical rules come from Microsoft's documentation. The change an invoice gets a new field, \"cost centre\". One column, one input box. What can go wrong? 1. The path of a release Build once. The file that was tested is the file that goes to production. If you build again for production, you deploy something that nobody has tested. The core of the pipeline, following Microsoft's example https //learn.microsoft.com/en us/azure/app service/deploy azure pipelines If slotName is missing, the first task deploys to production . This is a good line to look for in a review. Who may do this? The pipeline needs rights in Azure. The old way was a password that lay in Azure DevOps and expired on a Sunday. Microsoft recommends workload identity federation https //learn.microsoft.com/en us/azure/devops/pipelines/library/connect to azure?view=azure devops Azure trusts the identity of the pipeline, and there's no stored secret. Older connections can usually be converted. Three limits belong to it The connection may only reach the resource group of this application, and not the whole subscription. Only the main branch may use it. The approval is attached to the connection or the environment , not written into the pipeline file. Otherwise whoever changes the file can remove the approval. 2. The database is the hard part Code can be swapped back within a minute. A deleted column can't. And during a swap, old and new code run for a while against the same database. So the database must suit both. The method is called expand and contract Release Database Code Can you go back? 1 Add CostCentre , may be empty Writes it if it's there Yes, old code ignores the column 2 Fill in old rows, in small portions Reads it, requires it on screen Yes 3 Make it mandatory Unchanged Only with a database change Three releases for one field sounds slow. But each one is boring, and none needs a night shift. Renaming a column works the same way add the new one, write to both, move the readers, and remove the old one weeks later. How the change gets there It's tempting to let the application update the database when it starts. Microsoft's EF Core guidance https //learn.microsoft.com/en us/ef/core/managing schemas/migrations/applying prefers a separate step for production, for good reasons the application would need the right to change tables permanently, nobody sees the SQL beforehand, and going back is harder. Two ways are suggested Use the script if a database administrator reviews changes, and the bundle if the pipeline does everything. In both cases, use a separate identity that may change tables. The application itself only reads and writes rows. And look at the SQL. A harmless looking change can rebuild a table with 40 million rows and block it for the time sql server internals . 3. The case invoices disappear Tuesday, 14 05. Swap completed, all lights green. 14 20 Finance calls. New invoices can be saved, but nobody finds them afterwards. Old invoices are missing too. First action, 14 24 swap back. No investigation. Swapping the same two slots again restores the state before, and that is exactly what Microsoft describes https //learn.microsoft.com/en us/azure/app service/deploy staging slots for this situation. 14 26 the old invoices are visible again. The analysis starts now, without pressure. What was it? Staging had its own connection string that pointed to the test database. App settings and connection strings move with the code in a swap, unless they're marked as deployment slot setting . This one wasn't marked. For 21 minutes, production wrote into the test database. The repair. 41 invoices are in the test database. The team exports them, compares t"
+  },
+  {
    "slug": "architecture-exercises",
    "title": "Architecture deep dive 2: five design exercises for an interview",
    "group": "practice",
@@ -414,8 +439,8 @@
     "dotnet",
     "azure devops"
    ],
-   "words": 862,
-   "text": " The finance and procurement applications my team delivers use Azure App Service , .NET , SQL Server , Entra ID and Azure DevOps era ai platform . For someone who built server platforms, App Service is a pleasure and a small loss of control. This page is about knowing what you still control. The plan is the server An App Service plan is a set of machines you rent. The apps in it share those machines. Most surprises come from forgetting this Ten apps in one plan share its processor and memory. One memory leak hurts ten. Deployment slots run in the same plan. A load test in staging takes capacity from production. You pay for the plan, not for the app. An empty plan costs the same as a busy one. A common arrangement is one plan per importance and not per app one for critical systems, one for small internal tools, one for test. What happens in a swap Three details from the documentation https //learn.microsoft.com/azure/app service/deploy staging slots decide whether a swap is safe 1. By default any answer counts as warm, even an error 500. Set WEBSITE SWAP WARMUP PING PATH to a real health page and WEBSITE SWAP WARMUP PING STATUSES to 200 , so a broken version stops the swap. 2. Settings travel with the app unless marked as slot settings. Forget to mark the database connection, and production will talk to the test database. 3. The database doesn't swap. Going back is instant only if the old code still works with the new schema. So expand first add the column , release, and contract later remove the old one in another release . Slots need the Standard tier or higher. The mysterious timeout The app is fast. The database is idle. At peak, calls to an external service fail at random. The cause is often SNAT ports . Each instance starts with only 128 outbound ports for connections to the same public address, and a closed one returns after about four minutes https //learn.microsoft.com/azure/app service/troubleshoot intermittent outbound connection errors . Two calls a second is enough. The cure is to reuse connections in .NET, IHttpClientFactory rather than a new HttpClient for every call. For Azure services use private endpoints, which avoid the limit. For large outside traffic add a NAT gateway. Surviving a zone Zone redundancy is available on Premium v2 to v4 plans with at least two instances . Traffic moves away from a failed zone by itself. However, Azure doesn't guarantee new instances during the failure reliability guide https //learn.microsoft.com/azure/reliability/reliability app service . So the question is whether the remaining ones can carry the load. If the application needs three instances at month end, spread over three zones, run five losing one zone then takes at most two. Secrets and the network A managed identity is an account the app receives from Azure, with no password to store or to leak. Direction is what people mix up in the network part. VNet integration is for traffic out of the app. A private endpoint is for traffic in. An internal finance system usually needs both. \"The site is slow\" a method 1. All pages or one? Look at response time per operation in Application Insights, at the 95th percentile and not the average. 2. Ours or theirs? The dependency view separates our code from the database and external calls. 3. Resource or wait? High processor means code. Low processor with slow answers means waiting locks, connection pools, ports. 4. Since when? Compare with the last release. If they match, swap back first and investigate afterwards. remember Slot, health, swap, and back A release is safe when the way back is tested too, and the database is what usually blocks it. References Microsoft, Set up staging environments learn.microsoft.com https //learn.microsoft.com/azure/app service/deploy staging slots Microsoft, Reliability in Azure App Service learn.microsoft.com https //learn.microsoft.com/azure/reliability/reliability app service Microsoft, Troubleshoot intermittent outbound connection errors learn.micr"
+   "words": 879,
+   "text": " This page is the overview. A deep dive follows app service release a safe .NET release and a wrong swap . The finance and procurement applications my team delivers use Azure App Service , .NET , SQL Server , Entra ID and Azure DevOps era ai platform . For someone who built server platforms, App Service is a pleasure and a small loss of control. This page is about knowing what you still control. The plan is the server An App Service plan is a set of machines you rent. The apps in it share those machines. Most surprises come from forgetting this Ten apps in one plan share its processor and memory. One memory leak hurts ten. Deployment slots run in the same plan. A load test in staging takes capacity from production. You pay for the plan, not for the app. An empty plan costs the same as a busy one. A common arrangement is one plan per importance and not per app one for critical systems, one for small internal tools, one for test. What happens in a swap Three details from the documentation https //learn.microsoft.com/azure/app service/deploy staging slots decide whether a swap is safe 1. By default any answer counts as warm, even an error 500. Set WEBSITE SWAP WARMUP PING PATH to a real health page and WEBSITE SWAP WARMUP PING STATUSES to 200 , so a broken version stops the swap. 2. Settings travel with the app unless marked as slot settings. Forget to mark the database connection, and production will talk to the test database. 3. The database doesn't swap. Going back is instant only if the old code still works with the new schema. So expand first add the column , release, and contract later remove the old one in another release . Slots need the Standard tier or higher. The mysterious timeout The app is fast. The database is idle. At peak, calls to an external service fail at random. The cause is often SNAT ports . Each instance starts with only 128 outbound ports for connections to the same public address, and a closed one returns after about four minutes https //learn.microsoft.com/azure/app service/troubleshoot intermittent outbound connection errors . Two calls a second is enough. The cure is to reuse connections in .NET, IHttpClientFactory rather than a new HttpClient for every call. For Azure services use private endpoints, which avoid the limit. For large outside traffic add a NAT gateway. Surviving a zone Zone redundancy is available on Premium v2 to v4 plans with at least two instances . Traffic moves away from a failed zone by itself. However, Azure doesn't guarantee new instances during the failure reliability guide https //learn.microsoft.com/azure/reliability/reliability app service . So the question is whether the remaining ones can carry the load. If the application needs three instances at month end, spread over three zones, run five losing one zone then takes at most two. Secrets and the network A managed identity is an account the app receives from Azure, with no password to store or to leak. Direction is what people mix up in the network part. VNet integration is for traffic out of the app. A private endpoint is for traffic in. An internal finance system usually needs both. \"The site is slow\" a method 1. All pages or one? Look at response time per operation in Application Insights, at the 95th percentile and not the average. 2. Ours or theirs? The dependency view separates our code from the database and external calls. 3. Resource or wait? High processor means code. Low processor with slow answers means waiting locks, connection pools, ports. 4. Since when? Compare with the last release. If they match, swap back first and investigate afterwards. remember Slot, health, swap, and back A release is safe when the way back is tested too, and the database is what usually blocks it. References Microsoft, Set up staging environments learn.microsoft.com https //learn.microsoft.com/azure/app service/deploy staging slots Microsoft, Reliability in Azure App Service learn.microsoft.com https //learn.microsoft.com/azure/reli"
   },
   {
    "slug": "azure-architecture",
@@ -1447,8 +1472,35 @@
     "cooling",
     "sizing"
    ],
-   "words": 1160,
-   "text": " Someone who has sized storage and virtual machines already knows most of what GPU planning requires capacity, contention, redundancy and cost. What differs is that three limits arrive in a fixed order. First memory , then memory bandwidth , then power and cooling . Computing speed, the number on the box, is often the last to matter for serving language models. I run a proof of concept for an on premises AI platform era ai platform , and at KTH I optimised a ray tracer in CUDA gpu cuda raytracer . The figures below are public specifications and worked examples, not our configuration. 1. Memory decides what fits Weights = parameters × bytes per parameter. Model size 16 bit 8 bit 4 bit 8 billion 16 GB 8 GB 4 GB 32 billion 64 GB 32 GB 16 GB 70 billion 140 GB 70 GB 35 GB The rest of the memory holds the conversations in progress, the KV cache . A model that fills the card completely can serve nobody. llm serving vllm shows how to calculate the number of users. 2. Bandwidth decides how fast it writes To produce one token, the GPU reads practically all the weights once. This gives an upper limit for a single conversation tokens per second ≤ memory bandwidth ÷ size of the weights For a 32 billion parameter model in 8 bits, about 33 GB GPU Memory Bandwidth Limit for one conversation L40S 48 GB 0.86 TB/s 26 tokens/s RTX PRO 6000 Blackwell Server 96 GB 1.6 TB/s 48 tokens/s H100 SXM 80 GB 3.35 TB/s 101 tokens/s B200 180 GB 7.7 TB/s 233 tokens/s Real results are lower. People read at roughly 5 to 10 tokens per second, so every card here is fast enough for one reader. The faster ones matter because they serve many readers at once. Models that activate only part of their weights for each token mixture of experts move this limit considerably. remember Memory fits, bandwidth flows, power permits Fits? Weights and conversations in memory. Flows? Bandwidth divided by weights. Permitted? Kilowatts and cooling at the rack. 3. Power decides where it can stand An 8 GPU server draws from about 10 kW in the H100 generation to more than 14 kW in the B200 generation. Many existing server rooms were planned for 5 to 10 kW per rack . One such server can use the entire budget of a rack and leave the rest empty. Full racks sold as one system go much further. Public documents put NVIDIA's liquid cooled GB300 NVL72 near 140 kW and the newer Vera Rubin NVL72, which started shipping in 2026, above 200 kW. Those do not belong in a renovated office server room. Nearly all of this power becomes heat. A server at 14 kW running all year uses 14 × 8,760 ≈ 123,000 kWh. With an overhead factor of 1.4 for cooling and losses, that is about 172,000 kWh . Ask the facilities team before you ask the vendor. Connections Keep a model inside one server whenever possible. Splitting it over GPUs means that they exchange data for every token, and the network between servers is much slower than NVLink. Not every server card has NVLink the L40S and the RTX PRO 6000 communicate over PCIe. For serving , storage matters mainly at start up. Loading 70 GB at 2 GB/s takes 35 seconds, and at 200 MB/s nearly 6 minutes. That delay is part of your recovery time. For training , storage and network become central designs of their own. Sharing a GPU Method Separation Suits Whole GPU Complete Large models MIG Hardware slices with their own memory up to 7 on H100, up to 4 on RTX PRO 6000 Blackwell Several small models with predictable speed Time slicing None. One user can exhaust the memory of all Development One model shared by many users By the serving software Most language model platforms The last line is often overlooked. Ten teams with ten copies of a similar model waste nine sets of weights. One shared model behind a gateway with quotas serves them better ai platform architecture . On Kubernetes, the NVIDIA GPU Operator installs the driver, the device plug in and monitoring. A pod then asks for nvidia.com/gpu 1 . Kubernetes counts whole devices and does not know how much memory a model nee"
+   "words": 1177,
+   "text": " This page is the overview. A deep dive follows gpu server operations from the purchase order to the first failure . Someone who has sized storage and virtual machines already knows most of what GPU planning requires capacity, contention, redundancy and cost. What differs is that three limits arrive in a fixed order. First memory , then memory bandwidth , then power and cooling . Computing speed, the number on the box, is often the last to matter for serving language models. I run a proof of concept for an on premises AI platform era ai platform , and at KTH I optimised a ray tracer in CUDA gpu cuda raytracer . The figures below are public specifications and worked examples, not our configuration. 1. Memory decides what fits Weights = parameters × bytes per parameter. Model size 16 bit 8 bit 4 bit 8 billion 16 GB 8 GB 4 GB 32 billion 64 GB 32 GB 16 GB 70 billion 140 GB 70 GB 35 GB The rest of the memory holds the conversations in progress, the KV cache . A model that fills the card completely can serve nobody. llm serving vllm shows how to calculate the number of users. 2. Bandwidth decides how fast it writes To produce one token, the GPU reads practically all the weights once. This gives an upper limit for a single conversation tokens per second ≤ memory bandwidth ÷ size of the weights For a 32 billion parameter model in 8 bits, about 33 GB GPU Memory Bandwidth Limit for one conversation L40S 48 GB 0.86 TB/s 26 tokens/s RTX PRO 6000 Blackwell Server 96 GB 1.6 TB/s 48 tokens/s H100 SXM 80 GB 3.35 TB/s 101 tokens/s B200 180 GB 7.7 TB/s 233 tokens/s Real results are lower. People read at roughly 5 to 10 tokens per second, so every card here is fast enough for one reader. The faster ones matter because they serve many readers at once. Models that activate only part of their weights for each token mixture of experts move this limit considerably. remember Memory fits, bandwidth flows, power permits Fits? Weights and conversations in memory. Flows? Bandwidth divided by weights. Permitted? Kilowatts and cooling at the rack. 3. Power decides where it can stand An 8 GPU server draws from about 10 kW in the H100 generation to more than 14 kW in the B200 generation. Many existing server rooms were planned for 5 to 10 kW per rack . One such server can use the entire budget of a rack and leave the rest empty. Full racks sold as one system go much further. Public documents put NVIDIA's liquid cooled GB300 NVL72 near 140 kW and the newer Vera Rubin NVL72, which started shipping in 2026, above 200 kW. Those do not belong in a renovated office server room. Nearly all of this power becomes heat. A server at 14 kW running all year uses 14 × 8,760 ≈ 123,000 kWh. With an overhead factor of 1.4 for cooling and losses, that is about 172,000 kWh . Ask the facilities team before you ask the vendor. Connections Keep a model inside one server whenever possible. Splitting it over GPUs means that they exchange data for every token, and the network between servers is much slower than NVLink. Not every server card has NVLink the L40S and the RTX PRO 6000 communicate over PCIe. For serving , storage matters mainly at start up. Loading 70 GB at 2 GB/s takes 35 seconds, and at 200 MB/s nearly 6 minutes. That delay is part of your recovery time. For training , storage and network become central designs of their own. Sharing a GPU Method Separation Suits Whole GPU Complete Large models MIG Hardware slices with their own memory up to 7 on H100, up to 4 on RTX PRO 6000 Blackwell Several small models with predictable speed Time slicing None. One user can exhaust the memory of all Development One model shared by many users By the serving software Most language model platforms The last line is often overlooked. Ten teams with ten copies of a similar model waste nine sets of weights. One shared model behind a gateway with quotas serves them better ai platform architecture . On Kubernetes, the NVIDIA GPU Operator installs the driver, the device plug in and monitoring. "
+  },
+  {
+   "slug": "gpu-server-operations",
+   "title": "GPU servers deep dive: from the purchase order to the first failure",
+   "group": "cloud",
+   "summary": "What to clarify before a GPU server is ordered, what it does to a normal rack, how to test it before you sign, which driver to choose, how to read an Xid error at three in the morning, how often GPUs fail, sharing them fairly, and seven interview questions.",
+   "years": "",
+   "order": 11.1,
+   "tags": [
+    "gpu",
+    "nvidia",
+    "xid",
+    "dcgm",
+    "acceptance test",
+    "driver lifecycle",
+    "cuda",
+    "power",
+    "cooling",
+    "ecc",
+    "nvlink",
+    "dynamic resource allocation",
+    "kubernetes",
+    "operations",
+    "interview questions"
+   ],
+   "words": 2374,
+   "text": " A deep dive that continues gpu infrastructure GPU infrastructure . The gpu infrastructure overview explains how many GPUs a model needs. This page begins with the order a GPU server is also a server, but it breaks several habits of a normal data centre. I've built an on premises proof of concept for language models with vLLM, and wrote CUDA code during my studies gpu cuda raytracer . The case below is invented, with an example server of eight GPUs. 1. Before the order electricity, heat, weight NVIDIA's H200 NVL, a card for ordinary air cooled servers, takes up to 600 watts https //developer.nvidia.com/blog/deploying nvidia h200 nvl at scale with new enterprise reference architecture . For eight of them A rack planned for 10 kW takes one such server, and the rest stays empty. In a normal purchase, you ask \"how many height units?\". Here you ask \"how many kilowatts?\". Go through this list with the people from the building before the order Question Why How many kW may this rack take, on one feed alone? If feed A fails, feed B carries everything Which plugs and which phases? Power supplies for this class often need other sockets than the rest of the rack How many kW of heat can the cooling remove at this spot ? The room average doesn't help the hot corner How loud and how heavy is it? Lifting equipment, floor load, hearing protection Which way does the air flow? One device blowing the wrong way heats its neighbour Every watt becomes heat. 7 kW is like four electric heaters in a cupboard, day and night. Electricity costs , if the server runs at 60% of its maximum on average, the building adds 40% for cooling and losses, and a kWh costs €0.12 Compared with the purchase price, that's little. The rack and the cooling are the real limits, not the electricity bill. 2. What belongs in the order The whole server from one manufacturer , as a tested combination. Cards bought separately save money until the first fault. Then each side points to the other. How fast is a GPU replaced? \"Next business day\" for the server doesn't automatically include the card. Ask for it in writing. Who keeps defective memory? GPU memory loses its content without power, but the disks don't. Licences. Some functions, such as sharing a GPU between virtual machines, need separate software licences. Delivery date with consequences , and what happens if a newer model appears before delivery. An acceptance test , described in the contract. That's the next section. 3. Test before you sign A server that starts isn't a server that works. GPU faults often appear only when it's hot. Four steps, two days 1. Count. Eight GPUs, the right memory, full link speed to the board, and the links between the GPUs A card that isn't seated properly often works at half the width. Nobody notices, except that loading a model takes twice as long. 2. Diagnose. NVIDIA's DCGM has a test with four levels. The documented times https //docs.nvidia.com/datacenter/dcgm/latest/user guide/dcgm diagnostics.html are for the Hopper generation with eight GPUs Command Time Use dcgmi diag r 1 Seconds Before each job dcgmi diag r 2 Up to 10.5 minutes After an error dcgmi diag r 3 Up to 35 minutes After a repair dcgmi diag r 4 Up to 2¼ hours At acceptance 3. Heat up. Full load for 24 hours. Watch temperature, clock speed and errors. If the clock speed falls while the temperature is at its limit, the cooling is too weak at this spot . It's better to learn this now than in July. 4. Your own model. Run the model you'll really use, with a fixed set of requests. Write down requests per second, time to the first word, power and temperature. This sheet of paper is the most valuable result of the two days. When somebody says in a year that \"it used to be faster\", you can repeat the test. 4. Drivers not the newest, the longest On an ordinary server, the driver is a detail. Here it's a contract between three parties the card needs at least a certain version, the CUDA software in your containers does too, and the oper"
   },
   {
    "slug": "how-to-use",
@@ -3157,6 +3209,32 @@
    "text": " Part 2 of the sap infrastructure SAP chapter . Previous sap ha dr high availability and recovery . Next s4hana hana infrastructure S/4HANA and HANA . A cutover is a short event with a long preparation. When it goes well, it is dull, and that is the aim. I managed a migration of ERP and non ERP systems to a new data center, with about 300 engineers and more than 2,000 users at go live project erp migration . The runbook here is the general structure used for such moves of SAP on Oracle, with invented times. It is not our original document. gap Interview the copy of me Actual downtime window and how it compared to the rehearsal. How many mock cutovers did we run? What did the first one reveal? Hardest interface or partner during cutover? Was a rollback ever close? What were our go/no go criteria? 1. The weeks before Weeks before Work Reason 12 to 8 List every interface , job chain, printer, certificate and fixed address These cause most surprises 8 New platform ready, and its speed compared with the old one A slower new site is a failed project 6 Continuous copy of database and files is running At cutover, only the last seconds move 6 to 2 Rehearsals with a stopwatch, at least one complete Produces the real runbook 4 Partners informed. They add the new addresses Banks may need weeks 2 Shorter lifetime for names DNS , change freeze Clients forget the old address faster 1 Criteria for go and no go signed, test scripts and rota ready At 03 00, nobody should have to invent a criterion How to find interfaces that nobody remembers. Documentation shows perhaps two thirds. The rest appears in the network record all connections to the SAP servers for one complete month, because some run only at month end. Then ask the owner of each unknown address. remember Nothing for the first time On cutover night, no step is done for the first time, no command is typed from memory, and no decision lacks an owner. 2. The night From 20 00 to 02 15, that is 6 hours and 15 minutes. The database needs 20 minutes of it. Stop, and leave nothing in the pipes Step Tool Ready when Tell users SM02 The message is visible Lock users, except the team SU10 or EWZ5 Only listed users can sign in Suspend planned jobs Report BTCTRNS1 No new job starts Let running jobs end SM37 None is active Stop incoming interfaces At the middleware No new message arrives Update requests SM13 None waiting or failed Asynchronous calls SM58 , SMQ1 , SMQ2 Empty, or listed Business messages WE02 , BD87 Processed, or listed Stop SAP sapcontrol nr <NN function StopSystem All processes ended The bold lines are the heart of the evening. A user who saved an order believes that it is saved. In fact, SAP may still hold it as an update request , to be written a moment later. If a queue cannot be emptied, take a list and check it item by item afterwards. Lock with care. If you lock all users, also remember which were locked before . Otherwise, you unlock people who left the company years ago. Move 1. Take a marker the number of the last invoice, the last order and the number of rows in some important tables. 2. Change the database roles data guard operations . The old primary becomes the standby, which keeps the way back open. 3. Final copy of the shared files. Make the target writable. 4. Move the virtual names and addresses. Start and check Check Tool Installation is consistent SICK System log and short dumps SM21 , ST22 All servers and groups present SM51 , SMLG , RZ12 Connections SM59 Licence SLICENSE Transports, printing STMS , SPAD Database Alert log, and the marker from before Keep jobs and interfaces stopped here. As soon as they start, the outside world changes, and returning becomes difficult. Prove Key users follow written scripts post an invoice, create a purchase order, issue goods, print, prepare a payment file. Ask them also to compare a report from before with one from after. \"It opens\" is not a test result. \"The balance of account 1000 is the same\" is. 3. The decision Agreed in a"
   },
   {
+   "slug": "sap-daily-operation",
+   "title": "SAP deep dive: living with a running system",
+   "group": "erp",
+   "summary": "What the infrastructure team does for SAP between the projects. Reading a slow transaction like a receipt, why a slow database looks like missing work processes, preparing month end, refreshing the test system without sending real invoices, patching with Basis, and seven interview questions.",
+   "years": "",
+   "order": 1.5,
+   "tags": [
+    "sap",
+    "sap basis",
+    "performance",
+    "st03n",
+    "sm50",
+    "work process",
+    "response time",
+    "month-end closing",
+    "system copy",
+    "system refresh",
+    "bdls",
+    "patching",
+    "operations",
+    "interview questions"
+   ],
+   "words": 2427,
+   "text": " A deep dive that continues sap infrastructure SAP infrastructure for non SAP people . The project ends with a party, and then the system runs for ten years. This page is about those years, seen from the server room. I built SAP platforms and worked with the SAP Basis team during the cutover project erp migration . The daily situations below are typical practice with invented figures. They are not records of a particular system. 1. \"SAP is slow\" This sentence contains no information yet. Three questions turn it into something you can work with Who? One person, one office or everybody? What? One transaction, or all of them? Since when? Since this morning, since the last transport, always at month end? Answer Look first at One person Their computer, their network, their selection \"all invoices since 2015\" One office The network connection One transaction, everybody The program, a missing index, old statistics Everything, everybody Database, storage, or the central services Only the last line is clearly a matter for infrastructure. But the call comes to infrastructure in all four cases, so it's worth knowing them. The time as a receipt SAP records for each step where the time went. Transaction ST03N shows it. SAP's own guidance https //help.sap.com/doc/saphelp nw73/7.3.16/en US/c4/3a6af1505211d189550000e829fbbd/content.htm for the older NetWeaver systems gives these orientation values for a step in dialogue Part What it means Guideline Total From the arrival to the answer About 1 second Wait Waiting for a free work process Under 1% Load Loading programs into memory Under 10% CPU Calculating About 40% Database Waiting for the database About 40% Two examples System A spends its time in the database. The CPU share is about 10%. If it falls below 5%, SAP's guidance suspects a bottleneck in storage or the database. Your next look goes to the slowest SQL and to disk times. System B calculates and reads normally, but the steps stand in a queue before the work begins. All work processes are busy. Why? 2. The queue at the counter An application server has a fixed number of work processes , like counters in a post office. Each handles one step and is then free for the next user. That's why 60 counters can serve over a thousand people who mostly think and type. How many are busy? The calculation is called Little's law . 1,200 people each work through a step, then think for 30 seconds The system has 60 dialogue processes. In the morning, 39 are busy and everything is fine. Then the database becomes slower, and the same people doing the same work need 92. Only 60 exist, so a queue forms. remember Full counters are often a symptom If all work processes are busy, first ask what they're waiting for . More counters don't help if every clerk is standing in front of the same locked cupboard. Adding work processes would even do harm more simultaneous requests to a database that's already slow, and more memory on the application server. The view for this is SM50 one server or SM66 all servers . It shows what each process is doing right now. If 50 of 60 read the same table, you have your answer. Five views for infrastructure people You don't need to operate SAP. But if you know these names, you can ask Basis precise questions Transaction Shows Ask ST03N Where the time went \"Is it database time or wait time?\" SM66 All work processes now \"What are they waiting for?\" SM12 Locks on business data \"Is there an old lock from this morning?\" SM13 Updates that failed \"Were postings cancelled after the failure?\" SM37 Background jobs \"Which job ran at 09 40?\" After each unplanned restart, SM13 is the most important one. The system is running, but were all postings written? 3. One case from beginning to end Monday, 09 35. Everything is slow for everybody. Average answer 2.6 seconds instead of 0.8. 1. 09 40, Basis 78% database time, processes occupied. So the database is slow and the rest follows from it. 2. 09 45, database nothing changed over the weekend. Reads f"
+  },
+  {
    "slug": "sap-ha-dr",
    "title": "SAP deep dive 1: high availability and DR design for SAP on Oracle",
    "group": "erp",
@@ -3208,8 +3286,8 @@
     "sizing",
     "high availability"
    ],
-   "words": 1152,
-   "text": " You do not need to know how to post an invoice in SAP to build a good platform for it. You need to know which processes may exist only once, what the database expects, and what the month end closing does to the storage. I designed and delivered the SAP ERP recovery site 2019 to 2020 and the new primary site 2020 to 2021 on Oracle SPARC and Solaris servers with NetApp storage, Veritas NetBackup and Cisco ACI, sized to SAP's performance and availability requirements. I then coordinated network, application and SAP Basis teams through cutover project erp migration . gap Interview the copy of me SAP landscape size how many systems/SIDs, which modules, how many users? Was ASCS clustered with Solaris Cluster or another tool? What did SAP Basis need from me during cutover, and what went wrong? This chapter Part Page What you get 1 sap ha dr High availability and recovery Single points of failure, virtual host names, recovery layer by layer 2 sap cutover runbook The cutover runbook Weeks of preparation, the weekend itself, the decision to turn back 3 s4hana hana infrastructure S/4HANA and HANA Memory sizing, replication, SAP on Azure 4 sap interview Questions and answers Ten questions One system, three layers Part How many Protection Application servers As many as you like Run one more than you need ASCS , message and lock service Exactly one active Cluster it, with ERS holding a copy of the locks Database One Cluster and standby oracle database rac , oracle data guard Shared files One Highly available file storage The lock table deserves a sentence of its own. When a user edits an order, SAP records a logical lock in memory, not in the database. If the lock service dies and its table is lost, two people may change the same order, or open transactions must be cancelled. ERS exists to keep a second copy of that table elsewhere. remember Protect the singles, multiply the rest Singles ASCS, database, shared files. Rest application servers. Every SAP availability design is a version of this sentence. A SID is the three letter name of one system. A landscape normally has development, quality and production for each product, and changes travel through them as transports . Ten products therefore mean about thirty systems. Count systems and not products when you plan storage, backup and cutover time. From business volume to hardware SAP measures capacity in SAPS . One hundred SAPS equal 2,000 fully processed order line items per hour , in a standard benchmark. The unit does not depend on the hardware, so two very different servers can be compared. A worked example with invented numbers Step Calculation Result Peak hour 600,000 line items Needed at 100% load 600,000 ÷ 2,000 × 100 30,000 SAPS Plan for 65% load 30,000 ÷ 0.65 46,000 SAPS Growth of 10% a year for 3 years × 1.33 about 61,000 SAPS Database share, assumed 25% 15,000 Application share 46,000 With servers of 12,000 SAPS each, the application layer needs four servers and a fifth for failure. For an existing system, measured data beats this estimate. Ask for the busiest hour of the last year end closing, not for an average Tuesday. What to agree with the Basis team Host names. SAP stores them in many places. Use virtual names from the beginning, so that a system can move without being renamed. Licence key. It is tied to a hardware key. The recovery site needs its own, requested before the test. Interfaces. Banks, tax authorities and partners often accept connections only from known addresses. Batch jobs. After a copy or a failover, jobs start by themselves. Stop them first, or invoices are sent twice. Who declares success. Basis can confirm that the system runs. Only the business can confirm that it is right. The deadline Version Mainstream maintenance ends ECC 6.0, enhancement packages 0 to 5 31 December 2025, already past ECC 6.0, enhancement packages 6 to 8 31 December 2027 Optional extended maintenance, at extra cost 31 December 2030 S/4HANA Committed until at least 2040 S/4HANA run"
+   "words": 1171,
+   "text": " You do not need to know how to post an invoice in SAP to build a good platform for it. You need to know which processes may exist only once, what the database expects, and what the month end closing does to the storage. I designed and delivered the SAP ERP recovery site 2019 to 2020 and the new primary site 2020 to 2021 on Oracle SPARC and Solaris servers with NetApp storage, Veritas NetBackup and Cisco ACI, sized to SAP's performance and availability requirements. I then coordinated network, application and SAP Basis teams through cutover project erp migration . gap Interview the copy of me SAP landscape size how many systems/SIDs, which modules, how many users? Was ASCS clustered with Solaris Cluster or another tool? What did SAP Basis need from me during cutover, and what went wrong? This chapter Part Page What you get 1 sap ha dr High availability and recovery Single points of failure, virtual host names, recovery layer by layer 2 sap cutover runbook The cutover runbook Weeks of preparation, the weekend itself, the decision to turn back 3 s4hana hana infrastructure S/4HANA and HANA Memory sizing, replication, SAP on Azure 4 sap interview Questions and answers Ten questions 5 sap daily operation Living with a running system Slow transactions, month end, system copies, patching with Basis One system, three layers Part How many Protection Application servers As many as you like Run one more than you need ASCS , message and lock service Exactly one active Cluster it, with ERS holding a copy of the locks Database One Cluster and standby oracle database rac , oracle data guard Shared files One Highly available file storage The lock table deserves a sentence of its own. When a user edits an order, SAP records a logical lock in memory, not in the database. If the lock service dies and its table is lost, two people may change the same order, or open transactions must be cancelled. ERS exists to keep a second copy of that table elsewhere. remember Protect the singles, multiply the rest Singles ASCS, database, shared files. Rest application servers. Every SAP availability design is a version of this sentence. A SID is the three letter name of one system. A landscape normally has development, quality and production for each product, and changes travel through them as transports . Ten products therefore mean about thirty systems. Count systems and not products when you plan storage, backup and cutover time. From business volume to hardware SAP measures capacity in SAPS . One hundred SAPS equal 2,000 fully processed order line items per hour , in a standard benchmark. The unit does not depend on the hardware, so two very different servers can be compared. A worked example with invented numbers Step Calculation Result Peak hour 600,000 line items Needed at 100% load 600,000 ÷ 2,000 × 100 30,000 SAPS Plan for 65% load 30,000 ÷ 0.65 46,000 SAPS Growth of 10% a year for 3 years × 1.33 about 61,000 SAPS Database share, assumed 25% 15,000 Application share 46,000 With servers of 12,000 SAPS each, the application layer needs four servers and a fifth for failure. For an existing system, measured data beats this estimate. Ask for the busiest hour of the last year end closing, not for an average Tuesday. What to agree with the Basis team Host names. SAP stores them in many places. Use virtual names from the beginning, so that a system can move without being renamed. Licence key. It is tied to a hardware key. The recovery site needs its own, requested before the test. Interfaces. Banks, tax authorities and partners often accept connections only from known addresses. Batch jobs. After a copy or a failover, jobs start by themselves. Stop them first, or invoices are sent twice. Who declares success. Basis can confirm that the system runs. Only the business can confirm that it is right. The deadline Version Mainstream maintenance ends ECC 6.0, enhancement packages 0 to 5 31 December 2025, already past ECC 6.0, enhancement packages 6 to 8 31 December "
   },
   {
    "slug": "sap-interview",
@@ -3293,6 +3371,30 @@
    ],
    "words": 1328,
    "text": " Part 1 of the zero trust security security chapter . Next security incident 48 hours the first 48 hours of an attack . I've worked with network segmentation in ACI cisco networking aci . This page isn't about a product, though. It's about the project , because that is where segmentation fails. The company is invented, and the method is typical practice, in line with guidance from the American agency CISA https //www.cisa.gov/sites/default/files/2025 07/ZT Microsegmentation Guidance Part One 508c.pdf . 1. What do you win? In the 2026 edition of Verizon's study of data breaches, 31% began with an exploited weakness https //www.verizon.com/about/news/breach industry wide dbir finds , for the first time more than with stolen passwords. And only 26% of the weaknesses known to be exploited https //www.helpnetsecurity.com/2026/05/20/verizon 2026 dbir findings were completely repaired. The median time was 43 days. Read it soberly some day somebody will be inside . The question is how far they get. Let's calculate it Security people call it the blast radius . Segmentation doesn't prevent the fire. It's the fire door. 2. Not the finest first, but the most useful A classic mistake is to start with 250 small zones. Begin with four doors that bring 80% of the benefit Door Between Effort 1. Management Office → consoles of hypervisor, storage, iLO, switches Days 2. Backup Everything → backup system Days 3. Office and servers Laptops reach applications, but no server's administration ports Weeks 4. Production and test Test must not reach production Weeks Later per application Each application has its own room Months to years The first door is almost free. How many people need the hypervisor's login page? Eight. How many can open it? Try it from an ordinary laptop, today. The usual answer is everybody. 3. Finding out who talks to whom Between 250 servers there are 31,125 possible pairs. In reality, perhaps 900 are used. Nobody knows which. So listen before you write rules 1. Collect connections for at least five weeks, so that a month end is included. Sources the switches NetFlow , the hypervisor, the firewall, or ss tn on the servers. 2. Group by application , not by address. \"Invoices, web layer\" survives the next move, 10.20.4.17 doesn't. 3. Show it to the owner. Not \"please approve these 84 rules\", but \"Your application talks to these five others. Which one surprises you?\" In my invented company, someone finds a connection to a server that was switched off in 2021, and one to an address in another country. 4. Ask about what's rare. Year end closing, disaster recovery test, the audit in October. Whatever doesn't happen in five weeks isn't in the data. The surprises are a gift. Many companies earn the project's cost back here already, before the first rule. 4. A rule must say why it exists After three years nobody dares to delete a rule without an owner. It stays, like a key whose door has been forgotten. So no rule without a reason, an owner and a date . And once a year, remove those that weren't used for 180 days. First switch them to \"log only\" for a month, and then delete them. 5. Enforcing slowly, and never on Friday Week State 1–5 Listen 6 Rules written, in log only mode. What would be blocked? 7–10 Each day, look at the hits. A forgotten connection becomes a rule 11 No unexplained hits for ten days, and a month end in between? Switch to blocking 12 Next application Choose as the first application one that is real, harmless and has a patient owner. The first enforcement will go wrong somewhere, and it should be cheap when it does. And prepare for the night on which \"suddenly nothing works\". After an enforcement, segmentation is guilty of everything, even of a full disk. Give the service desk three things A page on which they can see within a minute whether something was blocked between A and B. A procedure to open a connection at night, which expires after 72 hours by itself, and which someone looks at the next morning. One name to ca"
+  },
+  {
+   "slug": "service-level-negotiation",
+   "title": "Service levels deep dive: agreeing on a number, measuring it honestly, paying for a miss",
+   "group": "practice",
+   "summary": "The finance department wants 100%. How to get from that wish to a number both sides can defend, why the same outage passes one agreement and fails another, what a service credit is really worth, how to write the monthly report, and seven interview questions.",
+   "years": "",
+   "order": 12.1,
+   "tags": [
+    "sla",
+    "slo",
+    "negotiation",
+    "service credits",
+    "availability window",
+    "service report",
+    "xla",
+    "supplier management",
+    "error budget policy",
+    "back-to-back",
+    "service review",
+    "interview questions"
+   ],
+   "words": 2490,
+   "text": " A deep dive that continues sla slo kpi SLAs, SLOs, KPIs and error budgets . The sla slo kpi overview explains the words and the arithmetic of nines. This page is about people how to reach an agreement, how to measure it so that nobody feels tricked, and what to do when it's missed. Tracking supplier performance against SLAs and drafting SLA terms are part of my work. The case and all figures here are invented. The case a finance department uses an application for incoming invoices. 60 people work with it, on weekdays from 07 00 to 19 00. 1. \"We need 100%\" Don't answer with a number. Answer with questions that a finance manager can answer 1. When does it hurt? \"In the last three days of the month. On other days we can wait an hour.\" 2. What happens after 30 minutes, four hours, one day? \"Thirty minutes coffee. Four hours overtime. One day at month end the closing is late, and that goes to the board.\" 3. What do you do without the system? \"We collect the invoices in a folder and enter them later.\" 4. How much old data could you enter again? \"One hour. Not one day.\" The four answers contain nearly everything a time window, a tolerable outage, a workaround and a recovery point. None of them contains \"100%\". Then put a price next to the wish. The figures are examples Level Longest total outage in 30 days What it takes Extra cost a year 99.5% 3.6 hours What exists today €0 99.9% 43 minutes Second application server, on call duty €70,000 99.99% 4 minutes Second site running at the same time, team around the clock €400,000 Now the conversation changes. The question isn't \"how good can you be?\" any more. It's \" is it worth €70,000 to you to go from hours to minutes? \" The manager may say yes, and that's a good answer too, because now someone owns the cost. tip Look at the past first Before promising 99.9%, calculate what the last twelve months would have given. If the service reached 99.6%, the promise is a project and not an agreement. 2. The chain underneath The application depends on four things. If each of them must work, the availabilities multiply So 99.9% 43 minutes isn't possible with these parts, however hard everyone works. You have three honest choices improve a part, remove a dependency, or promise 99.5%. The calculation assumes that the parts fail independently of each other and not at the same time. That makes it a cautious estimate, and a good start for the conversation. 3. The same outage, two results On a Wednesday the service is down for two hours , from 10 00 to 12 00. The agreement says 99.5%. Was it kept? How time is counted Total time Outage Result Day and night, 30 days 43,200 min 120 min 99.72%, kept Weekdays 07–19, 21 days 15,120 min 120 min 99.21%, missed Both are calculated correctly. That's why the measuring rule belongs in the agreement as much as the number. Finance only works in the second window, so for them the second result is the true one. Six details decide more than the percentage Window. Which hours count, and in which time zone? What about public holidays? Place. Is it measured at the server or where the user is? What counts as down? Slow for ten minutes, is that an outage? Say so \"more than 5% of requests fail or take longer than 5 seconds, for 5 minutes\". Planned work. Excluded only if it was announced, for example five working days before, and not in the last three days of a month. Start of the clock. From the failure, from the alarm or from the first call? The three can be half an hour apart. Who measures? If the supplier measures itself, you need access to the raw data. Percentages hide small numbers The application handles 12,000 invoices a month, and the target is that 99.9% are posted without an error. So 12 may fail. On the last day, a wrong setting causes 90 errors in half an hour the target is missed for the whole month. Is this right? For finance, yes it was the worst half hour of the month. A yearly average would have hidden it. With few events, look at the individual cases as well a"
   },
   {
    "slug": "service-owner-decisions",
@@ -3391,8 +3493,8 @@
     "watermelon",
     "service level management"
    ],
-   "words": 1168,
-   "text": " A service level is a promise with a number in it. Two things go wrong with such promises. The number may measure something that users do not care about, or nobody checked whether the parts underneath can support it. As a service delivery lead I tracked supplier performance against SLAs, escalated missed ones until they were fixed, and gave procurement the data for renewals. I have also drafted SOW and SLA terms era service delivery . The reliability engineering vocabulary below comes from Google's published practice. Six words, one picture Term Ask SLI , indicator What do we count? SLO , objective What do we aim for? SLA , agreement What did we promise, and what happens if we miss it? OLA , operational agreement What do our own teams promise each other? Underpinning contract What did the supplier promise us? KPI Does this help the business? Keep the SLO stricter than the SLA. The space between them is your warning time. Choose what to measure Measure where the user stands. \"Server up\" is easy to collect and says little. \"Share of invoice postings that finish within 3 seconds\" is what the finance team feels. A good indicator is a ratio good events ÷ all events . It works for speed, errors and freshness alike, and it always reads as a percentage where higher is better. Use percentiles for time and not averages, because an average hides the slow tenth of the users. The arithmetic Availability Downtime in 30 days In a year 99% 7.2 hours 3.65 days 99.5% 3.6 hours 1.83 days 99.9% 43 minutes 8.8 hours 99.95% 22 minutes 4.4 hours 99.99% 4.3 minutes 53 minutes A chain multiplies. An application, a database and a network at 99.9% each give 0.999³ = 99.7% , or 2.2 hours a month. Promising 99.9% on top of them is a promise already broken. Redundancy helps, if failures are independent. Two servers at 99% give 1 − 0.01² = 99.99%. A shared power feed, a shared switch or the same faulty patch on both removes most of that gain. Repair time counts as much as failure rate. Availability = time between failures ÷ time between failures + time to repair . One failure per 1,000 hours that takes 4 hours to fix gives 99.6%. Halve the repair time and you get 99.8%, with no better hardware. Runbooks are availability. Does the promise add up? Suppose the business wants priority 1 incidents fixed within 4 hours . Add the pieces underneath Step Promise Time used Service desk recognises and assigns OLA 15 minutes 0 15 Infrastructure team diagnoses OLA 45 minutes 1 00 Supplier brings the part Contract 4 hours 5 00 The promise fails before the repair begins. Shorten the supplier contract, keep spare parts on site, or make the service survive the failed part. Discover this on paper and not during an outage. remember Add it up before you sign Times in sequence add . Availabilities in sequence multiply . If the parts do not support the promise, change the parts or change the promise. Error budgets With an SLO of 99.9%, one request in a thousand may fail. That is a budget of 43 minutes in 30 days, and it can be spent on purpose, for example on releases and maintenance. While budget remains, change is welcome. When it is gone, reliability work comes first. The argument between \"faster\" and \"safer\" becomes a number that both sides agreed on earlier. Burn rate makes the budget useful for alerts. A burn rate of 1 uses the budget exactly by the end of the period. At a rate of 14.4, one hour consumes 14.4 ÷ 720 = 2% of a 30 day budget. Google's workbook suggests waking someone at that rate, and opening an ordinary ticket for a slow burn over days. The result is fewer alarms that mean more. The watermelon report Green outside and red inside every target was met and the users are unhappy. The usual reasons are these The target covers response time, while users wait for the solution . The clock stops whenever a ticket is \"waiting for user\". Planned maintenance is excluded, and there is a lot of it. One average covers every office, and one of them is suffering. Three habit"
+   "words": 1185,
+   "text": " This page is the overview. A deep dive follows service level negotiation agreeing on a number and measuring it honestly . A service level is a promise with a number in it. Two things go wrong with such promises. The number may measure something that users do not care about, or nobody checked whether the parts underneath can support it. As a service delivery lead I tracked supplier performance against SLAs, escalated missed ones until they were fixed, and gave procurement the data for renewals. I have also drafted SOW and SLA terms era service delivery . The reliability engineering vocabulary below comes from Google's published practice. Six words, one picture Term Ask SLI , indicator What do we count? SLO , objective What do we aim for? SLA , agreement What did we promise, and what happens if we miss it? OLA , operational agreement What do our own teams promise each other? Underpinning contract What did the supplier promise us? KPI Does this help the business? Keep the SLO stricter than the SLA. The space between them is your warning time. Choose what to measure Measure where the user stands. \"Server up\" is easy to collect and says little. \"Share of invoice postings that finish within 3 seconds\" is what the finance team feels. A good indicator is a ratio good events ÷ all events . It works for speed, errors and freshness alike, and it always reads as a percentage where higher is better. Use percentiles for time and not averages, because an average hides the slow tenth of the users. The arithmetic Availability Downtime in 30 days In a year 99% 7.2 hours 3.65 days 99.5% 3.6 hours 1.83 days 99.9% 43 minutes 8.8 hours 99.95% 22 minutes 4.4 hours 99.99% 4.3 minutes 53 minutes A chain multiplies. An application, a database and a network at 99.9% each give 0.999³ = 99.7% , or 2.2 hours a month. Promising 99.9% on top of them is a promise already broken. Redundancy helps, if failures are independent. Two servers at 99% give 1 − 0.01² = 99.99%. A shared power feed, a shared switch or the same faulty patch on both removes most of that gain. Repair time counts as much as failure rate. Availability = time between failures ÷ time between failures + time to repair . One failure per 1,000 hours that takes 4 hours to fix gives 99.6%. Halve the repair time and you get 99.8%, with no better hardware. Runbooks are availability. Does the promise add up? Suppose the business wants priority 1 incidents fixed within 4 hours . Add the pieces underneath Step Promise Time used Service desk recognises and assigns OLA 15 minutes 0 15 Infrastructure team diagnoses OLA 45 minutes 1 00 Supplier brings the part Contract 4 hours 5 00 The promise fails before the repair begins. Shorten the supplier contract, keep spare parts on site, or make the service survive the failed part. Discover this on paper and not during an outage. remember Add it up before you sign Times in sequence add . Availabilities in sequence multiply . If the parts do not support the promise, change the parts or change the promise. Error budgets With an SLO of 99.9%, one request in a thousand may fail. That is a budget of 43 minutes in 30 days, and it can be spent on purpose, for example on releases and maintenance. While budget remains, change is welcome. When it is gone, reliability work comes first. The argument between \"faster\" and \"safer\" becomes a number that both sides agreed on earlier. Burn rate makes the budget useful for alerts. A burn rate of 1 uses the budget exactly by the end of the period. At a rate of 14.4, one hour consumes 14.4 ÷ 720 = 2% of a 30 day budget. Google's workbook suggests waking someone at that rate, and opening an ordinary ticket for a slow burn over days. The result is fewer alarms that mean more. The watermelon report Green outside and red inside every target was met and the users are unhappy. The usual reasons are these The target covers response time, while users wait for the solution . The clock stops whenever a ticket is \"waiting for user\". Planned mai"
   },
   {
    "slug": "snapmirror-dr",
@@ -3893,6 +3995,32 @@
    "text": " Storage products change every few years. The questions underneath them do not. How is the data addressed? What may break without losing it? How long does one request take? I worked on platforms with 2 PB of hybrid storage and later all flash systems netapp ontap , and the estate that I oversaw held about 3 PB of storage and 1 PB of backup. Object storage is covered in object storage s3 . Three ways to address data Block File Object You ask for Block 4711 of a disk /finance/2026/report.xlsx Key finance/2026/report.xlsx in a bucket Who keeps the file system The server The storage Nobody. There are only keys Protocols Fibre Channel, iSCSI, NVMe NFS, SMB HTTP with the S3 API Change one byte in the middle Yes Yes No, the object is replaced Usual latency Well under 1 ms on flash About 1 ms or less on flash Tens of milliseconds Suits Databases, virtual machines Shared folders, applications Backups, archives, data for analysis and AI remember Blocks for brains, files for folks, objects for oceans Databases are the brains, people share files, and oceans of data go into objects. The line that decides most design questions is \"change one byte\". A database rewrites small pieces of a large file all day, which object storage cannot do. A backup is written once and read rarely, which suits object storage well. Three measures of speed Latency how long one request takes. Users feel this. IOPS how many requests are completed per second. Throughput how many megabytes per second. They are connected Throughput = IOPS × request size. 50,000 IOPS at 8 KB is about 400 MB/s. The same 400 MB/s needs only 400 IOPS at 1 MB. A data sheet with \"1 million IOPS\" and one with \"20 GB/s\" may describe the same machine. Requests in progress = IOPS × latency , which is Little's law. With 32 requests in progress at 1 ms, you get at most 32,000 IOPS. If latency rises to 4 ms, the same server gets 8,000. That is why a slow array looks like a lazy application in the monitoring the application is waiting. Surviving broken disks Scheme Survives Usable share Small random writes cost RAID 10, mirrored 1 in each pair 50% 2 operations RAID 5, one parity 1 n − 1 ÷ n 4 operations RAID 6, two parities 2 n − 2 ÷ n 6 operations Erasure coding 8 + 3 3 fragments 8 ÷ 11 = 73% Many, over the network RAID 5 needs four operations for a small write, because it reads the old data and old parity, then writes both new ones. Modern systems such as ONTAP avoid this by collecting many small writes into full stripes ontap internals . Why one parity is no longer enough Rebuilding a 20 TB disk at 150 MB/s takes 20,000,000 ÷ 150 = 133,000 seconds, or 37 hours . During that time a RAID 5 group has no protection left. It must also read all remaining disks completely. With an error rate of one unreadable sector per 10¹⁵ bits, reading seven disks of 20 TB 1.1 × 10¹⁵ bits makes at least one error more likely than not. A second parity turns this from data loss into a log entry. RAID is not a backup. It protects against a broken disk and nothing else. From raw to usable You buy 24 SSDs of 15.36 TB, which the data sheet calls 368 TB. Step TB Raw 368.6 One spare 353.3 Two parity drives 322.6 File system reserve, assumed 10% 290.3 Leave 20% free for good performance 232 Shown in TiB, as many tools do 211 TiB Data reduction then works in your favour. With a ratio of 2 1, you could store about 460 TB of application data. But plan on a ratio that the vendor will guarantee , and leave encrypted and already compressed data out of it. How to size a system 1. Measure the existing one request size, share of reads, peak hour, latency at that hour. Use AWR for Oracle, Performance Monitor for SQL Server and vCenter for virtual machines. 2. State the target as a sentence \"60,000 IOPS at 8 KB, 70% reads, below 1 ms\". 3. Ask vendors for results at that latency , not for the maximum. 4. Add growth and the failure case. One controller must carry the load alone. 5. Test with your own data before acceptance tender rfp eva"
   },
   {
+   "slug": "tender-in-practice",
+   "title": "Tenders deep dive: writing the document, running the evaluation, defending the decision",
+   "group": "practice",
+   "summary": "A storage tender from the first market talk to the last question from a losing bidder. How to cut 180 requirements to the ones that matter, compare five-year cost, deal with a price that looks too good, and keep a file that survives a challenge.",
+   "years": "",
+   "order": 17.1,
+   "tags": [
+    "tender",
+    "rfp",
+    "evaluation",
+    "requirements",
+    "abnormally low tender",
+    "whole-life cost",
+    "market consultation",
+    "clarification",
+    "debrief",
+    "standstill",
+    "procurement",
+    "lou",
+    "luf",
+    "interview questions"
+   ],
+   "words": 2427,
+   "text": " A deep dive that continues tender rfp evaluation Tenders and evaluating bids . The tender rfp evaluation overview explains the kinds of request, the scoring arithmetic and the EU rules. This page follows one tender from beginning to end. Preparing RFPs and RFQs and evaluating vendors is part of my own work. The company, the bidders and the figures here are invented, and the method is typical practice. The case a company needs a new storage platform for five years. The budget is about €2 million. 1. Talk to the market before you write A document written alone in an office describes last year's product. Before writing, invite several suppliers to separate one hour talks and ask all of them the same questions What would make you decide not to bid? Which of our draft requirements costs the most, and what would you do instead? How long is delivery at the moment, and what does it depend on? What do customers of our size usually get wrong in this kind of project? The first question is the most valuable. If three of four suppliers say that your eight week delivery is impossible, you have learned it for free. Otherwise you would learn it on the closing day, with one bid on the table. Keep notes of every talk and give all bidders the same information later. For public buyers in the EU, consulting the market is allowed as long as it doesn't distort competition. A supplier who helped to shape the document must not gain an advantage from it. 2. From 180 requirements to 52 Requirements collect like dust. Every team adds its own, nobody removes any, and the old document is copied for the next purchase. The cost becomes visible when you calculate the reading Nobody reads carefully for 36 hours. In the long version, the last bids get tired eyes. In the short one, each answer gets a fair reading. So each requirement passes through three questions The third box is often forgotten. \"The supplier shall deliver documentation in English\" isn't a competition between bidders. It's a contract term that everyone accepts. Describe the need, not the product Written like this What happens Better \"Controllers with at least 512 GB of cache\" You buy a data sheet \"95% of 8 KB reads finish within 1 ms at 60,000 operations per second\" \"Highly available\" Everyone says yes \"The failure of any one controller, disk or switch doesn't interrupt a running database\" \"Experienced engineers\" Everyone says yes \"Name two engineers. Each has completed two migrations of at least 200 TB in the last three years\" \"Good support\" Everyone says yes \"On site within four hours, day and night. Show last year's results for one comparable customer\" A useful requirement says what must be true, under which conditions , and how you'll check it . If you can't describe the check, the bidder can't describe an honest answer. Write the scale before you open a bid \"0 to 5 points\" isn't a scale. Say what each number means Points Meaning for \"failure of a component\" 0 No answer, or an interruption that needs manual work 1 Automatic, but the database has to be restarted 3 Automatic, without a restart, described convincingly 5 As 3, and shown in our test or at a named customer Written beforehand, the scale protects you from adjusting it to a favourite without noticing. 3. The questions during the bidding time Bidders ask questions, and the questions show how well you wrote. Three rules keep the process fair 1. One channel. Questions come in writing to one address. A friendly phone call to an engineer is answered with \"please send it in\". 2. Same answer for all. Publish question and answer to every bidder, without the name of the one who asked. 3. If the answer changes the task, extend the time. Otherwise only the bidder who already expected the change can react. When several bidders misunderstand the same requirement, it isn't their fault. Correct the text. 4. The week of evaluation Four bids arrive. This plan keeps price and quality apart until the end Day Work Result Monday Formal check on time, "
+  },
+  {
    "slug": "tender-rfp-evaluation",
    "title": "Running a tender (RFI, RFP, evaluation, award)",
    "group": "practice",
@@ -3913,8 +4041,8 @@
     "eu procurement directive",
     "lou"
    ],
-   "words": 1139,
-   "text": " A tender is a structured way to make a decision that others can check. If a losing bidder, an auditor or your successor asks why vendor B won, the file should answer without you in the room. I have worked on requests for proposal and quotation, budget estimation, and vendor evaluation and selection procurement vendor management , project nonerp platform . This page describes the method in general. The bidders and figures are invented. Which document, when Document Use it when It leads to RFI , information You do not know the market yet Knowledge. Nobody is chosen RFP , proposal You know the problem, and solutions differ Scores for quality and price RFQ , quotation You know exactly what you want Mostly a price comparison Requirements that can be tested Weak Testable \"High performance\" \"200,000 IOPS, 8 KB blocks, 70% reads, under 1 ms average, shown at acceptance\" \"Good support\" \"Spare part on site within 4 hours, all days, with two reference customers\" \"Must be vendor X model Y\" The function you need, \"or equivalent\" Separate must from should . A must disqualifies, so each one needs a reason. Twenty careless musts can remove every good bidder and leave the one that wrote the most optimistic answers. A worked evaluation The weights were fixed before publication technical 40, support 15, supplier risk 10, five year cost 35. Quality is scored from 0 to 5. Price points are the lowest cost divided by the bidder's cost, multiplied by the weight. Technical 40 Support 15 Risk 10 Five year cost 35 Total A 3.5 → 28.0 3 → 9.0 4 → 8.0 $1.900M → 27.6 72.6 B 4.0 → 32.0 4 → 12.0 4 → 8.0 $1.795M → 29.2 81.2 C 2.5 → 20.0 2.5 → 7.5 3 → 6.0 $1.500M → 35.0 68.5 B wins. It is neither the cheapest nor the most expensive. Test how firm the result is. Raise the price weight to 50 and scale the others down, and the totals become about 74.1, 81.7 and 75.8. B still wins, although A and C change places. If a small shift in the weights changes the winner , tell the decision maker that it was close. Know the flaw in this price formula. Points depend on the lowest bid, so one very cheap bidder changes the distance between all the others, even when it cannot win. An alternative is to give each quality level a money value announced in advance, and to compare adjusted prices. Each bid is then judged independently of the rest. remember Weights before envelopes Fix the criteria, the weights and the price formula before any bid is opened. Score alone first and discuss afterwards. Write one sentence of reason for each score. Scoring as a team Three habits keep the scores honest. Evaluators score individually before they meet, so that the most senior voice does not set the number. Technical evaluators do not see prices until the quality scores are locked. Everyone signs a declaration of interests before the bids arrive, not afterwards. When two people score 2 and 5 for the same answer, do not average. The difference means that the question was unclear or someone missed a page. Find out which. The EU rules in brief Public bodies follow Directive 2014/24/EU . Energy, water and transport utilities follow 2014/25/EU . In Sweden these are the acts known as LOU and LUF. For 2026 and 2027 the rules apply in full from these contract values Buyer Supplies and services Works Central government €140,000 €5,404,000 Other public bodies €216,000 €5,404,000 Utilities €432,000 €5,404,000 The award goes to the most economically advantageous tender , which may weigh quality beside cost. Criteria must be published, and answers to questions go to all bidders. An unusually low bid must be questioned before it can be rejected. After the decision comes a standstill period, normally at least 10 days when notices are electronic, so that losers can challenge it before the contract is signed. Negotiation is not automatic. A private company may ask for a \"best and final offer\" whenever it likes. A public buyer using the open or restricted procedure may only clarify bids. Bargaining after subm"
+   "words": 1155,
+   "text": " This page is the overview. A deep dive follows tender in practice writing the document, evaluating, defending the decision . A tender is a structured way to make a decision that others can check. If a losing bidder, an auditor or your successor asks why vendor B won, the file should answer without you in the room. I have worked on requests for proposal and quotation, budget estimation, and vendor evaluation and selection procurement vendor management , project nonerp platform . This page describes the method in general. The bidders and figures are invented. Which document, when Document Use it when It leads to RFI , information You do not know the market yet Knowledge. Nobody is chosen RFP , proposal You know the problem, and solutions differ Scores for quality and price RFQ , quotation You know exactly what you want Mostly a price comparison Requirements that can be tested Weak Testable \"High performance\" \"200,000 IOPS, 8 KB blocks, 70% reads, under 1 ms average, shown at acceptance\" \"Good support\" \"Spare part on site within 4 hours, all days, with two reference customers\" \"Must be vendor X model Y\" The function you need, \"or equivalent\" Separate must from should . A must disqualifies, so each one needs a reason. Twenty careless musts can remove every good bidder and leave the one that wrote the most optimistic answers. A worked evaluation The weights were fixed before publication technical 40, support 15, supplier risk 10, five year cost 35. Quality is scored from 0 to 5. Price points are the lowest cost divided by the bidder's cost, multiplied by the weight. Technical 40 Support 15 Risk 10 Five year cost 35 Total A 3.5 → 28.0 3 → 9.0 4 → 8.0 $1.900M → 27.6 72.6 B 4.0 → 32.0 4 → 12.0 4 → 8.0 $1.795M → 29.2 81.2 C 2.5 → 20.0 2.5 → 7.5 3 → 6.0 $1.500M → 35.0 68.5 B wins. It is neither the cheapest nor the most expensive. Test how firm the result is. Raise the price weight to 50 and scale the others down, and the totals become about 74.1, 81.7 and 75.8. B still wins, although A and C change places. If a small shift in the weights changes the winner , tell the decision maker that it was close. Know the flaw in this price formula. Points depend on the lowest bid, so one very cheap bidder changes the distance between all the others, even when it cannot win. An alternative is to give each quality level a money value announced in advance, and to compare adjusted prices. Each bid is then judged independently of the rest. remember Weights before envelopes Fix the criteria, the weights and the price formula before any bid is opened. Score alone first and discuss afterwards. Write one sentence of reason for each score. Scoring as a team Three habits keep the scores honest. Evaluators score individually before they meet, so that the most senior voice does not set the number. Technical evaluators do not see prices until the quality scores are locked. Everyone signs a declaration of interests before the bids arrive, not afterwards. When two people score 2 and 5 for the same answer, do not average. The difference means that the question was unclear or someone missed a page. Find out which. The EU rules in brief Public bodies follow Directive 2014/24/EU . Energy, water and transport utilities follow 2014/25/EU . In Sweden these are the acts known as LOU and LUF. For 2026 and 2027 the rules apply in full from these contract values Buyer Supplies and services Works Central government €140,000 €5,404,000 Other public bodies €216,000 €5,404,000 Utilities €432,000 €5,404,000 The award goes to the most economically advantageous tender , which may weigh quality beside cost. Criteria must be published, and answers to questions go to all bidders. An unusually low bid must be questioned before it can be rejected. After the decision comes a standstill period, normally at least 10 days when notices are electronic, so that losers can challenge it before the contract is signed. Negotiation is not automatic. A private company may ask for a \"best and final"
   },
   {
    "slug": "terraform-iac",
@@ -4845,6 +4973,10 @@
   },
   {
    "source": "ai-platform-architecture",
+   "target": "gpu-server-operations"
+  },
+  {
+   "source": "ai-platform-architecture",
    "target": "kubernetes"
   },
   {
@@ -4902,6 +5034,10 @@
   {
    "source": "ai-platform-kubernetes",
    "target": "gpu-infrastructure"
+  },
+  {
+   "source": "ai-platform-kubernetes",
+   "target": "gpu-server-operations"
   },
   {
    "source": "ai-platform-kubernetes",
@@ -4997,6 +5133,10 @@
   },
   {
    "source": "alerting-on-call",
+   "target": "service-level-negotiation"
+  },
+  {
+   "source": "alerting-on-call",
    "target": "service-owner-decisions"
   },
   {
@@ -5034,6 +5174,50 @@
   {
    "source": "alerting-on-call",
    "target": "vcf-architecture"
+  },
+  {
+   "source": "app-service-release",
+   "target": "azure-app-service"
+  },
+  {
+   "source": "app-service-release",
+   "target": "azure-cost-design-questions"
+  },
+  {
+   "source": "app-service-release",
+   "target": "azure-identity-governance"
+  },
+  {
+   "source": "app-service-release",
+   "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "app-service-release",
+   "target": "observability-opentelemetry"
+  },
+  {
+   "source": "app-service-release",
+   "target": "software-delivery-flow"
+  },
+  {
+   "source": "app-service-release",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "app-service-release",
+   "target": "sql-server"
+  },
+  {
+   "source": "app-service-release",
+   "target": "sql-server-internals"
+  },
+  {
+   "source": "app-service-release",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "app-service-release",
+   "target": "terraform-in-practice"
   },
   {
    "source": "architecture-exercises",
@@ -5633,6 +5817,10 @@
   },
   {
    "source": "blade-design-operations",
+   "target": "gpu-server-operations"
+  },
+  {
+   "source": "blade-design-operations",
    "target": "hpe-blade-fujitsu"
   },
   {
@@ -5681,6 +5869,10 @@
   },
   {
    "source": "capacity-forecast-practice",
+   "target": "gpu-server-operations"
+  },
+  {
+   "source": "capacity-forecast-practice",
    "target": "infrastructure-business-case"
   },
   {
@@ -5698,6 +5890,10 @@
   {
    "source": "capacity-forecast-practice",
    "target": "san-troubleshooting"
+  },
+  {
+   "source": "capacity-forecast-practice",
+   "target": "sap-daily-operation"
   },
   {
    "source": "capacity-forecast-practice",
@@ -6061,6 +6257,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "service-level-negotiation"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "service-owner-decisions"
   },
   {
@@ -6173,11 +6373,19 @@
   },
   {
    "source": "contract-negotiation-exit",
+   "target": "service-level-negotiation"
+  },
+  {
+   "source": "contract-negotiation-exit",
    "target": "service-owner-decisions"
   },
   {
    "source": "contract-negotiation-exit",
    "target": "sla-slo-kpi"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "tender-in-practice"
   },
   {
    "source": "contract-negotiation-exit",
@@ -6637,6 +6845,10 @@
   },
   {
    "source": "dr-test-playbook",
+   "target": "sap-daily-operation"
+  },
+  {
+   "source": "dr-test-playbook",
    "target": "sap-ha-dr"
   },
   {
@@ -7013,11 +7225,19 @@
   },
   {
    "source": "gpu-cuda-raytracer",
+   "target": "gpu-server-operations"
+  },
+  {
+   "source": "gpu-cuda-raytracer",
    "target": "kubernetes"
   },
   {
    "source": "gpu-cuda-raytracer",
    "target": "llm-serving-vllm"
+  },
+  {
+   "source": "gpu-infrastructure",
+   "target": "gpu-server-operations"
   },
   {
    "source": "gpu-infrastructure",
@@ -7041,6 +7261,30 @@
   },
   {
    "source": "gpu-infrastructure",
+   "target": "vllm-internals-tuning"
+  },
+  {
+   "source": "gpu-server-operations",
+   "target": "infrastructure-business-case"
+  },
+  {
+   "source": "gpu-server-operations",
+   "target": "llm-gateway-observability"
+  },
+  {
+   "source": "gpu-server-operations",
+   "target": "llm-serving-vllm"
+  },
+  {
+   "source": "gpu-server-operations",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "gpu-server-operations",
+   "target": "tender-in-practice"
+  },
+  {
+   "source": "gpu-server-operations",
    "target": "vllm-internals-tuning"
   },
   {
@@ -7117,7 +7361,15 @@
   },
   {
    "source": "infrastructure-business-case",
+   "target": "service-level-negotiation"
+  },
+  {
+   "source": "infrastructure-business-case",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "infrastructure-business-case",
+   "target": "tender-in-practice"
   },
   {
    "source": "infrastructure-business-case",
@@ -7229,11 +7481,19 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "sap-daily-operation"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "security-incident-48-hours"
   },
   {
    "source": "itil-incident-problem-change",
    "target": "segmentation-in-practice"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "service-level-negotiation"
   },
   {
    "source": "itil-incident-problem-change",
@@ -7873,6 +8133,10 @@
   },
   {
    "source": "netapp-operations",
+   "target": "sap-daily-operation"
+  },
+  {
+   "source": "netapp-operations",
    "target": "snapmirror-dr"
   },
   {
@@ -8034,6 +8298,10 @@
   {
    "source": "nis2-dora-in-practice",
    "target": "service-owner-year"
+  },
+  {
+   "source": "nis2-dora-in-practice",
+   "target": "tender-in-practice"
   },
   {
    "source": "object-storage-s3",
@@ -8505,6 +8773,10 @@
   },
   {
    "source": "procurement-vendor-management",
+   "target": "service-level-negotiation"
+  },
+  {
+   "source": "procurement-vendor-management",
    "target": "service-owner-decisions"
   },
   {
@@ -8526,6 +8798,10 @@
   {
    "source": "procurement-vendor-management",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "procurement-vendor-management",
+   "target": "tender-in-practice"
   },
   {
    "source": "procurement-vendor-management",
@@ -8602,6 +8878,10 @@
   {
    "source": "project-erp-migration",
    "target": "sap-cutover-runbook"
+  },
+  {
+   "source": "project-erp-migration",
+   "target": "sap-daily-operation"
   },
   {
    "source": "project-erp-migration",
@@ -8745,6 +9025,10 @@
   },
   {
    "source": "proof-of-concept",
+   "target": "tender-in-practice"
+  },
+  {
+   "source": "proof-of-concept",
    "target": "tender-rfp-evaluation"
   },
   {
@@ -8762,6 +9046,10 @@
   {
    "source": "rac-design-performance",
    "target": "rac-operations"
+  },
+  {
+   "source": "rac-design-performance",
+   "target": "sap-daily-operation"
   },
   {
    "source": "rac-design-performance",
@@ -8852,6 +9140,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "risk-in-numbers",
+   "target": "tender-in-practice"
+  },
+  {
    "source": "risk-management",
    "target": "sap-cutover-runbook"
   },
@@ -8905,6 +9197,10 @@
   },
   {
    "source": "s4hana-hana-infrastructure",
+   "target": "sap-daily-operation"
+  },
+  {
+   "source": "s4hana-hana-infrastructure",
    "target": "sap-ha-dr"
   },
   {
@@ -8941,11 +9237,19 @@
   },
   {
    "source": "san-troubleshooting",
+   "target": "sap-daily-operation"
+  },
+  {
+   "source": "san-troubleshooting",
    "target": "storage-fundamentals"
   },
   {
    "source": "san-troubleshooting",
    "target": "vsphere-design-operations"
+  },
+  {
+   "source": "sap-cutover-runbook",
+   "target": "sap-daily-operation"
   },
   {
    "source": "sap-cutover-runbook",
@@ -8962,6 +9266,18 @@
   {
    "source": "sap-cutover-runbook",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "sap-daily-operation",
+   "target": "sap-ha-dr"
+  },
+  {
+   "source": "sap-daily-operation",
+   "target": "sap-infrastructure"
+  },
+  {
+   "source": "sap-daily-operation",
+   "target": "sap-interview"
   },
   {
    "source": "sap-ha-dr",
@@ -9030,6 +9346,26 @@
   {
    "source": "segmentation-in-practice",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "service-level-negotiation",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "service-level-negotiation",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "service-level-negotiation",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "service-level-negotiation",
+   "target": "sre-bridge"
+  },
+  {
+   "source": "service-level-negotiation",
+   "target": "tender-in-practice"
   },
   {
    "source": "service-owner-decisions",
@@ -9284,6 +9620,14 @@
    "target": "vsphere-internals"
   },
   {
+   "source": "stakeholder-management",
+   "target": "tender-in-practice"
+  },
+  {
+   "source": "storage-fundamentals",
+   "target": "tender-in-practice"
+  },
+  {
    "source": "storage-fundamentals",
    "target": "tender-rfp-evaluation"
   },
@@ -9302,6 +9646,10 @@
   {
    "source": "storage-fundamentals",
    "target": "vsphere-internals"
+  },
+  {
+   "source": "tender-in-practice",
+   "target": "tender-rfp-evaluation"
   },
   {
    "source": "tender-rfp-evaluation",

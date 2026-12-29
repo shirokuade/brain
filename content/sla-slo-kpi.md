@@ -4,8 +4,10 @@ group: practice
 summary: How to promise a service level you can keep. Choosing what to measure, the arithmetic of nines, targets that add up through suppliers, error budgets with burn rates, and reports that tell the truth.
 order: 12
 tags: sla, slo, sli, kpi, ola, availability, nines, error budget, underpinning contract, watermelon, service level management
-links: itil-incident-problem-change, service-ownership-lifecycle, sre-bridge, procurement-vendor-management, bcp-dr-fundamentals, itil4-service-management, chargeback-finops
+links: service-level-negotiation, itil-incident-problem-change, service-ownership-lifecycle, sre-bridge, procurement-vendor-management, bcp-dr-fundamentals, itil4-service-management, chargeback-finops
 ---
+
+*This page is the overview. A deep dive follows: [[service-level-negotiation|agreeing on a number and measuring it honestly]].*
 
 A service level is a promise with a number in it. Two things go wrong with such promises. The number may measure something that users do not care about, or nobody checked whether the parts underneath can support it.
 

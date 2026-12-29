@@ -4,7 +4,7 @@ group: erp
 summary: SAP explained from the server room. Which parts can be multiplied and which cannot, how business volume becomes hardware, what to agree with the Basis team, and what the 2027 deadline means for infrastructure.
 order: 1
 tags: sap, erp, netweaver, ascs, ers, saps, sap basis, ecc, s4hana, hana, sizing, high availability
-links: sap-ha-dr, sap-cutover-runbook, s4hana-hana-infrastructure, sap-interview, project-erp-migration, project-itsm-private-cloud, oracle-sparc-solaris, oracle-database-rac, oracle-data-guard, cisco-networking-aci, data-center-migration-playbook
+links: sap-daily-operation, sap-ha-dr, sap-cutover-runbook, s4hana-hana-infrastructure, sap-interview, project-erp-migration, project-itsm-private-cloud, oracle-sparc-solaris, oracle-database-rac, oracle-data-guard, cisco-networking-aci, data-center-migration-playbook
 ---
 
 You do not need to know how to post an invoice in SAP to build a good platform for it. You need to know which processes may exist only once, what the database expects, and what the month-end closing does to the storage.
@@ -25,6 +25,7 @@ I designed and delivered the **SAP ERP recovery site (2019 to 2020) and the new 
 | 2 | [[sap-cutover-runbook|The cutover runbook]] | Weeks of preparation, the weekend itself, the decision to turn back |
 | 3 | [[s4hana-hana-infrastructure|S/4HANA and HANA]] | Memory sizing, replication, SAP on Azure |
 | 4 | [[sap-interview|Questions and answers]] | Ten questions |
+| 5 | [[sap-daily-operation|Living with a running system]] | Slow transactions, month end, system copies, patching with Basis |
 
 ## One system, three layers
 
