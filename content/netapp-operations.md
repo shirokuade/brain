@@ -1,102 +1,143 @@
 ---
 title: NetApp deep dive 3: operations, performance, ransomware protection and interview questions
 group: infra
-summary: Running ONTAP day to day. Capacity and performance monitoring, the latency investigation path, QoS, non-disruptive upgrades, Autonomous Ransomware Protection and snapshot locking, common failure modes, and eight interview questions with model answers.
+summary: Running ONTAP well: the seven things to look at each day, a method for slow storage, limits and guarantees, updates without surprises, protection against attackers, and eight interview questions.
 order: 6.3
 tags: netapp, ontap, operations, monitoring, latency, qos, aggregate full, active iq, non-disruptive upgrade, autonomous ransomware protection, snaplock, tamperproof snapshot, interview
 links: netapp-ontap, ontap-internals, snapmirror-dr, storage-fundamentals, zero-trust-security, capacity-planning, vsphere-design-operations, itil-incident-problem-change
 ---
 
-*Part 3 of the [[netapp-ontap|NetApp chapter]]. Previous: [[snapmirror-dr|SnapMirror and DR]].*
+*Part 3 of the [[netapp-ontap|NetApp chapter]]. Previous: [[snapmirror-dr|SnapMirror and recovery]].*
 
-## 1. What to watch every day
+Storage is quiet for months and then wrong for everybody at once. Good operation consists of small, regular looks at a few numbers, so that surprises become rare. This page is general practice based on NetApp's documentation.
 
-| Check | Command / tool | Why |
+::: gap Interview the copy of me
+- Which storage problem do I remember best, and how did we find the cause?
+- What did our daily check contain?
+- Were snapshots locked or copied under separate administrators?
+:::
+
+## 1. The daily look
+
+| Question | Command | Act when |
 |---|---|---|
-| Cluster and HA health | `cluster show`, `storage failover show` | A pair that can't take over is a single point of failure |
-| Aggregate fullness | `storage aggregate show -fields percent-used` | Above ~85%, write performance drops; at 100% thin volumes go offline |
-| Volume and snapshot space | `volume show -fields percent-used,snapshot-space-used` | Snapshots silently consume space |
-| Replication lag | `snapmirror show -fields lag-time,healthy` | RPO compliance ([[snapmirror-dr]]) |
-| Latency by volume | `qos statistics volume latency show` | Find the slow workload |
-| Events | `event log show -severity ERROR` | Disk, shelf, network problems |
-| Telemetry | Active IQ / Digital Advisor, AutoSupport | Vendor-side risk analysis and firmware advice |
+| Can each controller take over? | `storage failover show` | Anything but "true" |
+| How full are the pools? | `storage aggregate show -fields percent-used` | 80% plan, 85% act |
+| How full are volumes, and with snapshots? | `volume show -fields percent-used,snapshot-space-used` | 90% |
+| How old is the copy? | `snapmirror show -fields lag-time,healthy` | Lag near the agreed value |
+| Which volume is slow? | `qos statistics volume latency show` | Much higher than usual |
+| What happened tonight? | `event log show -severity ERROR` | Anything new |
+| What does the vendor see? | Digital Advisor | A risk marked high |
 
-## 2. Investigating latency (method)
+The first line is the most important. A pair that cannot take over looks perfectly healthy, until the day you need it.
+
+## 2. "Storage is slow"
 
 ```mermaid
 flowchart TD
-  L[Users report slow storage] --> W{Which volumes / LUNs<br/>have high latency?}
-  W --> Q[qos statistics volume latency show]
-  Q --> C{Where is the time spent?}
-  C -- Network --> N[Ports, LIF placement, MTU,<br/>switch errors]
-  C -- Data / disk --> D[Aggregate busy or full,<br/>disk type, rebuild running]
-  C -- CPU / processing --> P[Node CPU, efficiency jobs,<br/>replication or scans at peak]
-  C -- QoS limit --> QL[A QoS policy is throttling<br/>the workload]
-  N --> F[Fix and verify]
-  D --> F
-  P --> F
-  QL --> F
+  A[Which volumes?<br/>Since when?] --> B[Latency per volume]
+  B --> C{Where is the time?}
+  C -- Network --> N[Ports, errors, MTU]
+  C -- Processing --> P[Controller load,<br/>background jobs]
+  C -- Disk --> D[Pool full, rebuild,<br/>busy disks]
+  C -- Limit --> Q[A limit set by us]
+  C -- Nowhere --> H[Look at the server]
 ```
 
-`qos statistics volume latency show` breaks latency into components such as **network**, **data** (disk) and **CPU/processing**, so the investigation goes straight to the right layer. Correlate with the host side: esxtop DAVG on VMware ([[vsphere-design-operations]]), `iostat` on Linux ([[linux-performance]]).
+`qos statistics volume latency show` divides the delay by layer, so you need not guess. "Nowhere" is a common and valuable result. If ONTAP answers in 0.4 ms while the server measures 15, the time is lost between them: a queue in the server, a bad cable or a missing path ([[vsphere-design-operations]], [[san-fibre-channel]]).
 
-## 3. QoS: protect the important, cap the noisy
+**An invented example.** Each night at 01:00, the ERP becomes slow. ONTAP shows 12 ms, nearly all under *disk*. At 01:00, backup, a database reorganisation and three replication baselines start. No component is defective. The remedy is a timetable, and a limit for the backup.
 
-- **QoS maximums** (ceilings) stop a test or backup workload from starving production.
-- **QoS minimums** (floors, on all-flash systems) guarantee throughput to critical workloads.
-- **Adaptive QoS** scales limits with volume size, useful for service catalogues ("Gold = x IOPS per TB").
+**The forgotten limit.** Two years ago, somebody gave a test volume a limit of 500 operations per second. It has since become production. Look for limits before you order hardware.
 
-## 4. Upgrades without downtime
+## 3. Limits and guarantees
 
-ONTAP upgrades are **non-disruptive** for clients with correct multipathing and LIF failover: the cluster upgrades one HA partner at a time using takeover and giveback ([[ontap-internals]]). Practice:
-
-- Check the **Interoperability Matrix** (host OS, HBA firmware, VMware, SnapCenter versions) before choosing a release.
-- Run the **upgrade advisor** (Active IQ) and pre-checks; upgrade non-production clusters first; schedule during low load.
-- Verify host multipathing beforehand: a host with only one path will see an outage during takeover.
-
-## 5. Ransomware protection
-
-| Control | What it does |
+| Tool | Purpose |
 |---|---|
-| **Snapshots + SnapMirror/SnapVault** | Recovery points that attackers inside a server can't encrypt |
-| **Tamper-proof snapshot locking** (SnapLock-based) | Snapshots can't be deleted before their retention date, even by an admin account |
-| **Autonomous Ransomware Protection (ARP)** | Learns normal file activity on NAS volumes, detects encryption-like behaviour, and takes a protective snapshot and alerts |
-| **Multi-admin verification** | Destructive commands (deleting volumes or snapshots) need approval by a second admin |
-| **Separate admin identities, MFA, no admin access from user networks** | The attack path to the storage console is the real risk ([[zero-trust-security]]) |
+| **Maximum** | Stops one workload from taking everything |
+| **Minimum** | Reserves speed for a critical one. It is no miracle, because an overloaded system cannot keep every promise |
+| **Adaptive** | The limit grows with the size of the volume |
 
-::: remember The attacker's goal is your snapshots
-Modern ransomware operators try to **delete backups and snapshots first**. Locked snapshots, a second approver for destructive commands, and a replicated copy under different credentials turn "pay or lose everything" into "restore from 15 minutes ago".
+ONTAP brings three adaptive classes, which are a ready-made service catalogue:
+
+| Class | Expected | Peak |
+|---|---|---|
+| `extreme` | 6,144 per TB | 12,288 |
+| `performance` | 2,048 per TB | 4,096 |
+| `value` | 128 per TB | 512 |
+
+(Operations per second.) A volume of 5 TB in the class `performance` may expect 10,240 and reach 20,480. Now the discussion with the application owner is about a class and its price, and not about disks ([[chargeback-finops]]).
+
+## 4. Updates
+
+ONTAP updates one controller while its partner carries both. The word "non-disruptive" is true for servers that are prepared.
+
+1. Check compatibility of servers, adapters, VMware and backup tools.
+2. Run the upgrade advisor.
+3. **Count the paths** of each server. One path means one outage.
+4. Check that each controller carries less than half of its capacity in the chosen hours.
+5. Update the recovery site first, and wait a week. Check that replication between the two versions is supported.
+6. Then the production site.
+
+## 5. When someone wants to destroy the data
+
+An attacker who has reached an administrator account removes the snapshots first. So protection against *deletion* is worth more than another copy.
+
+| Protection | What it does | Limit |
+|---|---|---|
+| **Locked snapshots** | Nobody can delete them before their date, not even an administrator | A wrong date fills the system and cannot be corrected |
+| **Two-person approval** (multi-admin verification) | Dangerous commands need a second administrator | Two accounts on the same laptop are one person |
+| **Detection** (ARP) | Notices encryption and takes a snapshot | Reports late or falsely sometimes |
+| **Copy with other administrators** | Survives the loss of the first system | Must have separate sign-in |
+
+**Detection has improved quickly.** It started with file volumes, which needed a learning time of about 30 days. From ONTAP 9.16.1, a trained model works for normal file volumes at once. From **9.17.1**, it also covers **block storage**, with an evaluation time of two to four weeks. From 9.18.1, it is switched on by default for new volumes on all-flash systems. Older advice that it is "only for files" is out of date. Check the version that you run.
+
+Test the lock. Try to delete a locked snapshot with the strongest account you have, and keep the error message as evidence for the auditor.
+
+::: remember Takeover, trend, time, theft
+Each day: can the partner **take over**? What is the **trend** in space? How old in **time** is the copy? Could a **thief** delete it?
 :::
 
-## 6. Failure modes seen in practice
+## 6. How it usually fails
 
-| Problem | Root cause | Prevention |
+| What people see | Cause | Prevention |
 |---|---|---|
-| Datastore suddenly read-only / VMs paused | Thin-provisioned aggregate ran out of space | Capacity alerts at 80/85/90%, autogrow with limits, snapshot reserve review |
-| Slow everything during the day | Deduplication, scans or SnapMirror baselines scheduled at peak | Schedule efficiency and baselines off-peak; QoS for background work |
-| Outage during "non-disruptive" upgrade | Hosts with single paths or LIF failover groups misconfigured | Pre-upgrade path verification |
-| DR copy unusable | Replication broken for weeks unnoticed | Lag-time alerts tied to RPO |
-| Snapshot space exploded | High change rate (e.g. database reorg) with long retention | Separate volumes by change rate; review policies |
+| Many machines stop together | A thinly provisioned pool is full | Alerts at 80%, and a plan for ordering |
+| An outage during a "harmless" update | A server with one path | Count the paths |
+| The recovery copy is 40 days old | Replication broke, and the alarm went to someone who had left | Alarm to a team, and a monthly test |
+| Snapshot space explodes | A database was reorganised | Its own volume with a shorter schedule |
 
-## 7. Interview questions with model answers
+## 7. Eight questions
 
-**1. "Why are NetApp snapshots so cheap?"** WAFL never overwrites blocks in place; a snapshot preserves the existing pointer tree, so it's instant and only consumes space as data changes. Clones, SnapMirror and SnapVault are all built on that.
+**1. "Why are snapshots cheap?"** Because ONTAP never overwrites a block. A snapshot keeps the old pointers, so it uses space only for what changes later.
 
-**2. "How does NetApp keep write latency low?"** Writes are acknowledged once they're in NVRAM and mirrored to the HA partner; they're flushed to disk later in consistency points as full-stripe writes.
+**2. "Why are writes fast?"** They are confirmed when they are in protected memory on both controllers. The disks receive them later, in an ordered stream. The limit appears when the disks cannot keep up ([[ontap-internals]]).
 
-**3. "Design DR for a VMware estate on NetApp."** Tier applications, SnapMirror datastores on schedules that meet each tier's RPO, size the link from peak change rate, orchestrate with SRM through the SRA, test with FlexClones in an isolated network, and alert on lag. For RPO zero within metro distance, consider SnapMirror Synchronous or MetroCluster.
+**3. "Design recovery for a VMware estate."** Agree on targets, place machines that belong together on the same volumes, replicate to meet the target *with transfer time included*, let SRM order the start, test on clones and watch the lag.
 
-**4. "What's the difference between SnapMirror and SnapVault?"** Same engine, different policy: a mirror keeps the same snapshots as the source for DR; a vault keeps more and longer snapshots at the destination for backup retention. MirrorAndVault does both.
+**4. "Mirror or vault?"** A mirror is for returning quickly to now. A vault is for returning to last month. Most companies need both.
 
-**5. "Users complain storage is slow. What do you do?"** Identify the affected volumes, check per-volume latency breakdown with QoS statistics to see whether time is in network, disk or processing, check aggregate fullness and background jobs, and correlate with host-side metrics. Then fix the layer that's responsible and verify.
+**5. "Users say storage is slow."** I ask which system and since when, look at the latency by layer, and compare with the server's view. If storage is innocent, I say so with a graph and help to continue the search.
 
-**6. "How do you protect storage from ransomware?"** Immutable, locked snapshots replicated to another site under separate credentials; ARP on NAS volumes; multi-admin verification for destructive commands; and strict admin access with MFA from a management network.
+**6. "How do you protect storage from ransomware?"** I start with who can delete. Locked snapshots, a second approver, a copy under other administrators, and then detection. Finally a restore test, since protection without restore is only a hope.
 
-**7. "When would you choose MetroCluster?"** When the business needs RPO zero and fast, transparent recovery for a whole storage system across two metro sites, and can pay for dedicated inter-site links and a second full system. Otherwise async SnapMirror plus application-level replication is simpler.
+**7. "When is MetroCluster worth it?"** When the business has calculated that even minutes of lost data cost more than a second system and dedicated links. And when applications can also move, because storage alone does not keep a business running.
 
-**8. "Tell me about the 2 PB platform."** ✏️ STAR: hybrid FAS for the non-ERP platform, all-flash for ITSM and ERP; how it was sized and procured; replication to DR; one operational problem solved; results (capacity, efficiency, availability). See [[project-nonerp-platform]].
+**8. "Tell me about a NetApp platform you built."** The non-ERP platform: 2 PB of hybrid storage for about 1,200 virtual machines in a primary data center and a recovery site. I was project manager and technical lead, wrote specifications and evaluated vendors. ✏️ Add how you sized it, and what you would do differently ([[project-nonerp-platform]]).
+
+```flashcards
+Which daily check is the most important, and why? | Whether each controller can take over, because a broken pair looks healthy.
+ONTAP says 0.4 ms, the server says 15 ms: where is the problem? | Between them: queue, cable, path or the server itself.
+Adaptive class "performance", 5 TB: expected operations per second? | 10,240.
+Since which version does ransomware detection cover block storage? | ONTAP 9.17.1.
+What does an attacker with administrator rights delete first? | Snapshots and backups.
+Danger of locking snapshots with a wrong date? | They cannot be removed, and may fill the system.
+Which site is updated first? | The recovery site, after checking that replication between versions is supported.
+```
 
 ## References
 
-- NetApp, *ONTAP documentation* (performance monitoring, QoS, upgrades, Autonomous Ransomware Protection, snapshot locking, multi-admin verification): [docs.netapp.com](https://docs.netapp.com/us-en/ontap/)
+- NetApp, *Autonomous Ransomware Protection: release history*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/anti-ransomware/release-history-arp.html)
+- NetApp, *Snapshot locking*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)
+- NetApp, *Monitor and manage cluster performance*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/pdfs/sidebar/Monitor_and_manage_cluster_performance_using_the_CLI.pdf)
 - CISA, *#StopRansomware Guide*: [cisa.gov](https://www.cisa.gov/stopransomware/ransomware-guide)
