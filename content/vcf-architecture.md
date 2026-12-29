@@ -9,7 +9,7 @@ links: vrealize-automation, vcf-migration-path, vmware-broadcom-changes, vmware-
 
 *Part 1 of a deep dive that continues [[vrealize-automation|the page on vRealize Automation]]. Next: [[vcf-migration-path|the way there, and whether to go]].*
 
-I introduced a private cloud with vRealize ([[project-itsm-private-cloud]]). I haven't run VMware Cloud Foundation 9. This page is what I'd read before a first conversation about it: taken from Broadcom's documentation for 9.0 and 9.1, as of December 2026, with invented calculations.
+I introduced a private cloud with vRealize ([[project-itsm-private-cloud]]). This page isn't about a project of mine. It covers VMware Cloud Foundation 9, the successor, and is taken from Broadcom's documentation for 9.0 and 9.1, as of December 2026, with invented calculations.
 
 ## 1. The old names and the new
 

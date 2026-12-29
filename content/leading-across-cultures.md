@@ -9,7 +9,7 @@ links: stakeholder-management, leading-difficult-conversations, software-team-le
 
 *Part 1 of the chapter on [[stakeholder-management|stakeholders and leadership]]. Next: [[leading-difficult-conversations|difficult conversations and seven interview questions]].*
 
-I've worked in Indonesia, with suppliers from several countries, and studied in Stockholm ([[era-kth]]). This page doesn't collect anecdotes about nations. It asks what is known, and which habits work anywhere. The examples are invented.
+I work in Indonesia and studied in Stockholm ([[era-kth]]). This page doesn't collect anecdotes about nations. It asks what is known, and which habits work anywhere. The examples are invented.
 
 ## 1. How much does a passport explain?
 

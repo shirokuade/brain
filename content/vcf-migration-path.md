@@ -9,7 +9,7 @@ links: vrealize-automation, vcf-architecture, vmware-broadcom-changes, vsphere-d
 
 *Part 2 of the deep dive on [[vrealize-automation|private cloud]]. Previous: [[vcf-architecture|how VCF 9 is built]].*
 
-This too is preparation and not experience of mine: Broadcom's documentation as of December 2026, and planning as in any large migration ([[data-center-migration-playbook]]). Versions change quickly. Check every condition before a real project.
+This too isn't a project of mine. It rests on Broadcom's documentation as of December 2026, and on planning as in any large migration ([[data-center-migration-playbook]]). Versions change quickly. Check every condition before a real project.
 
 ## 1. Two dates that belong on one page
 
@@ -116,7 +116,7 @@ A sensible answer is often: **B now, with a contract that's as short as possible
 "The products of a VMware data centre as *one* system: computing, storage, network, operations and self-service, installed and updated together. The gain is less integration work, the price is less freedom in choosing single parts."
 
 **2. You know vRealize. What would you have to learn?**
-"The ideas remain: catalogue, limits, lifetimes, workflows. New to me are the levels of fleet and domain, NSX as a fixed part, and the Kubernetes-like way of ordering. I haven't run VCF 9 in production, so I'd build a small lab first and then a test environment."
+"The ideas remain: catalogue, limits, lifetimes, workflows. New to me are the levels of fleet and domain, NSX as a fixed part, and the Kubernetes-like way of ordering. I'd build a small lab first and then a test environment." *(Say openly how far your own hands-on experience with version 9 goes.)*
 
 **3. How would you bring 900 machines from vSphere 8 to VCF 9?**
 "In place, if the hardware allows it. First the table of conditions. Then convert the test environment, twice. Then import production, cluster by cluster, with a tested restore after each step. The machines keep running, but I'd announce a maintenance window anyway."
