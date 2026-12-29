@@ -47,7 +47,7 @@ links: vmware-vsphere, vsphere-internals, vsphere-design-operations, srm-deep-di
 
 ### 10. "Tell me about the largest VMware platform you built."
 
-**Answer structure (STAR).** Situation: non-ERP platform for the company's business applications. Task: as PM and technical lead, design and deliver it. Action: inventory-based sizing, competitive tender, VMware clusters on HPE blades with NetApp replication to DR, Splunk logging, team of 7. Result: about 1,200 VMs, 192 blades, 2 PB storage, a $6.7M platform at a 99.9% availability target, and a stable VDI service. ✏️ Add a concrete problem you solved. See [[project-nonerp-platform]].
+**Answer structure (STAR).** Situation: non-ERP platform for the company's business applications. Task: as PM and technical lead, design and deliver it. Action: designed and built the primary data centre and recovery site, wrote the specifications and evaluated vendors, brought logs into Splunk. Result: about 1,200 VMs, 192 HPE blades and 2 PB of storage, a $6.7M platform, and a stable VDI service. ✏️ Add a concrete problem you solved. See [[project-nonerp-platform]].
 
 ## References
 

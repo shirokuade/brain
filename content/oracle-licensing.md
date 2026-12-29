@@ -7,7 +7,7 @@ tags: oracle licensing, core factor, processor license, named user plus, hard pa
 links: oracle-sparc-solaris, oracle-database-rac, oracle-data-guard, project-erp-migration, vmware-vsphere, procurement-vendor-management, chargeback-finops
 ---
 
-In Oracle environments the **software licence often costs more than the hardware**. An architect who understands licensing can save millions; one who doesn't can trigger an audit finding. My earlier notes credit the ERP design with about a **50% cut in database licence cost** through right-sized compute; that claim still needs confirming (see the box below).
+In Oracle environments the **software licence often costs more than the hardware**. An architect who understands licensing can save millions; one who doesn't can trigger an audit finding.
 
 ## The formula
 
@@ -34,7 +34,7 @@ Source: Oracle's *Partitioning Policy* document. Customers and Oracle often disa
 **Fewer, faster cores, inside a hard partition.** Move the DB to fast cores, fence them with LDoms/zones/PPARs, and license only those.
 :::
 
-## How a ~50% saving can happen (typical reasoning)
+## How a large saving can happen (typical reasoning)
 
 Older servers with many slower cores → newer SPARC/x86 with faster cores doing the same work with fewer cores → database placed in a hard partition sized to need → fewer processor licences and lower annual support (support is typically ~22% of licence list price per year).
 
