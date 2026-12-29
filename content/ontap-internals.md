@@ -95,6 +95,12 @@ A minimal build, as a teaching example:
 ::> volume efficiency on -vserver svm_prd -volume vmware_ds01
 ```
 
+::: gap Interview the copy of me
+- Which ONTAP models (FAS hybrid for non-ERP, AFF all-flash for ITSM/ERP)? How many HA pairs?
+- NFS or FC/iSCSI for VMware and for Oracle?
+- Efficiency ratios we actually achieved?
+:::
+
 ```flashcards
 Where is a write acknowledged in ONTAP? | After it is logged in NVRAM and mirrored to the HA partner.
 What is a consistency point? | Periodic flush of accumulated changes to disk in full-stripe writes.

@@ -51,6 +51,12 @@ For Oracle, NetBackup works with **RMAN** (Recovery Manager): full/incremental l
 - **Immutability** (WORM storage, Object Lock, air-gapped copies) against ransomware, which now targets backup catalogs first.
 - **Protect the backup system itself**: catalog backup, separate credentials, MFA.
 
+::: gap Interview the copy of me
+- How was SAP/Oracle backup designed (RMAN schedules, retention, offsite)?
+- Largest restore I ever ran, and how long it took.
+- Did we move from tape to disk/dedupe or cloud during my time?
+:::
+
 ```flashcards
 NetBackup server that holds the catalog? | The primary (formerly master) server.
 What moves backup data? | Media servers.

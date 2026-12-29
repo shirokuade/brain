@@ -50,6 +50,11 @@ flowchart LR
 
 The modern equivalent in product organisations is the **product owner / product manager** of an internal platform: same accountability for value, roadmap and users, with more emphasis on discovery and iteration. ITIL Version 5's shift to "product and service management" reflects this ([[itil4-service-management]]). Useful when applying for "Product Owner, IT platforms" roles.
 
+::: gap Interview the copy of me
+- A service I retired or replaced: how did I manage users and data?
+- KPIs I reported monthly, and one I changed because it drove the wrong behaviour.
+:::
+
 ```flashcards
 SLA vs OLA vs UC? | SLA with customer; OLA between internal teams; UC with an external supplier.
 What limits SLA strength? | The weakest OLA or underpinning contract behind it.

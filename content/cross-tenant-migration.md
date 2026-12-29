@@ -56,6 +56,11 @@ flowchart LR
 **Subscriptions move, identities don't.** Plan the identity layer first.
 :::
 
+::: gap Interview the copy of me
+- Which strategy did I choose, and why?
+- Planned vs actual downtime, and what surprised us?
+:::
+
 ```flashcards
 What happens to RBAC assignments on subscription transfer to a new tenant? | They are removed.
 Why lower DNS TTLs days before cutover? | So clients pick up the new address quickly at cutover.

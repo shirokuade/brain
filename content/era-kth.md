@@ -49,6 +49,12 @@ mindmap
 It turned **"an infrastructure person who uses cloud"** into **"an infrastructure person who can do research on cloud-native systems"**, and it put me in Stockholm.
 :::
 
+::: gap Interview the copy of me
+- Which course changed how I think the most, and why?
+- What was it like moving from a manager role back to being a student?
+- What did I learn about Swedish working culture in group projects?
+:::
+
 ## References
 
 - KTH, Master's programme in ICT Innovation: [kth.se](https://www.kth.se/en/studies/master/ict-innovation)

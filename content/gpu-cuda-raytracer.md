@@ -43,6 +43,11 @@ flowchart TB
 
 LLM inference is **memory-bandwidth-bound** during token generation: every token reads the model weights and KV cache from GPU memory. Understanding the memory hierarchy explains why quantisation, batching and PagedAttention help ([[llm-serving-vllm]]), and why GPU choice is about memory size and bandwidth as much as FLOPS.
 
+::: gap Interview the copy of me
+- Which optimisations gave the biggest jumps (BVH? shared memory? fewer transfers)?
+- Which GPU did we run on, and what was the CPU baseline?
+:::
+
 ```flashcards
 Threads per warp on NVIDIA GPUs? | 32.
 What is warp divergence? | Threads in one warp taking different branches, which serialises execution.

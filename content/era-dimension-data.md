@@ -43,6 +43,11 @@ That triangle is the seed of my later architect and procurement work: **translat
 **"Banks taught me that 'minimal downtime' is a number, not an adjective."** Use this to explain why I measure everything later on.
 :::
 
+::: gap Interview the copy of me
+- One concrete incident I solved for a bank or telco (link flapping, routing loop, wrong VLAN?).
+- The biggest Splunk or SolarWinds project and what the dashboard showed.
+:::
+
 ```flashcards
 Who owns Dimension Data today? | NTT. It became part of NTT Ltd and then NTT DATA.
 What does SolarWinds NPM mainly use to collect data? | SNMP polling (plus flow data such as NetFlow) for availability and utilisation.

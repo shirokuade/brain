@@ -51,6 +51,11 @@ In SRE language this is an **SLO with an error budget**: once you spend the budg
 | Virtualisation | [[vmware-vsphere]] |
 | Backup | [[netbackup-backup]] |
 
+::: gap Interview the copy of me
+- A real outage from this period: what broke, how I found it, how long it took to fix?
+- What did I automate first (scripts in VBScript or PowerShell, UiPath)?
+:::
+
 ```flashcards
 Downtime per month at 99.9%? | About 43.8 minutes.
 Downtime per year at 99.99%? | About 52.6 minutes.

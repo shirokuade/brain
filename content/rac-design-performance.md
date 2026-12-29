@@ -74,6 +74,12 @@ SAP supports Oracle RAC for SAP systems on Oracle, with SAP-specific guidance (c
 
 RAC is an **extra-cost option** on Oracle Enterprise Edition, licensed per processor on every node that runs it (RAC One Node is a cheaper option for active-passive use). On a 2-node cluster with 16 licensable processors per node, the RAC option roughly adds half again to the EE licence list price. That number is why architects must justify RAC against simpler HA options ([[oracle-licensing]]).
 
+::: gap Interview the copy of me
+- Was SAP on RAC or single instance with Data Guard? Why?
+- Did we ever see gc contention in AWR? What was the fix?
+- What drove the RAC decision for the ITSM database?
+:::
+
 ```flashcards
 Does RAC protect against storage failure? | No, instances share one copy of data.
 What is RAC One Node? | Active-passive RAC with online relocation of the single instance; cheaper option.

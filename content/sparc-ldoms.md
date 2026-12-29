@@ -123,6 +123,12 @@ Oracle's **Partitioning Policy** lists Oracle VM Server for SPARC as **hard part
 "LDoms partition the machine in firmware: CPUs and memory are dedicated, so performance is predictable and Oracle counts it as hard partitioning, which can cut licence cost. VMware time-shares the hardware, which gives better consolidation and mobility but needs the whole cluster licensed for Oracle. I'd choose by workload: LDoms or dedicated hosts for big Oracle databases, VMware for the long tail of application servers."
 :::
 
+::: gap Interview the copy of me
+- How many domains per M12-2S system, and which tiers lived where (DB, ASCS, app servers)?
+- Did we run two service domains with mpgroup and IPMP? Ever lose I/O during service-domain patching?
+- Did we ever use live migration, or always planned downtime?
+:::
+
 ```flashcards
 Where does the SPARC hypervisor run? | In system firmware, always present.
 Which domain runs the ldm command? | The control domain (named primary).

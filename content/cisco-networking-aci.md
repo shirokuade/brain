@@ -68,6 +68,11 @@ That model fits SAP well: tiers become EPGs and allowed flows become contracts, 
 **Tenant → VRF → Bridge domain → EPG, and contracts between EPGs. No contract, no traffic.**
 :::
 
+::: gap Interview the copy of me
+- Did we use ACI for both DC and DR sites, with Multi-Site or Multi-Pod?
+- How was the cutover of the network handled during the ERP migration (IP re-addressing or stretched subnets)?
+:::
+
 ```flashcards
 Why spine-leaf? | Predictable 2-hop latency, scale-out bandwidth, no STP-blocked links (ECMP).
 ACI controller? | APIC (Application Policy Infrastructure Controller).

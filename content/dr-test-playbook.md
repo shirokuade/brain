@@ -10,7 +10,7 @@ links: bcp-dr-fundamentals, bia-dr-strategy, dr-patterns-ransomware, dr-intervie
 *Part 2 of the [[bcp-dr-fundamentals|business continuity and DR chapter]]. Previous: [[bia-dr-strategy|BIA and DR strategy]]. Next: [[dr-patterns-ransomware|DR patterns, cloud and ransomware]].*
 
 ::: evidence What is mine and what is typical
-My CV confirms I **led the BCP for the secondary data centre and a 17-hour full-interruption DR test with business users that met its recovery-time target**, with scenarios, resilience tests and a list of weaknesses fed back as improvements ([[project-bcp-chargeback]]). The structure below is the **standard playbook** for such a test, written so it can be reused.
+My CV confirms I **led the BCP for the secondary data centre and a 17-hour full-interruption DR test with business users that met its recovery-time target**, with scenarios, resilience tests and a list of weaknesses fed back as improvements ([[project-bcp-chargeback]]). The structure below is the **standard playbook** for such a test, written so it can be reused; replace ✏️ with our real details.
 :::
 
 ## 1. Choose the right kind of test
@@ -116,6 +116,13 @@ The value of a test is the **list of weaknesses it uncovers**. A report with zer
 - **Key-person risk**: a step only one engineer knows.
 - **Capacity**: DR hosts smaller or busier than assumed.
 - **Failback** harder than failover (often not rehearsed at all).
+
+::: gap Interview the copy of me
+- Which scenario did the 17-hour test use, and which systems/tiers were in scope?
+- What were the RTO targets, and how close did we come?
+- The top three weaknesses found, and what changed afterwards?
+- Did we fail back the same day?
+:::
 
 ```flashcards
 Most realistic DR test type? | Full interruption.

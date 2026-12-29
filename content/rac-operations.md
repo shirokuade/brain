@@ -22,7 +22,7 @@ RAC installs fail most often on prerequisites, not on Oracle software. The infra
 | **Servers** | Same OS release, patches, kernel parameters and time sync (NTP/chrony) on every node |
 | **Public network** | One IP per node, one **VIP** per node, **three SCAN IPs** in DNS (round-robin) |
 | **Private interconnect** | At least two dedicated NICs per node on non-routed subnets, redundant switches; jumbo frames only if the whole path supports them |
-| **Shared storage** | LUNs visible on all nodes with persistent names (udev rules or ASM Filter Driver on Linux), multipathing configured ([[san-fibre-channel]]) |
+| **Shared storage** | LUNs visible on all nodes with persistent names (udev rules or ASMLib v3 on Linux; ASM Filter Driver is desupported from 26ai), multipathing configured ([[san-fibre-channel]]) |
 | **Users and groups** | `grid` and `oracle` users with identical UID/GID on every node; SSH equivalence for the installer |
 
 Oracle's **Cluster Verification Utility** checks all of this before you start:
@@ -109,6 +109,12 @@ flowchart TD
 ```
 
 Tools that save hours: **Autonomous Health Framework** (AHF, which includes TFA for collecting logs from all nodes at once and ORAchk for best-practice checks) and **OSWatcher** for OS metrics before the event. Treat each eviction as a **problem** in ITIL terms, not just an incident ([[itil-incident-problem-change]]).
+
+::: gap Interview the copy of me
+- How many RAC nodes did the SAP and ITSM databases run, and on which platform (SPARC LDoms, SuperCluster, x86)?
+- Did we ever have a node eviction? What was the root cause?
+- Patching cadence for GI and database: quarterly RUs, or less often for SAP?
+:::
 
 ```flashcards
 Tool to check RAC prerequisites before install? | Cluster Verification Utility (cluvfy / runcluvfy.sh).

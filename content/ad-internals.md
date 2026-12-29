@@ -50,7 +50,7 @@ sequenceDiagram
   C->>D: SRV _ldap._tcp.<site>._sites.dc._msdcs.corp.example
   D-->>C: dc1, dc2 (in the client's site)
   C->>DC: LDAP ping (UDP 389)
-  DC-->>C: I'm here; your site is X
+  DC-->>C: I am here, your site is X
   C->>DC: Kerberos / LDAP using the closest DC
 ```
 

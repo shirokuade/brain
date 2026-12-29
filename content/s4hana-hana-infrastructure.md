@@ -78,6 +78,11 @@ Microsoft publishes a full **SAP on Azure** architecture guide: SAP-certified VM
 "First align with the business on the S/4 approach, because it decides the infrastructure. For brownfield, I'd plan a DMO conversion with a downtime-optimised option and at least two test conversions on production-size copies. I'd size HANA from SAP's sizing report, choose between TDI on-prem, hyperscaler or RISE based on our data-centre strategy and skills, design HSR for HA and DR, and keep the ECC system available read-only for audit. I'd also reuse what worked on our last migration: early interface inventory, timed rehearsals, and agreed go/no-go criteria."
 :::
 
+::: gap Interview the copy of me
+- Is Pertamina's ERP already planning S/4HANA, and on which approach?
+- Any HANA experience at all (BW, sidecar, tests)?
+:::
+
 ```flashcards
 Which database does S/4HANA require? | SAP HANA only.
 Three S/4 transition approaches? | Greenfield, brownfield (system conversion), selective data transition.

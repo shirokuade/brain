@@ -67,6 +67,12 @@ Zones were containers before Docker: Solaris 10 introduced them in 2005. That ma
 
 High single-system scale and RAS (reliability, availability, serviceability) features, long-standing SAP certification, and Oracle licensing that recognises hard partitioning on LDoms and PPARs ([[oracle-licensing]]). The industry trend is the other way now: S/4HANA needs HANA on x86/Power ([[sap-infrastructure]]), and Oracle's own SPARC roadmap has slowed (Oracle committed to supporting Solaris 11 into the 2030s). Knowing both worlds is a strength in migration projects.
 
+::: gap Interview the copy of me
+- Which models where: M12-2S for which tier? T-series for apps? SuperCluster for which DBs?
+- How many PPARs/LDoms per system, and why that layout?
+- One Solaris problem I debugged (ZFS, LDom memory, a patch that went wrong?).
+:::
+
 ```flashcards
 Who built the SPARC M12? | Fujitsu (sold by both Fujitsu and Oracle).
 CPU in the M12? | SPARC64 XII: 12 cores, 8 threads per core.

@@ -55,6 +55,12 @@ Great for **performance and support**, costly in **flexibility and lock-in**. Go
 
 Oracle released **SuperCluster M8** in 2017 and has since steered customers toward **Exadata on x86** (on-prem, Cloud@Customer and Oracle Cloud) for new database deployments. SAP customers moving to S/4HANA leave Oracle Database entirely. So SuperCluster experience is most valuable in **migration and modernisation** conversations.
 
+::: gap Interview the copy of me
+- Which SuperCluster generation, and what ran on it (SAP DB? other Oracle DBs?)?
+- How was full-stack patching handled, and how often?
+- Database domain vs application domain layout we used.
+:::
+
 ```flashcards
 What is Exadata Smart Scan? | Offloading of SQL filtering/projection to the storage servers, so less data travels to compute.
 Fabric inside SuperCluster? | InfiniBand.

@@ -89,6 +89,12 @@ flowchart TD
 
 Thresholds are rules of thumb, not limits: compare with each workload's baseline. Inside the guest, continue with the USE method ([[linux-performance]]).
 
+::: gap Interview the copy of me
+- How many clusters did the 1,200-VM platform have, and what were they for?
+- Host model and spec (HPE BL-series blades?), consolidation ratio achieved?
+- A performance incident I solved with esxtop or vROps?
+:::
+
 ```flashcards
 Sizing input: configured vCPUs or measured demand? | Measured peak demand (with headroom).
 Why a separate management cluster? | Management tools shouldn't depend on the cluster they manage.

@@ -70,6 +70,13 @@ Coordinated with **banking partners** during the deployment of a new SAP finance
 **R:** Provisioning time down **87%**, and capacity returned automatically when leases expired, which later fed the [[chargeback-finops|chargeback model]].
 :::
 
+::: gap Interview the copy of me
+- The before/after provisioning time behind "−87%".
+- How many ITSM app/DB nodes, and what went wrong at go-live?
+- Why dedicated (persistent) desktops rather than floating pools?
+- Banking integration: host-to-host, SFTP, or VPN? What could fail?
+:::
+
 ```flashcards
 ITSM project value and users? | $2.4M, 50,000 users, BMC ITSM on RHEL with an Oracle backend on all-flash.
 What is vRealize Automation called now? | VMware Aria Automation (renamed in 2022; VMware is now part of Broadcom).

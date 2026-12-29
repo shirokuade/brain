@@ -83,6 +83,11 @@ For SAP systems, an OS or database change is an **OS/DB migration**, and SAP has
 "First I'd separate the SAP and non-SAP databases. For SAP, the decision is driven by the S/4HANA plan: if S/4 is less than two years away, I'd avoid a double migration and go to HANA with DMO; otherwise do an OS/DB migration to x86 with SAP's heterogeneous system copy. For non-SAP Oracle, I'd size by downtime tolerance: Data Pump for small, XTTS with incrementals for large, GoldenGate where we have no window. In every case: licensing review before choosing the target, a full-size test migration, and a rollback plan."
 :::
 
+::: gap Interview the copy of me
+- Is there already a plan to move the ERP off SPARC (to x86, Exadata or S/4HANA)? Was I involved in the assessment?
+- Which non-SAP Oracle databases still run on Solaris, and how big are they?
+:::
+
 ```flashcards
 Why can't a SPARC database fail over to an x86 physical standby? | Different endianness (big vs little).
 View listing platforms and their endian format? | V$TRANSPORTABLE_PLATFORM.

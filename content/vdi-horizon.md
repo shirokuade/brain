@@ -47,6 +47,12 @@ Developers usually need **persistent** desktops, which is consistent with the "d
 
 Broadcom sold VMware's End-User Computing division (Horizon, Workspace ONE) to KKR in 2024; it now operates as **Omnissa**. Horizon is the same product under a new owner.
 
+::: gap Interview the copy of me
+- Why did demand jump from 30 to 300? Who were the users?
+- How did we handle storage performance at 300 desktops?
+- Which redirection policies did we lock down to protect code?
+:::
+
 ```flashcards
 Horizon component that brokers sessions? | Connection Server.
 Component for secure external access? | Unified Access Gateway (UAG), in the DMZ.

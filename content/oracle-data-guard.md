@@ -24,6 +24,7 @@ This page is the **quick-recall summary**. The full chapter goes much deeper:
 ## What I did (from my CV)
 
 - Designed the **SAP ERP DR site and new primary site** on Oracle SPARC/Solaris, with Oracle Data Guard / Active Data Guard as part of my ERP infrastructure work ([[project-erp-migration]]).
+- Migrated ERP to the new data centre **with minimal downtime**. ✏️ Whether that used a Data Guard switchover, storage replication or backup/restore is still an open question below.
 - Migrated ERP to the new data centre **with minimal downtime**.
 
 Everything else in this chapter (commands, parameters, failure modes) is **standard Oracle practice from the documentation**, labelled as such, so I can explain the system at the depth a senior interview needs. The red boxes are the details I still need to recall from my own projects.
@@ -87,6 +88,13 @@ flowchart LR
 ## Data Guard Broker and Fast-Start Failover
 
 The **Broker** (`dgmgrl`) manages the configuration as one unit. **Fast-Start Failover (FSFO)** adds an **Observer** process (ideally at a third site) that triggers automatic failover when the primary is lost and conditions are safe.
+
+::: gap Interview the copy of me
+- Which protection mode did we run between primary and DR, and why (distance, latency)?
+- Did we license Active Data Guard? For reporting or for Far Sync?
+- Was the migration done by switchover? How long was the window?
+- Did we use snapshot standby for DR tests?
+:::
 
 ```flashcards
 What does Data Guard ship? | Redo (change vectors) from primary to standby.

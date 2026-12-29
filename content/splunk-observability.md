@@ -40,6 +40,11 @@ flowchart LR
 **Latency, Traffic, Errors, Saturation.** For an LLM platform add **tokens and cost per request**.
 :::
 
+::: gap Interview the copy of me
+- What did my Splunk dashboard show, and one incident it caught early?
+- Which signals do I watch on the AI platform (time to first token, tokens/sec, GPU memory)?
+:::
+
 ```flashcards
 Three pillars of observability? | Metrics, logs, traces.
 Four golden signals? | Latency, traffic, errors, saturation.

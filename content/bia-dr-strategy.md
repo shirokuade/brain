@@ -89,6 +89,12 @@ ISO 22301:2019 is a management-system standard with the familiar **Plan-Do-Check
 
 For European employers, regulations add teeth: NIS2 (energy and other critical sectors) requires business continuity and crisis management; DORA requires financial entities to test ICT resilience regularly ([[nis2-dora-compliance]]).
 
+::: gap Interview the copy of me
+- Was there a formal BIA behind the ERP DR site and the secondary data-centre BCP, and who owned it?
+- What RTO/RPO targets did the business set for SAP and for the tier-1 non-ERP systems?
+- Any case where the business accepted a longer RTO to save cost?
+:::
+
 ```flashcards
 What does a BIA produce? | Impact over time, MTPD, MBCO, RTO, RPO and dependencies per process.
 MTPD vs RTO? | MTPD is when disruption becomes unacceptable; RTO is the target, set below MTPD.

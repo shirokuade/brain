@@ -93,6 +93,12 @@ The counter-argument, which won in most of the market: two-socket x86 servers be
 4. Lay out PPARs and LDoms so that **production and DR** have the same shape (so DR performance is predictable).
 5. Check Oracle licence impact of every layout option before ordering.
 
+::: gap Interview the copy of me
+- How many M12-2S building blocks did we buy for the primary and DR sites, and how were PPARs split?
+- Did we use CPU activation to stage capacity?
+- Any hardware fault where RAS kept SAP running (a degraded DIMM or CPU)?
+:::
+
 ```flashcards
 Cores and threads in SPARC64 XII? | 12 cores, 8 threads per core.
 Maximum M12-2S building blocks in one system? | 16 (32 CPUs).

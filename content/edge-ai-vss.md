@@ -42,6 +42,12 @@ Measure **precision and recall** on labelled footage, and tune per camera and zo
 **Infer where the data is born; send events, not video.**
 :::
 
+::: gap Interview the copy of me
+- What exactly did it detect, on which hardware, for how many cameras/sites?
+- Was it a pilot or rolled out? Before/after effect on response time or incidents?
+- How were privacy and data retention handled?
+:::
+
 ```flashcards
 Why edge inference for CCTV? | Less bandwidth, lower latency, less video leaving the site.
 Typical model format for edge TensorFlow? | TensorFlow Lite (optionally quantised).

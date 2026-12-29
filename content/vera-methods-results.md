@@ -59,6 +59,11 @@ How to say it precisely: VERA was **both more efficient and safer** than the def
 
 Good practice for systems-ML papers, and the checklist to apply to any follow-up: publish **traces**, **simulator code**, **reward and hyperparameters**, **random seeds**, Kubernetes and VPA **versions**, and the **evaluation scripts**. Reproducibility is increasingly checked by artifact-evaluation committees at systems conferences.
 
+::: gap Interview the copy of me
+- Are the traces and code public? If so, link the repository here.
+- Did we report confidence intervals or statistical tests for the comparison?
+:::
+
 ## 6. From paper to production (typical path)
 
 1. **Shadow mode**: VERA recommends, VPA or the operator limit applies; compare.

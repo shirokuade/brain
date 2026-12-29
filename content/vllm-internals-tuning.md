@@ -104,6 +104,11 @@ vLLM publishes these as **Prometheus metrics** on `/metrics`, scraped into Grafa
 4. Capacity per GPU = the highest rate that still meets the SLO. Divide peak demand by that and add N+1 ([[capacity-planning]]).
 5. Repeat after changing model, quantisation or flags; it's the regression test for performance.
 
+::: gap Interview the copy of me
+- Which Qwen models and sizes did the PoC serve, at what precision, on how many GPUs per model? (Keep internal details off the public site; describe in interviews at the level allowed.)
+- What TTFT and tokens/s did we measure for coding vs chat?
+:::
+
 ```flashcards
 Prefill vs decode bottleneck? | Prefill is compute-bound; decode is memory-bandwidth-bound.
 User-facing metric for prefill? | Time to first token (TTFT).

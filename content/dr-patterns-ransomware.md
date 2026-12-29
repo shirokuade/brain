@@ -71,6 +71,11 @@ Design responses that practitioners and agencies such as CISA recommend:
 "Is your DR plan ransomware-ready?" A strong answer separates **availability DR** (site loss, replication, fast failover) from **cyber recovery** (immutable, isolated copies, clean-room validation, AD-first recovery), and admits that replication alone doesn't protect against ransomware.
 :::
 
+::: gap Interview the copy of me
+- Did our DR design include immutable or offline backup copies? Separate credentials for backup admins?
+- Was a ransomware scenario ever tabletopped?
+:::
+
 ```flashcards
 Recovery order bottom-up? | Network, identity, data, compute, applications, access.
 Why identity first? | Nearly every system authenticates through AD/DNS/PKI.

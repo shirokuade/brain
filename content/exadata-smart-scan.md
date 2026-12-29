@@ -90,6 +90,11 @@ On the cells themselves, administrators use **CellCLI** (`LIST CELL DETAIL`, `LI
 **"Exadata moves the WHERE clause to the disks."** Big scans get dramatically faster; single-row lookups get faster mainly because of flash and RDMA.
 :::
 
+::: gap Interview the copy of me
+- Which databases on our SuperCluster benefited most from Smart Scan, and did we use HCC?
+- When SuperCluster reached end of life, what was the replacement plan: Exadata, x86, or HANA?
+:::
+
 ```flashcards
 What does Smart Scan offload to storage? | Predicate filtering, column projection, some joins and functions.
 Which scans can use Smart Scan? | Full scans with direct path reads (large/parallel scans).

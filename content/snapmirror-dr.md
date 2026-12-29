@@ -97,6 +97,12 @@ With VMware SRM, the **Storage Replication Adapter** runs these steps for you (c
 6. Regular tests with FlexClone; at least yearly a real failover and failback.
 7. **Ransomware angle:** replicated snapshots at DR, ideally with tamper-proof snapshot locking, so an attacker in production can't delete the recovery copies ([[zero-trust-security]]).
 
+::: gap Interview the copy of me
+- SnapMirror schedule and RPO for the non-ERP platform; did we use SnapVault for backup retention?
+- Was MetroCluster ever considered for the ERP?
+- How did DR tests use SnapMirror: FlexClone tests or real breaks?
+:::
+
 ```flashcards
 What does SnapMirror send after the baseline? | Only blocks changed between the last two common snapshots.
 What sizes the SnapMirror link? | Peak change rate, not volume size.

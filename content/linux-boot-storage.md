@@ -17,7 +17,7 @@ I administered production RHEL from 2014 and commissioned the RHEL servers behin
 flowchart LR
   F[UEFI / BIOS<br/>POST, boot device] --> G[GRUB2<br/>kernel + initramfs]
   G --> K[Kernel<br/>drivers, mount initramfs]
-  K --> I[initramfs (dracut)<br/>find root: LVM, multipath, LUKS]
+  K --> I["initramfs (dracut)<br/>find root: LVM, multipath, LUKS"]
   I --> S[systemd PID 1<br/>default.target]
   S --> M[multi-user.target<br/>services up]
 ```
@@ -51,7 +51,7 @@ WantedBy=multi-user.target
 ```bash
 systemctl daemon-reload && systemctl enable --now report-api
 systemctl status report-api           # state, last log lines
-journalctl -u report-api -since "1 hour ago"
+journalctl -u report-api --since "1 hour ago"
 systemctl list-units --failed         # what failed at boot
 systemd-analyze blame                 # slowest units at boot
 ```
@@ -62,8 +62,8 @@ Make the journal persistent (`/var/log/journal`) so logs survive a reboot, which
 
 ```mermaid
 flowchart LR
-  D1[/dev/mapper/mpatha/] --> PV1[PV]
-  D2[/dev/sdb/] --> PV2[PV]
+  D1["/dev/mapper/mpatha"] --> PV1[PV]
+  D2["/dev/mapper/mpathb"] --> PV2[PV]
   PV1 & PV2 --> VG[VG: vg_app]
   VG --> LV1[LV: lv_data] --> FS1[XFS /app/data]
   VG --> LV2[LV: lv_logs] --> FS2[XFS /app/logs]

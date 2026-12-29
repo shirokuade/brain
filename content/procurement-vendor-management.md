@@ -51,6 +51,12 @@ flowchart LR
 
 EU public procurement (Directive 2014/24/EU) and the Swedish *Lagen om offentlig upphandling* (LOU) follow similar principles: transparency, equal treatment, documented evaluation. Many Nordic energy and infrastructure companies are state-owned (Vattenfall, Statkraft, Equinor's majority owner is the Norwegian state) and run structured procurement, so this experience translates directly.
 
+::: gap Interview the copy of me
+- A tender where the cheapest bid did not win: why, and how did I defend it?
+- A PoC that changed the decision.
+- One SLA I wrote and how it was measured.
+:::
+
 ```flashcards
 RFP vs RFQ? | RFP for solutions evaluated on merit and price; RFQ for clearly specified items, price-led.
 What should a PoC have before it starts? | Written success criteria.

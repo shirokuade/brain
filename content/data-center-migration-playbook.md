@@ -55,6 +55,11 @@ Every line has: **step, owner, start time, duration, check, rollback step**. Typ
 
 Hidden dependencies (an old interface nobody listed), hard-coded IPs, certificate and licence bindings to hostnames, time zone and NTP, DNS TTLs, firewall rules, and **people fatigue** in long cutovers (plan shifts).
 
+::: gap Interview the copy of me
+- Real numbers for the ERP cutover: window length, rehearsals, any no-go or rollback?
+- The dependency we discovered late, and how we handled it.
+:::
+
 ```flashcards
 What should every runbook line have? | Step, owner, time, duration, check, rollback.
 The 7 Rs? | Retire, retain, rehost, relocate, replatform, refactor, repurchase.

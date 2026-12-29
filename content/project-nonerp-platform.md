@@ -70,6 +70,13 @@ flowchart TB
 **R:** A $6.7M platform of about 1,200 VMs, 192 blades and 2 PB of storage, running against a 99.9% availability target, and a stable VDI service.
 :::
 
+::: gap Interview the copy of me
+- Real consolidation ratio and number of clusters/hosts per cluster?
+- Which vendors bid, and why did HPE and NetApp win?
+- One problem during the build (firmware, Virtual Connect, storage performance?) and how I solved it.
+- Was VMware SRM used here or only later? (I worked with SRM; see [[vmware-srm]].)
+:::
+
 ```flashcards
 Value and scale of the non-ERP platform? | $6.7M · 1,200 VMs · 192 HPE blades · 2 PB NetApp · 2 DCs.
 Why N+1 in a vSphere cluster? | So HA can restart a failed host's VMs on the remaining hosts.

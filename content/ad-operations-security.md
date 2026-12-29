@@ -81,6 +81,11 @@ Microsoft now frames this as the **Enterprise Access Model** (control, managemen
 
 Detection: Windows security event logs to the SIEM (e.g. 4624/4625 logons, 4768/4769 Kerberos, 4728/4732 group changes) and tools such as Microsoft Defender for Identity ([[splunk-observability]]). The recovery side is in [[dr-patterns-ransomware]].
 
+::: gap Interview the copy of me
+- Did we run a tiered admin model or LAPS? Any AD incident (replication, time, lockouts) I resolved?
+- How were DC backups done and was forest recovery ever tested?
+:::
+
 ```flashcards
 GPO processing order? | Local, Site, Domain, OU (LSDOU); last applied wins unless Enforced.
 Command to see applied GPOs? | gpresult /h report.html.
@@ -100,4 +105,4 @@ What does LAPS solve? | Shared local admin passwords enabling lateral movement.
 - Microsoft Learn, *Windows LAPS overview*: [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview)
 - Microsoft Learn, *Repadmin* and *Dcdiag* command references: [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/repadmin)
 - MITRE ATT&CK, *Steal or Forge Kerberos Tickets* (T1558): [attack.mitre.org](https://attack.mitre.org/techniques/T1558/)
-- ANSSI / CISA and partners (2024), *Detecting and mitigating Active Directory compromises*: [cyber.gov.au](https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-hardening/detecting-and-mitigating-active-directory-compromises)
+- Australian Signals Directorate, CISA, NSA and partners (2024), *Detecting and mitigating Active Directory compromises*: [cyber.gov.au](https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-hardening/detecting-and-mitigating-active-directory-compromises)

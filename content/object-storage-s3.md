@@ -1,55 +1,71 @@
 ---
-title: Object storage and the S3 API
+title: Object storage and S3
 group: infra
-summary: Buckets, objects, keys and why S3-compatible storage became the standard for backup targets, data lakes and AI datasets, on-prem and in cloud.
+summary: Chapter hub and quick recall. When object storage is the right answer, how S3 differs from block and file, what makes a backup copy immutable, and where the platform choices stand today.
 order: 7
-tags: s3, object storage, storagegrid, minio, azure blob, immutability, object lock, backup target, data lake
-links: netapp-ontap, netbackup-backup, azure-architecture, ai-platform-architecture, bcp-dr-fundamentals
+tags: s3, object storage, storagegrid, bucket, object lock, erasure coding, backup, immutable, data lake
+links: s3-internals, s3-operations-security, netapp-ontap, netbackup-backup, azure-architecture, ai-platform-architecture, bcp-dr-fundamentals
 ---
 
-**S3 storage** is on my skill list. Object storage is the third storage model next to block (LUNs) and file (NFS/SMB), and the **S3 API** (from Amazon S3, launched 2006) is its de-facto standard. On-prem products such as **NetApp StorageGRID**, MinIO or Dell ECS speak it, and so does **Azure Blob** through gateways and many backup tools.
+**S3 storage** is on my skill list, and it completes the set: block for databases, file for shares, object for everything that is written once and kept. The **S3 API** came from Amazon in 2006 and became the common language of storage products, backup software and AI tools.
 
-## Block vs file vs object
+## This chapter
+
+| Part | Page | What you get |
+|---|---|---|
+| 1 | [[s3-internals|How object storage works inside]] | The PUT path, multipart arithmetic, erasure coding across sites, StorageGRID policy, consistency |
+| 2 | [[s3-operations-security|Security, sizing and operations]] | Bucket policies, Object Lock, lifecycle rules, a worked sizing, a runbook, platform choice, interview answers |
+
+## Three kinds of storage, three contracts
 
 | | Block | File | Object |
 |---|---|---|---|
-| Unit | Fixed blocks on a LUN | Files in folders | Objects (data + metadata) in a flat bucket |
-| Access | iSCSI / FC, mounted by one host | NFS / SMB, shared | HTTP REST API (`PUT`, `GET`) |
-| Best for | Databases, VM disks | Shares, home directories | Backups, archives, media, data lakes, AI datasets |
-| Scale | TBs per volume | PBs with effort | Practically unlimited, geo-distributed |
+| You ask for | "Sector 8,192 of this disk" | "Bytes 0–4095 of this file" | "The whole thing called `backups/db1.bak`" |
+| Protocol | FC, iSCSI, NVMe | NFS, SMB | HTTPS |
+| Change in place? | Yes | Yes | No, write a new object |
+| Strength | Lowest latency | Easy sharing | Scale, metadata, built-in retention |
+| Typical use | Databases, VM disks | Home folders, team shares | Backups, archives, media, data lakes, AI datasets |
+
+**The deciding question:** does the application change small pieces of data in place? If yes, use block or file. If it writes something once and reads it whole, objects are simpler and usually cheaper.
 
 ```mermaid
 flowchart LR
-  APP[App / backup software] -->|HTTPS PUT/GET| EP[S3 endpoint]
-  EP --> B1[(Bucket: backups)]
-  EP --> B2[(Bucket: datasets)]
-  B1 --> P[Policies: versioning,<br/>Object Lock, lifecycle → cold tier]
-  subgraph Grid[Object store nodes across sites]
-    N1[Node] --- N2[Node] --- N3[Node]
-  end
-  B1 --- Grid
+  APP[Backup software<br/>or application] -->|"HTTPS PUT / GET"| EP[S3 endpoint]
+  EP --> B1[(Bucket: backups<br/>locked 30 days)]
+  EP --> B2[(Bucket: datasets<br/>versioned)]
+  B1 --> R[Policy decides:<br/>copies, sites, age, expiry]
+  B2 --> R
+  R --> S1[Site 1]
+  R --> S2[Site 2]
+  R --> S3[Site 3]
 ```
 
-## Ideas to know cold
+## Four ideas that carry most conversations
 
-- **Erasure coding vs replication**: erasure coding splits data into fragments plus parity across nodes (less overhead than 3 full copies).
-- **Versioning and Object Lock (WORM)**: an object cannot be changed or deleted until its retention expires. This is the core defence of **immutable backups against ransomware**.
-- **Lifecycle policies**: move old objects to cheaper tiers or delete them automatically.
-- **Consistency**: Amazon S3 has offered strong read-after-write consistency since December 2020.
+1. **Durability is designed, not bought.** Copies or erasure-coded fragments must sit in separate failure domains. Erasure coding 6+3 over three sites uses 1.5× the space and survives a lost site; three full copies use 3×.
+2. **Immutability has two strengths.** Object Lock in *governance* mode stops accidents. In *compliance* mode it stops everyone, including an administrator whose account was stolen.
+3. **Versioning changes what delete means.** A plain delete hides the object and keeps the data. That saves you after a mistake and fills the system if nobody expires old versions.
+4. **Recovery time is a network calculation.** Capacity is cheap, and pulling 200 TB back over a 10 Gb/s link still takes days.
 
-::: remember 3-2-1-1-0
-**3** copies, **2** media, **1** offsite, **1** immutable (Object Lock / air-gapped), **0** errors after restore testing. Object storage is usually where the "1 immutable" lives. See [[netbackup-backup]].
+::: remember Write once, read whole
+**If you would edit it, don't put it in a bucket. If you would file it, do.** The immutable "1" in the 3-2-1-1-0 backup rule usually lives here ([[netbackup-backup]]).
 :::
 
 ```flashcards
-Three storage models? | Block (LUNs), file (NFS/SMB), object (S3 API).
-What makes a backup immutable in S3? | Object Lock (WORM retention), usually with versioning.
-Erasure coding? | Data split into fragments plus parity across nodes; survives node loss with less overhead than full replicas.
-When did S3 become strongly consistent? | December 2020.
+Best test for whether data suits object storage? | It is written once and read whole, not edited in place.
+Space used by EC 6+3 versus three copies? | 1.5× versus 3×.
+Which Object Lock mode stops even an administrator? | Compliance mode.
+What does a plain delete do in a versioned bucket? | Adds a delete marker; the data stays.
+When did Amazon S3 become strongly consistent? | December 2020.
 ```
+
+::: gap Interview the copy of me
+- Where did I use S3 storage: as a NetBackup target, for application data, or in the AI platform?
+- Which product (StorageGRID, MinIO, cloud)?
+:::
 
 ## References
 
-- Amazon S3 User Guide: [docs.aws.amazon.com/s3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
-- AWS, *Amazon S3 now delivers strong read-after-write consistency* (Dec 2020): [aws.amazon.com](https://aws.amazon.com/about-aws/whats-new/2020/12/amazon-s3-now-delivers-strong-read-after-write-consistency-automatically-for-all-applications/)
-- NetApp StorageGRID documentation: [docs.netapp.com/us-en/storagegrid](https://docs.netapp.com/us-en/storagegrid-118/)
+- AWS, *Amazon S3 User Guide*: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
+- AWS (2020), *Amazon S3 now delivers strong read-after-write consistency*: [aws.amazon.com](https://aws.amazon.com/about-aws/whats-new/2020/12/amazon-s3-now-delivers-strong-read-after-write-consistency-automatically-for-all-applications/)
+- NetApp, *StorageGRID primer: information lifecycle management*: [docs.netapp.com](https://docs.netapp.com/us-en/storagegrid-120/primer/using-information-lifecycle-management.html)

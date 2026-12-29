@@ -36,6 +36,11 @@ flowchart TB
 
 Fujitsu's **PRIMERGY** family includes rack, tower, blade (BX) and multi-node / scale-out (CX) systems, managed with **iRMC** (integrated Remote Management Controller) and ServerView. Fujitsu also co-developed and manufactured the **SPARC M10/M12** servers that Oracle sold, which links this page to [[oracle-sparc-solaris]].
 
+::: gap Interview the copy of me
+- Which Fujitsu models did I run, for which workloads? PRIMERGY BX/CX, or the SPARC M12 that Fujitsu builds?
+- One hardware incident (firmware bug, Virtual Connect issue, failed midplane?) and the lesson.
+:::
+
 ## Hardware discipline (typical practice)
 
 - **Firmware baselines**: run validated firmware/driver bundles (HPE Service Pack for ProLiant) matched to the hypervisor compatibility guide; upgrade enclosure by enclosure.

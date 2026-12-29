@@ -113,6 +113,12 @@ Linux's **eBPF** tools (bpftrace, BCC) took much of their design from DTrace; Br
 - Explorer / support data collected regularly for Oracle Support cases.
 - Capacity: pool usage under 80%, ARC behaviour reviewed on database hosts.
 
+::: gap Interview the copy of me
+- Did our SAP and Oracle hosts use ZFS or UFS/ASM on NetApp LUNs? Any ZFS tuning stories?
+- Were SAP application servers in zones or in separate LDoms?
+- What was our Solaris patching cadence, and did we ever roll back with beadm?
+:::
+
 ```flashcards
 What makes ZFS snapshots nearly free? | Copy-on-write: old blocks are simply kept.
 ZFS recordsize for Oracle data files? | Match the database block size (often 8 KB).

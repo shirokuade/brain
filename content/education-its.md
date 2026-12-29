@@ -31,6 +31,11 @@ It was an early **edge-to-cloud system**: sense at the edge, aggregate centrally
 "My bachelor thesis was already an IoT-to-mobile pipeline." It shows a long-standing interest in **systems that sense, decide and act**, which is what my KTH specialisation, *Autonomous Systems*, is about.
 :::
 
+::: gap Interview the copy of me
+- What sensors did the thesis use, and what did I learn from getting real data off a road?
+- Any GitHub artefact? (There is an `RC4-Arduino` repository from 2011 on my GitHub. What was it?)
+:::
+
 ## References
 
 - ITS Surabaya: [its.ac.id](https://www.its.ac.id/en/)

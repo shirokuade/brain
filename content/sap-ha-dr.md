@@ -107,6 +107,13 @@ A credible SAP DR test proves more than "the database opened":
 6. Test critical **interfaces** with partners (banks, tax authority, logistics).
 7. Measure RTO and data loss against targets; switch back; write the report ([[bcp-dr-fundamentals]]).
 
+::: gap Interview the copy of me
+- ASCS clustering: Solaris Cluster, Oracle Clusterware, or something else? ENSA1?
+- Did the DR site run non-production SAP systems in normal times?
+- Database DR: Data Guard mode and distance between sites? File systems via SnapMirror?
+- Did we hit the licence-key or interface allow-list problem in a DR test?
+:::
+
 ```flashcards
 Which SAP components are singletons? | ASCS (message + enqueue server), database, shared file systems.
 What does ERS do? | Replicates the enqueue lock table so locks survive ASCS failover.

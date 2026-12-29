@@ -38,6 +38,12 @@ Source: Oracle's *Partitioning Policy* document. Customers and Oracle often disa
 
 Older servers with many slower cores → newer SPARC/x86 with faster cores doing the same work with fewer cores → database placed in a hard partition sized to need → fewer processor licences and lower annual support (support is typically ~22% of licence list price per year).
 
+::: gap Interview the copy of me: confirm before quoting
+- Was there a measured licence saving? Before/after core counts?
+- Which partitioning was used for the DB tier (LDoms, zones, PPAR)?
+- Did we go through an Oracle licence review or audit?
+:::
+
 ```flashcards
 Processor licences for 32 SPARC M8 cores? | 32 × 0.5 = 16.
 Is VMware hard partitioning for Oracle? | No. Oracle treats it as soft partitioning.

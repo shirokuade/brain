@@ -193,6 +193,12 @@ srvctl add service -db PRD_A -service PRD_APP -role PRIMARY   # with Oracle Rest
 For a data-centre move, Steps 1–7 happen weeks ahead with the standby in the **new** data centre. Cutover night is Step 8 plus application checks. The old site is now the standby, so **rollback is another switchover**. That is why Data Guard migrations have short outage windows and an easy way back. See [[data-center-migration-playbook]].
 :::
 
+::: gap Interview the copy of me
+- On the ERP migration, was the target standby seeded over the network or from a backup? How long did the initial copy take?
+- How long was the actual switchover window, including SAP checks?
+- Did applications use role-based services, or was DNS changed at cutover?
+:::
+
 ```flashcards
 Must DB_NAME match between primary and standby? | Yes. DB_UNIQUE_NAME must differ.
 Why name databases by site, not role? | Roles swap at every switchover.

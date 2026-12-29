@@ -74,6 +74,11 @@ Things that differ between the simulator and a live cluster:
 | Actuation | Resize latency or failure | Clamp, floor, and fallback to the operator limit |
 | New workloads | Policy out of distribution | Per-archetype policies; fallback to VPA |
 
+::: gap Interview the copy of me
+- Which of the 96 variations mattered most (frame stack depth? init penalty?) and by how much?
+- Which RL library and training time per agent did I use?
+:::
+
 ```flashcards
 VERA's time step and why? | 2 s, matching Prometheus scrape resolution.
 Why a proportional action? | Gentle steps near the floor, bounded change per step.

@@ -58,6 +58,10 @@ Prosci's **ADKAR** model is a common way to plan user adoption: **A**wareness, *
 
 Nordic organisations value **consensus and anchoring (förankring)**. Expect more people consulted before a decision, fewer top-down mandates, and decisions that stick once made. Map more stakeholders as "C", meet them early, and avoid surprising anyone in a meeting.
 
+::: gap Interview the copy of me
+Who was the hardest stakeholder on the chargeback or ERP project, and what changed their mind?
+:::
+
 ```flashcards
 Power-interest: high power, high interest? | Manage closely.
 What does the A in RACI mean? | Accountable: the single owner of the outcome.

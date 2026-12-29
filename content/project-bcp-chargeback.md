@@ -58,6 +58,14 @@ Why "full interruption" is impressive: it is the most realistic and the riskiest
 **R:** 100% of RTO targets met, and a list of procedure and system weaknesses that became improvement actions.
 :::
 
+::: gap Interview the copy of me
+- Which systems were in scope? What were the RTO and RPO targets per tier?
+- Why 17 hours: does it include failback?
+- The top 2–3 weaknesses found, and what was fixed. **This is the best part of the story.**
+- Was VMware SRM used for orchestration? Which SDN product (NSX? Cisco ACI)?
+- Chargeback: real invoices or showback? How did business units react?
+:::
+
 ```flashcards
 RTO vs RPO? | RTO = how long until it's back. RPO = how much data you can lose, measured in time.
 Most realistic DR test type? | Full interruption: production is actually taken down.

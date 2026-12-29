@@ -72,6 +72,12 @@ Many enterprises end up **hybrid**: sensitive workloads on-prem, frontier tasks 
 - The **KV cache** grows with concurrent users × context length; it often limits concurrency more than compute does.
 - Measure **time to first token (TTFT)**, **tokens per second**, concurrency at target latency, and GPU utilisation.
 
+::: gap Interview the copy of me
+- Which use cases went first (coding assistant, HR/policy chatbot, procurement)?
+- Which Qwen models and quantisation? How many GPUs, concurrent users, TTFT?
+- How do we handle documents with different confidentiality levels in RAG?
+:::
+
 ```flashcards
 Why put a gateway in front of LLMs? | One place for auth, quotas, budgets, routing/fallback, logging and cost.
 What fills GPU memory besides weights? | The KV cache, which grows with concurrency × context length.

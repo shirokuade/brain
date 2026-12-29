@@ -4,7 +4,7 @@ group: growth
 summary: The map of the map. A reading path, the page template, and the honesty rules.
 order: 1
 tags: start, guide, legend
-links: career-journey
+links: interview-the-copy-of-me, career-journey
 ---
 
 This is my personal knowledge base. It has two jobs: **keep my knowledge fresh** on systems I built over the years, and **explain them clearly** to anyone who works with the same technology. Every page connects to others, so you can start anywhere and follow the thread.
@@ -26,6 +26,7 @@ flowchart LR
 | **Diagram** | The picture to draw on a whiteboard |
 | **What I did** | Only facts from my CV or confirmed by me |
 | **Typical practice** | How practitioners usually do this work. Clearly labelled, *not* a claim about my project |
+| **Interview the copy of me** (red box) | Questions I still need to answer with real detail. All of them are gathered in [[interview-the-copy-of-me]] |
 | **Remember it** (green box) | A mnemonic or hook |
 | **Flashcards** | Tap to flip. Self-test before interviews |
 | **References** | Official docs, standards and peer-reviewed papers |

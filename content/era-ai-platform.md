@@ -54,6 +54,13 @@ Why on-prem: **data sovereignty**. Prompts and documents never leave the company
 **R:** *(fill in: users onboarded, use cases live, latency/throughput, decision taken).*
 :::
 
+::: gap Interview the copy of me
+- PoC results: number of users, tokens/day, latency, which Qwen models and sizes?
+- What did the evaluation of Azure AI, Bedrock, Databricks and Dataiku conclude?
+- One hard trade-off in the cross-tenant Azure migration (downtime, DNS, identities?).
+- How do I run a team of 11: rituals, code review, how I grow people?
+:::
+
 ```flashcards
 Four components of my on-prem AI PoC? | vLLM (serving), LiteLLM (gateway), Keycloak (SSO), Langfuse + Grafana (observability).
 Why a gateway in front of the models? | One place for auth, quotas, routing, cost tracking and logging, so apps don't talk to models directly.

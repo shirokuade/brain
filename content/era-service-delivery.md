@@ -60,6 +60,13 @@ This maps to the ITIL 4 **service value chain** (plan, improve, engage, design &
 **R:** *(fill in: SLA attainment before/after, or what changed in the renewal).*
 :::
 
+::: gap Interview the copy of me
+- Team size: ~20 in the delivery team; the full CV also mentions 41 people across 11 offices. Which is which?
+- A real vendor escalation: who, what SLA, what result?
+- The edge-AI detector: what did it detect, on what hardware, how many cameras?
+- One improvement metric I introduced (MTTR, backlog, camera uptime?).
+:::
+
 ```flashcards
 What is a service owner accountable for? | The service's value end to end: design, SLA, vendors, cost, improvement.
 Three ITIL practices I ran? | Incident management, problem management, change enablement.

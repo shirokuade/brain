@@ -63,7 +63,7 @@ Oracle's script `hugepages_settings.sh` (MOS note) calculates the value from run
 
 ## 5. Device persistence for ASM
 
-Oracle ASM needs disk devices that keep their names and permissions across reboots. Options: **ASM Filter Driver (AFD)** (Oracle's current approach, also blocks non-Oracle writes), **ASMLib**, or **udev rules** matching the multipath WWID ([[linux-boot-storage]]):
+Oracle ASM needs disk devices that keep their names and permissions across reboots. Two options remain current on Linux: **ASMLib v3**, which Oracle recommends for kernel 5.14 and later because it can also filter out non-Oracle writes, or **udev rules** matching the multipath WWID ([[linux-boot-storage]]). The older **ASM Filter Driver (ASMFD)** stopped filtering at kernel 5.14 and is desupported from Oracle AI Database 26ai, so plan a migration if `asmcmd lsdsk` shows paths starting with `AFD:`. A udev example:
 
 ```text
 # /etc/udev/rules.d/99-oracle-asm.rules (illustrative)
@@ -95,7 +95,7 @@ HugePages for a 96 GB SGA? | ≈49,152 (96×1024/2) plus a margin.
 Parameter to force HugePages use? | use_large_pages=ONLY.
 Transparent HugePages for databases? | Disable (transparent_hugepage=never).
 Limit that must cover HugePages? | memlock.
-Oracle's current ASM device approach? | ASM Filter Driver (AFD).
+Which ASM device method does Oracle recommend on kernel 5.14+? | ASMLib v3; ASM Filter Driver is desupported from 26ai.
 I/O scheduler for SAN/NVMe? | none or mq-deadline.
 ```
 
@@ -103,6 +103,6 @@ I/O scheduler for SAN/NVMe? | none or mq-deadline.
 
 - Oracle, *Database Installation Guide 19c for Linux* (preinstall RPM, kernel parameters): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/ladbi/index.html)
 - Oracle, *Database Administrator's Reference for Linux and UNIX: Configuring HugePages*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/unxar/administering-oracle-database-on-linux.html)
-- Oracle, *Automatic Storage Management Administrator's Guide: ASM Filter Driver*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/index.html)
+- Oracle, *Configuring Storage for Oracle ASM (26ai)*, including the ASMFD desupport notice: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/26/ladbi/configuring-storage-for-oracle-automatic-storage-management.html)
 - Red Hat, *RHEL 9: Monitoring and managing system status and performance* (tuned, schedulers, NUMA): [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/monitoring_and_managing_system_status_and_performance/index)
 - Linux kernel, *HugeTLB Pages* and *Transparent Hugepage Support*: [docs.kernel.org](https://docs.kernel.org/admin-guide/mm/hugetlbpage.html)

@@ -56,6 +56,10 @@ A 5×5 probability-impact grid is the common tool; quantitative methods (expecte
 
 See [[data-center-migration-playbook]] for the full cutover method.
 
+::: gap Interview the copy of me
+What were the top three risks on the ERP migration, and which one actually happened? How was it handled? (This is a ready-made STAR story for story bank.)
+:::
+
 ```flashcards
 Risk vs issue? | A risk may happen; an issue has happened.
 Five threat responses (PMBOK)? | Avoid, transfer, mitigate, accept, escalate.

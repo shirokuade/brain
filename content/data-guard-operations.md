@@ -116,6 +116,12 @@ Redo keeps arriving during the test, so **no data is lost**, but it is not appli
 - **Standby-First Patch Apply**: for patches Oracle certifies as standby-first (typically Release Updates), patch the standby first, let it run, switch over, then patch the old primary. Each database is down only for its own restart.
 - **Rolling upgrades with a transient logical standby** move between major releases with downtime of about one switchover. The `DBMS_ROLLING` package automates this and requires Active Data Guard.
 
+::: gap Interview the copy of me
+- How often did we test DR on the ERP platform, and was it a switchover or a snapshot-standby test?
+- What was the worst Data Guard incident? Did we ever have a gap that needed an incremental roll-forward?
+- Who was paged when apply stopped, and how quickly did we notice?
+:::
+
 ```flashcards
 View with transport and apply lag? | V$DATAGUARD_STATS (on the standby).
 View showing missing archive sequences? | V$ARCHIVE_GAP.

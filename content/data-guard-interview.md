@@ -9,7 +9,7 @@ links: oracle-data-guard, data-guard-internals, data-guard-build, data-guard-des
 
 *Part 5 of the [[oracle-data-guard|Data Guard chapter]]. Previous: [[data-guard-operations|operations and troubleshooting]].*
 
-Each answer is written the way a senior candidate would say it: a direct answer first, then the reasoning, then a real-world caveat. Where my own experience fits, the answer says so.
+Each answer is written the way a senior candidate would say it: a direct answer first, then the reasoning, then a real-world caveat. Where my own experience fits, the answer points to a STAR story; fill in the gaps marked ✏️ with real details before an interview.
 
 ---
 
@@ -34,6 +34,7 @@ Each answer is written the way a senior candidate would say it: a direct answer 
 ### 4. "Why not just use storage replication instead of Data Guard?"
 
 **Answer.** Storage replication copies blocks without understanding them. Data Guard ships redo, so: it **validates** what it applies (a corrupt block on the primary isn't silently copied, and with ADG it can even be repaired automatically); it transfers **less data** (redo, not every changed block including temp and index churn); the standby can be **opened and checked**; and **switchover and failover are database-aware**, with no file-system recovery afterwards. Storage replication is still useful for non-database files and for estates with many small databases where per-database Data Guard is too much work. Many ERP designs use **both**: Data Guard for the database, storage replication for application and interface file systems.
+**Where I fit:** ✏️ on the ERP platform, what replicated the SAP application file systems and interfaces?
 
 
 ### 5. "Our DR site is 900 km away and the business wants zero data loss. What do you propose?"
@@ -56,7 +57,7 @@ Each answer is written the way a senior candidate would say it: a direct answer 
 
 ### 9. "Tell me about a Data Guard switchover you ran."
 
-**Answer structure (STAR), typical of a switchover-based move:** Situation (a data-centre migration with business constraints), Task (move with a short outage and an easy rollback), Action (build the standby weeks ahead, validate with `VALIDATE DATABASE`, rehearse the switchover, coordinate application shutdown and checks), Result (outage length, issues, rollback not needed). See [[project-erp-migration]].
+✏️ Use this only if the ERP migration or a DR test really used a switchover; otherwise tell the DR-site story. **Answer structure (STAR):** Situation (✏️ ERP migration to the new data centre, database size, business constraints), Task (move with a short outage and an easy rollback), Action (built the standby weeks ahead, validated with `VALIDATE DATABASE`, rehearsed the switchover, coordinated SAP shutdown and checks, ✏️ who did what), Result (✏️ outage length, any issues, rollback not needed). See [[project-erp-migration]].
 
 ### 10. "How do you test DR without risking production?"
 
@@ -73,7 +74,7 @@ Each answer is written the way a senior candidate would say it: a direct answer 
 ---
 
 ::: tip How to use this page
-Read a question, answer out loud in under 90 seconds, then compare.
+Read a question, answer out loud in under 90 seconds, then compare. The ✏️ marks are where your own numbers turn a textbook answer into a convincing one.
 :::
 
 ## References

@@ -49,7 +49,7 @@ Within the four archetypes, live evaluation on fresh runs shows it does. Beyond 
 The action design bounds the damage: at most 10% change per step, a hard floor and ceiling. In production I'd add automatic fallback after any OOM and shadow-mode rollout, the same change discipline I used for infrastructure ([[itil-incident-problem-change]]).
 
 **"What did you personally do?"**
-Be concrete about each stage (problem framing, trace collection, simulator, reward design, training, live evaluation, writing) and credit co-authors.
+✏️ *Fill in precisely: problem framing, trace collection, simulator, reward design, training, live evaluation, writing.* Be concrete and credit co-authors.
 
 **"What was the biggest surprise?"**
 Reward hacking: the agent learned that an OOM could be net-profitable after collecting enough efficiency reward. It taught me that the reward is a specification, and specifications need the same adversarial review as security designs.

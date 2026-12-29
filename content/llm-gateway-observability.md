@@ -114,6 +114,12 @@ Dashboards practitioners build first:
 - **Model access policy**: which models may process which data classifications.
 - These map to the EU AI Act's record-keeping and transparency expectations and ISO/IEC 42001 controls ([[ai-governance]]).
 
+::: gap Interview the copy of me
+- How were teams onboarded: per-team keys, budgets, model allow-lists?
+- What did we decide on prompt logging and retention?
+- Which Grafana dashboards proved most useful in the PoC?
+:::
+
 ```flashcards
 Why put a gateway in front of vLLM? | One API, keys per team, budgets/limits, routing/fallbacks, central logging.
 LiteLLM prefix for a self-hosted vLLM model? | hosted_vllm/.

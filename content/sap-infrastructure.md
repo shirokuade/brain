@@ -27,7 +27,7 @@ flowchart TB
   U[Users: SAP GUI / Fiori / browser] --> WD[SAP Web Dispatcher<br/>load balancing for HTTP]
   U --> MS
   subgraph CS[Central services: single points of failure → protect them]
-    MS[ASCS: message server<br/>+ enqueue server (locks)]
+    MS["ASCS: message server<br/>+ enqueue server (locks)"]
     ERS[ERS: enqueue replication<br/>keeps lock table on another node]
   end
   WD --> PAS[Primary application server<br/>dialog · batch · update · spool]
@@ -63,9 +63,15 @@ flowchart LR
 **Protect the singletons (ASCS + DB), multiply the rest (app servers).**
 :::
 
-## Why this matters for my next role: the S/4HANA deadline
+## Why this matters now: the S/4HANA deadline
 
-SAP ends **mainstream maintenance for SAP ECC 6.0 at the end of 2027**, with optional extended maintenance to the end of 2030. **SAP S/4HANA runs only on the SAP HANA database**, which runs on Linux on x86 (or IBM Power), not on Oracle/Solaris SPARC. So almost every ECC-on-Oracle customer in Europe has a platform migration ahead: new infrastructure, often in the cloud (RISE with SAP), with the same cutover discipline I used in 2021. That is a concrete opening for my experience.
+SAP ends **mainstream maintenance for SAP ECC 6.0 at the end of 2027**, with optional extended maintenance to the end of 2030. **SAP S/4HANA runs only on the SAP HANA database**, which runs on Linux on x86 (or IBM Power), not on Oracle/Solaris SPARC. So almost every ECC-on-Oracle customer in Europe has a platform migration ahead: new infrastructure, often in the cloud (RISE with SAP), with the same cutover discipline I used in 2021.
+
+::: gap Interview the copy of me
+- SAP landscape size: how many systems/SIDs, which modules, how many users?
+- Was ASCS clustered with Solaris Cluster or another tool?
+- What did SAP Basis need from me during cutover, and what went wrong?
+:::
 
 ```flashcards
 What does the enqueue server do? | Holds SAP's central lock table (logical locks on business objects).

@@ -11,7 +11,7 @@ links: sap-infrastructure, sap-ha-dr, sap-cutover-runbook, s4hana-hana-infrastru
 
 ### 1. "Walk me through the SAP ERP infrastructure you designed."
 
-**Answer structure.** Start from the business (finance, procurement, supply chain for a large energy company), then the layers: SAP application servers and ASCS, Oracle database, SPARC/Solaris compute with LDoms, NetApp storage, NetBackup, Cisco ACI. Then the sites: DR first, then a new primary, then the migration. Close with outcomes: $13.6M programme, minimal downtime, DR in place from day one. See [[project-erp-migration]].
+**Answer structure.** Start from the business (finance, procurement, supply chain for a large energy company), then the layers: SAP application servers and ASCS, Oracle database, SPARC/Solaris compute with LDoms, NetApp storage, NetBackup, Cisco ACI. Then the sites: DR first, then a new primary, then the migration. Close with outcomes: $13.6M programme, minimal downtime, DR in place from day one. ✏️ Add the numbers that make it real: systems, users, database size. See [[project-erp-migration]].
 
 ### 2. "Why did you build the DR site before the new primary?"
 
@@ -47,7 +47,7 @@ links: sap-infrastructure, sap-ha-dr, sap-cutover-runbook, s4hana-hana-infrastru
 
 ### 10. "Tell me about coordinating 300 engineers at go-live."
 
-**Answer structure (STAR).** Situation: the ERP move to the new data centre. Task: run cutover and go-live without losing control. Action: how the command structure worked (cutover lead, workstream leads for network, storage, database, SAP Basis, applications), checkpoint cadence, the communication channel, go/no-go. Result: minimal downtime, 2,000+ users validated, issues in hypercare. This is a leadership story as much as a technical one.
+**Answer structure (STAR).** Situation: the ERP move to the new data centre. Task: run cutover and go-live without losing control. Action: ✏️ how the command structure worked (cutover lead, workstream leads for network, storage, database, SAP Basis, applications), checkpoint cadence, the communication channel, go/no-go. Result: ✏️ minimal downtime, 2,000+ users validated, issues in hypercare. This is a leadership story as much as a technical one.
 
 ## References
 

@@ -44,6 +44,12 @@ flowchart LR
 
 A full DR test like my [[project-bcp-chargeback|17-hour exercise]] needs a repeatable order of recovery: infrastructure services (DNS, AD) first, then databases, then applications, then validation. SRM recovery plans encode that order. For Oracle-based ERP, database recovery usually runs through [[oracle-data-guard|Data Guard]] instead, with SRM or scripts handling the VM tier.
 
+::: gap Interview the copy of me
+- Which systems were protected with SRM, and with which replication (SnapMirror SRA or vSphere Replication)?
+- How long did a test recovery take, and how often did we test?
+- What broke during a test that taught me something?
+:::
+
 ```flashcards
 Does SRM replicate data? | No. It orchestrates; replication is array-based (via SRA) or vSphere Replication.
 What is a priority group? | Start-order tier (1–5) in a recovery plan.

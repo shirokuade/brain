@@ -128,6 +128,12 @@ Data Guard itself is **included in Enterprise Edition**. **Active Data Guard** (
 | Licences | EE (+ ADG if the standby serves reports) | EE only | EE + ADG |
 | Main risk | Both sites in the same disaster zone | Data loss of in-flight redo | Complexity, cost |
 
+::: gap Interview the copy of me
+- Which of these three was closest to our ERP design? What were the distance and RTT between sites?
+- What redo rate did we see at month-end, and what link did we buy?
+- Was failover manual or FSFO? Who had authority to declare a disaster?
+:::
+
 ```flashcards
 Which protection mode can shut down the primary? | Maximum Protection.
 What does Maximum Availability do if the standby disappears? | Waits up to NetTimeout, then continues unprotected and resyncs later.

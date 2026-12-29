@@ -5,7 +5,7 @@ summary: One storyline: network engineer → data-center builder → ERP platfor
 order: 1
 years: 2008–present
 tags: timeline, overview, story, pertamina, ntt, kth
-links: education-its, era-dimension-data, era-infra-engineer, project-nonerp-platform, project-itsm-private-cloud, project-erp-migration, project-bcp-chargeback, era-service-delivery, era-kth, era-ai-platform
+links: interview-the-copy-of-me, education-its, era-dimension-data, era-infra-engineer, project-nonerp-platform, project-itsm-private-cloud, project-erp-migration, project-bcp-chargeback, era-service-delivery, era-kth, era-ai-platform
 ---
 
 My career has one thread running through it: **I design the platform, then I deliver it, then I run it as a service.** Each era added one layer: networks, then servers and storage, then mission-critical ERP, then cloud economics and service management, then research on Kubernetes efficiency, and now AI platforms and application delivery.
@@ -69,6 +69,13 @@ The rare combination I bring: **I can size a SPARC server, write the tender for 
 
 I finished my MSc at KTH in Stockholm in 2026. My professional interest is critical platforms in energy, industry and finance, where the energy transition and AI adoption both depend on infrastructure that is designed, delivered and run well.
 
+
+::: gap Questions to answer in my own words
+- What was the single hardest week of my career, and what did I decide that week?
+- Which role shaped me the most, and why?
+- When did I move from "doing" to "leading", and what did I have to unlearn?
+- Which number on my CV am I proudest of, and which one do I explain worst?
+:::
 
 ## References
 

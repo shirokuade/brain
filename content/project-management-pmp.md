@@ -58,6 +58,12 @@ The PMP exam itself (since 2021) covers three domains: **People, Process, Busine
 ### Earned value in one minute
 *Typical practice.* **CPI = EV / AC** (cost efficiency), **SPI = EV / PV** (schedule efficiency). Below 1.0 means over budget or behind schedule.
 
+::: gap Interview the copy of me
+- A project that went off track: what signal did I see first and what did I do?
+- A stakeholder conflict I resolved (SAP Basis vs infrastructure? vendor vs finance?).
+- How I report to a steering committee: format, frequency, decisions asked.
+:::
+
 ```flashcards
 PMP exam domains? | People, Process, Business Environment.
 CPI formula? | EV / AC. Below 1 = over budget.

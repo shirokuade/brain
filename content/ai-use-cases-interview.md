@@ -63,6 +63,12 @@ Problem (typical of large IT organisations): service desk tickets are routed by 
 4. **Rollout**: suggest-only first (agent sees the suggestion), measure agreement, then auto-route high-confidence cases.
 5. **Controls**: personal data in ticket text, human override, monitoring for drift when new services appear.
 
+::: gap Interview the copy of me
+- Which approach did we use for ticket classification in Azure AI, and what accuracy or reassignment improvement did we see?
+- Which criteria and weights did the platform evaluation use, and what was the recommendation?
+- Which use cases made the first wave?
+:::
+
 ## 5. Senior interview questions, with full answers
 
 **Q1. "How would you build an AI platform for a company that can't send data to the cloud?"**

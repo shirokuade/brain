@@ -83,6 +83,11 @@ The same pattern (observe telemetry → decide → act safely with guardrails) a
 - **"Would you run it in production?"** With guardrails: hard floor and ceiling (already in the action design), fallback to VPA, gradual rollout, OOM-rate monitoring, and in-place pod resize (stable since Kubernetes 1.35) to avoid restarts.
 - **"What was hardest?"** Reward engineering: the agent found an exploit (collecting efficiency reward in a way that was net-profitable even with an OOM), which the init-state guard and zeroing rewards after OOM closed.
 
+::: gap Interview the copy of me
+- How did I personally split work with my supervisors and co-author?
+- What would the next paper be (GPU memory? multi-tenant fairness?)?
+:::
+
 ```flashcards
 VPA's default memory policy? | P90 of a multi-day usage histogram + 15% margin.
 VERA's step interval? | 2 seconds (Prometheus scrape resolution).

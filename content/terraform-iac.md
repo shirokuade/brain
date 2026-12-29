@@ -9,6 +9,10 @@ links: vrealize-automation, azure-architecture, kubernetes, sre-bridge, cross-te
 
 My automation background is [[vrealize-automation|vRealize]] blueprints that cut VM provisioning time by 87%. Most Nordic platform teams express the same idea in **Terraform** (or its open-source fork **OpenTofu**). This page is the bridge.
 
+::: gap Interview the copy of me
+Have I written Terraform or Bicep/ARM for the Azure work? Which resources, and was it run from a pipeline?
+:::
+
 ## The core idea
 
 You describe the **desired state** in code; the tool computes the difference from reality and applies it.

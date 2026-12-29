@@ -94,6 +94,15 @@ Full playbook: [[data-center-migration-playbook]]. SAP-specific runbook with tra
 **R:** A $13.6M programme delivered with minimal downtime and a DR site in place from day one.
 :::
 
+::: gap Interview the copy of me: the details interviewers ask for
+- Migration method: Data Guard switchover, storage replication, or backup/restore? Per system?
+- Length of the downtime window and number of rehearsals.
+- Biggest risk and what I did about it (COVID-era hardware lead times in 2020–21?).
+- Which SPARC models where: M12-2S, SuperCluster, T-series? LDoms or zones for SAP app servers?
+- Did right-sizing cut Oracle licence cost (earlier notes said ~50%)? See [[oracle-licensing]].
+- What would I do differently?
+:::
+
 ```flashcards
 Why build the DR site before the new primary? | It gives a safety net: production is protected while the riskier primary build and migration happen.
 Standard minimal-downtime method for moving an Oracle DB? | Data Guard: build a standby at the target, then switchover (role swap).
