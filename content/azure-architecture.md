@@ -4,8 +4,10 @@ group: cloud
 summary: Azure for someone who built data centres: what translates and what misleads, landing zones, zones and regions with real availability arithmetic, network paths, identity first, and design questions of the kind AZ-305 asks.
 order: 1
 tags: azure, az-305, az-104, landing zone, entra id, well-architected, caf, hub and spoke, private endpoint, bicep, terraform
-links: era-ai-platform, azure-app-service, cross-tenant-migration, windows-server-ad, certifications, enterprise-architecture, kubernetes, object-storage-s3
+links: azure-network-deep-dive, azure-identity-governance, azure-recovery, azure-cost-design-questions, era-ai-platform, azure-app-service, cross-tenant-migration, windows-server-ad, certifications, enterprise-architecture, kubernetes, object-storage-s3
 ---
+
+*This page is the overview. Four deep dives follow: [[azure-network-deep-dive|the network]], [[azure-identity-governance|identity and rules]], [[azure-recovery|recovery and backup]], and [[azure-cost-design-questions|cost and design questions]].*
 
 I hold **Azure Solutions Architect Expert (AZ-305)** and **Azure Administrator Associate (AZ-104)**, both earned in 2026, and I design Azure hosting for business applications ([[era-ai-platform]]).
 
@@ -75,7 +77,7 @@ Private endpoints fail in one typical way. The endpoint exists, but the name sti
 
 - **People:** Entra groups, never individual assignments. Administrator roles activated for an hour through Privileged Identity Management.
 - **Applications:** managed identities. If there is a password in a configuration file, the design isn't finished ([[azure-app-service]]).
-- **Emergency:** two break-glass accounts outside the normal sign-in rules, monitored, with their use tested twice a year.
+- **Emergency:** two break-glass accounts outside the normal sign-in rules, each with a hardware key, because Microsoft's mandatory MFA applies to them too. Monitored, and tested twice a year.
 
 ## Five pillars, one honest question each
 
@@ -85,7 +87,7 @@ The Well-Architected Framework has **cost, reliability, operational excellence, 
 
 *A finance application needs at most 15 minutes of data loss and one hour of recovery if a region fails. The team is small.* Which database design?
 
-Not backups alone: restoring in another region can take longer than an hour. Not an active-active design either, which a small team can't run. **A failover group** for Azure SQL fits. Replication is asynchronous with seconds of delay, there is one name for the application, and failover takes minutes. The words "small team" were the decisive hint. The exam, like real life, hides the answer in the constraints.
+Not backups alone: restoring in another region can take longer than an hour. Not an active-active design either, which a small team can't run. **A failover group** for Azure SQL fits. Replication is asynchronous with seconds of delay, there is one name for the application, and the switch itself typically takes less than a minute. The words "small team" were the decisive hint. The exam, like real life, hides the answer in the constraints.
 
 ::: remember CROPS
 **Cost, Reliability, Operations, Performance, Security.** Always name what you traded.

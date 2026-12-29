@@ -208,8 +208,132 @@
     "bicep",
     "terraform"
    ],
-   "words": 988,
-   "text": " I hold Azure Solutions Architect Expert AZ 305 and Azure Administrator Associate AZ 104 , both earned in 2026, and I design Azure hosting for business applications era ai platform . Azure is easier to learn after data centres, and there is one trap the familiar words mean slightly different things. A dictionary, with warnings In my data centre In Azure Careful Two data centres Availability zones Zones are close together. They protect from a building fire, not from a regional fault VLAN Subnet in a virtual network Subnets in the same network can talk by default Firewall rule Network security group Applied at subnet or card; no central view unless you build one Active Directory Entra ID Not the same product no group policies, no computer tree NetBackup Azure Backup Deleted resources may take their short term backups with them; read the retention rules Buying a server An API call The budget owner finds out next month Landing zones rules before applications A landing zone is the prepared ground an application is placed on network, rules, logging and access already exist. The unit is the subscription , one for each application and environment, because cost, access and limits are all cut along that line. Rules live in Azure Policy , and the strong ones deny no public address on a database, only European regions, no resource without a cost owner. A rule in a document is a wish. A rule in Policy is a property of the platform. Availability with real numbers Each service has an SLA, and a request needs all of them Zones raise the individual figures. A second region protects from what zones can't, and roughly doubles the cost. It also adds the difficult part data copied between distant regions is always a little behind. So choose from the business side May be down for Design A day One region, zones, backups copied elsewhere A few hours The same, plus everything as code and a practised rebuild Minutes Second region running small, database replicated Never noticed Active in both; the application must be written for it Don't assume that your region has a partner. Older material teaches \"paired regions\" as the standard answer. Many newer regions have no pair https //learn.microsoft.com/azure/reliability/regions paired , Indonesia Central, Italy North and Poland Central among them. Sweden Central is paired with Sweden South, which has restricted access. Where there is no pair, geo redundant storage may not be offered, and you choose the second region and the replication yourself. Network which door? Need Use An app reaches a database privately Private endpoint, and its private DNS zone Public web traffic Front Door or Application Gateway, with a web firewall Office to Azure VPN to begin with; ExpressRoute for steady, large traffic Many networks Hub and spoke, or Virtual WAN when there are many sites Private endpoints fail in one typical way. The endpoint exists, but the name still resolves to the public address. When \"it works from the portal but not from the app\", ask for the DNS answer first nslookup mydb.database.windows.net must return a private address. Identity is the real perimeter People Entra groups, never individual assignments. Administrator roles activated for an hour through Privileged Identity Management. Applications managed identities. If there is a password in a configuration file, the design isn't finished azure app service . Emergency two break glass accounts outside the normal sign in rules, monitored, with their use tested twice a year. Five pillars, one honest question each The Well Architected Framework has cost, reliability, operational excellence, performance and security . The pillars conflict, and that is the point. A second region improves reliability and hurts cost. A strict network improves security and slows operations. A review is good when somebody can say what we gave up, and why . Think like the exam A finance application needs at most 15 minutes of data loss and one hour of recovery if a region fails. The "
+   "words": 1027,
+   "text": " This page is the overview. Four deep dives follow azure network deep dive the network , azure identity governance identity and rules , azure recovery recovery and backup , and azure cost design questions cost and design questions . I hold Azure Solutions Architect Expert AZ 305 and Azure Administrator Associate AZ 104 , both earned in 2026, and I design Azure hosting for business applications era ai platform . Azure is easier to learn after data centres, and there is one trap the familiar words mean slightly different things. A dictionary, with warnings In my data centre In Azure Careful Two data centres Availability zones Zones are close together. They protect from a building fire, not from a regional fault VLAN Subnet in a virtual network Subnets in the same network can talk by default Firewall rule Network security group Applied at subnet or card; no central view unless you build one Active Directory Entra ID Not the same product no group policies, no computer tree NetBackup Azure Backup Deleted resources may take their short term backups with them; read the retention rules Buying a server An API call The budget owner finds out next month Landing zones rules before applications A landing zone is the prepared ground an application is placed on network, rules, logging and access already exist. The unit is the subscription , one for each application and environment, because cost, access and limits are all cut along that line. Rules live in Azure Policy , and the strong ones deny no public address on a database, only European regions, no resource without a cost owner. A rule in a document is a wish. A rule in Policy is a property of the platform. Availability with real numbers Each service has an SLA, and a request needs all of them Zones raise the individual figures. A second region protects from what zones can't, and roughly doubles the cost. It also adds the difficult part data copied between distant regions is always a little behind. So choose from the business side May be down for Design A day One region, zones, backups copied elsewhere A few hours The same, plus everything as code and a practised rebuild Minutes Second region running small, database replicated Never noticed Active in both; the application must be written for it Don't assume that your region has a partner. Older material teaches \"paired regions\" as the standard answer. Many newer regions have no pair https //learn.microsoft.com/azure/reliability/regions paired , Indonesia Central, Italy North and Poland Central among them. Sweden Central is paired with Sweden South, which has restricted access. Where there is no pair, geo redundant storage may not be offered, and you choose the second region and the replication yourself. Network which door? Need Use An app reaches a database privately Private endpoint, and its private DNS zone Public web traffic Front Door or Application Gateway, with a web firewall Office to Azure VPN to begin with; ExpressRoute for steady, large traffic Many networks Hub and spoke, or Virtual WAN when there are many sites Private endpoints fail in one typical way. The endpoint exists, but the name still resolves to the public address. When \"it works from the portal but not from the app\", ask for the DNS answer first nslookup mydb.database.windows.net must return a private address. Identity is the real perimeter People Entra groups, never individual assignments. Administrator roles activated for an hour through Privileged Identity Management. Applications managed identities. If there is a password in a configuration file, the design isn't finished azure app service . Emergency two break glass accounts outside the normal sign in rules, each with a hardware key, because Microsoft's mandatory MFA applies to them too. Monitored, and tested twice a year. Five pillars, one honest question each The Well Architected Framework has cost, reliability, operational excellence, performance and security . The pillars conflict, and that is the point. A "
+  },
+  {
+   "slug": "azure-cost-design-questions",
+   "title": "Azure deep dive 4: cost, and design questions with full answers",
+   "group": "cloud",
+   "summary": "Why the bill surprises, a calculation that shows when a commitment saves and when it costs, the rules for giving one back, a monthly routine, and seven design questions of the kind an architect gets, answered with what was given up.",
+   "years": "",
+   "order": 1.4,
+   "tags": [
+    "azure",
+    "cost",
+    "finops",
+    "reservations",
+    "savings plan",
+    "hybrid benefit",
+    "spot",
+    "right-sizing",
+    "budget",
+    "tags",
+    "design questions",
+    "az-305",
+    "architecture interview",
+    "trade-off",
+    "well-architected"
+   ],
+   "words": 1584,
+   "text": " Part 4 of the azure architecture Azure chapter . Previous azure recovery recovery and backup . In a data centre you pay before, and then the hardware waits for you. In Azure you pay afterwards, for everything you forgot. Both can be calculated. Prices and discounts on this page are invented round numbers , because the real ones change by region and month. The method doesn't change. 1. What makes the bill Surprise Why Cure Servers \"switched off\" still cost money Shut down inside Windows, but not deallocated . And the disks cost in any case Stop them from Azure; delete what nobody needs Logs cost more than the server Everything is collected, in detail, for ever Choose what, and how long Traffic Leaving a region, or passing a peering, is charged Keep parts that talk a lot together Test costs as much as production It was copied Smaller sizes, switched off at night Orphans The server was deleted; disk, address and snapshots stayed A monthly list The simplest saving has nothing to do with contracts. A test server that runs from 8 to 18 on working days needs 50 of the 168 hours in a week. Switching it off for the rest saves 70% of its computing cost. No discount in the price list comes near. 2. When does a commitment pay? You promise Azure to use something for one or three years, and get a discount. Reservation Savings plan You promise This type of machine, in this region An amount of money per hour, for computing Discount Higher Lower Flexible Little Between types and regions Good for The database that runs for three years A landscape that is changing Unused hours are gone . They don't move into the next hour. So the question isn't \"how high is the discount?\" but \"how many hours of the week do I really use it?\". Calculated An application needs 40 units day and night, and 100 units during 50 office hours a week. One unit costs 1 per hour, and the reservation gives 40% off. The upper 60 units run for 50 of 168 hours, which is 30%. That is far below 60%, so they must stay without a commitment. Commit to the floor, not to the ceiling. And first remove what is too large. Whoever reserves an oversized server has frozen the mistake for three years. What if you were wrong? A savings plan can't be cancelled or returned documentation https //learn.microsoft.com/en us/azure/cost management billing/savings plan/savings plan overview . A reservation can be returned, up to 50,000 US dollars in any twelve months. No fee is charged at present, and Microsoft reserves the right to one. Exchanging computing reservations is still allowed. For those bought after 1 February 2027 it ends wherever a savings plan exists. Older ones keep one last exchange documentation https //learn.microsoft.com/en us/azure/cost management billing/reservations/exchange and refund azure reservations . So from February 2027, a wrong reservation can no longer be exchanged quietly. Buy in several small portions, some each quarter, and not everything on one day. Then something is always about to expire, and you can adjust. Two more discounts are easily forgotten. With Azure Hybrid Benefit you bring Windows and SQL Server licences that you already own, if they have active Software Assurance or a subscription. Spot machines are very cheap and can be taken away at short notice, which suits calculations that can continue later. 3. The monthly half hour 1. What changed? Compare with last month by resource group. Look at the three largest differences and nothing else. 2. Who owns it? Costs without an owner tag. The number should fall every month. 3. What is asleep? Machines below 5% processor, disks without a machine. 4. What is running out? Commitments that end in the next 60 days. 5. One figure for the business cost per invoice , not in total. If the total rises by 10% and invoices by 30%, that is good news. A budget in Azure sends a message, and by itself it stops nothing . So send the warning at 80% of the forecast , and to somebody who can act. More on how to charge the departme"
+  },
+  {
+   "slug": "azure-identity-governance",
+   "title": "Azure deep dive 2: identity and rules",
+   "group": "cloud",
+   "summary": "Who may do what in Azure, and why the owner of a storage account may be refused its files. Two systems of roles, a sign-in without passwords for pipelines, emergency accounts under the new MFA rules, and how to introduce a policy without stopping the company.",
+   "years": "",
+   "order": 1.2,
+   "tags": [
+    "azure",
+    "entra id",
+    "rbac",
+    "role assignment",
+    "managed identity",
+    "service principal",
+    "workload identity federation",
+    "oidc",
+    "github actions",
+    "pim",
+    "break glass",
+    "mfa",
+    "azure policy",
+    "deny",
+    "audit",
+    "deployifnotexists",
+    "management group",
+    "governance",
+    "landing zone"
+   ],
+   "words": 1586,
+   "text": " Part 2 of the azure architecture Azure chapter . Previous azure network deep dive the network . Next azure recovery recovery and backup . In a data centre, a strong protection is a door. In Azure there is no door. Whoever holds a valid sign in stands in the middle of the room. So two questions carry most of the security who may do it , and what may nobody do ? The first is answered by roles, the second by policies. This page describes typical practice. 1. Two sets of keys The most frequent confusion first. There are two separate systems of roles Entra roles Azure roles RBAC About People, groups, applications, sign in Servers, networks, databases Example User Administrator, Global Administrator Owner, Contributor, Reader Valid for The directory A management group, subscription, resource group or resource A Global Administrator sees no virtual machine at first. But they can give themselves access to all subscriptions with one switch. So a Global Administrator is in effect the owner of everything, and must be protected as such. Inside Azure, there is a second division, between managing a thing and reading what is in it That is why a colleague with the role Owner gets \"access denied\" when opening a file Owner is a role for the storage account, and not for its data. And that is also why the diagram has a dotted line. A Contributor may read the account's access key , and with the key everything is open, without a name in the log. Switch key access off wherever the applications can sign in with an identity. 2. Giving rights that you can still explain in a year Microsoft's own list of good practices https //learn.microsoft.com/en us/azure/role based access control/best practices is short At most three owners for each subscription. Roles for groups , not for people. The smallest scope that is enough. Strong roles only for a limited time , through Privileged Identity Management PIM . No in your own role definitions. Rights are inherited downwards and only added up . Reader on the subscription plus Contributor on one resource group makes Contributor there. You can't take a right away further down. So a role given too high can't be repaired below, and this is the reason for the third point. A pattern that works for a business application Group Role Where How long finance dev Contributor Resource group, test Always finance dev Reader Resource group, production Always finance ops Contributor Resource group, production Two hours, with a reason The pipeline Contributor Resource group, production Always, because changes come through it Developers can look at production and can't change it by hand. Whoever does it in an emergency leaves a trace with a name and a reason. 3. Programs without passwords A password that doesn't exist can't be stolen, can't expire on a Sunday, and can't be found in an old repository. The program runs Use In Azure Managed identity. Azure changes the secret itself In GitHub or another cloud Federation Azure trusts the other side's signed statement On a server in the office Azure Arc gives the server an identity; otherwise a certificate Nothing else works A secret, in Key Vault, with an end date and an owner A system assigned managed identity lives and dies with its resource. A user assigned one stands on its own and can be used by several. With ten copies of an application, choose the second, or you will assign rights ten times. How does federation work? GitHub says, signed \"this is the workflow of repository X, in the environment production .\" Azure compares it with what you registered, and gives a token that is valid for a short time. The danger moves into the comparison. If you accept any branch of the repository, then everybody who may open a branch can deploy to production. Register the environment production , and protect it in GitHub with an approval. 4. The new sign in rule, and the emergency accounts Microsoft now demands multifactor authentication itself, whatever your own rules say documentation https //lea"
+  },
+  {
+   "slug": "azure-network-deep-dive",
+   "title": "Azure deep dive 1: the network, packet by packet",
+   "group": "cloud",
+   "summary": "Azure networking for someone who has run a real data centre: an address plan with arithmetic, how a route is chosen, the one-way firewall fault that everybody meets once, private names from the office, how servers now reach the internet, and a method for \"it doesn't connect\".",
+   "years": "",
+   "order": 1.1,
+   "tags": [
+    "azure",
+    "virtual network",
+    "vnet",
+    "subnet",
+    "nsg",
+    "network security group",
+    "udr",
+    "route table",
+    "peering",
+    "hub and spoke",
+    "virtual wan",
+    "azure firewall",
+    "private endpoint",
+    "private dns",
+    "dns resolver",
+    "nat gateway",
+    "default outbound access",
+    "flow logs",
+    "asymmetric routing",
+    "expressroute",
+    "vpn"
+   ],
+   "words": 1714,
+   "text": " Part 1 of the azure architecture Azure chapter . Next azure identity governance identity and rules . In a data centre the network is there cables, switches, a person who knows them. In Azure it is a set of decisions that a machine makes for each packet. There is no cable to follow, but there is something better. Every decision can be looked up. This page is typical practice, checked against Microsoft's documentation. The company in the examples is invented. 1. Start with a table of addresses This is the one decision that you can't comfortably change later. Three rules 1. No overlap , with the office, with other Azure networks, or with a partner you may connect to one day. 2. Five addresses in every subnet belong to Azure , the first four and the last. A /24 has 256 addresses and 251 usable ones. 3. Some services want a subnet of their own , with an exact name and size Subnet At least Usable AzureFirewallSubnet /26 59 AzureBastionSubnet /26 59 GatewaySubnet /27 27 An example. The office uses 10.0.0.0/12, so Azure gets 10.64.0.0/12 and each region a /16 Why the same pattern? Because at three in the morning, 10.65.8.x then means \"finance, production, in the other region\" without a lookup. 2. Hub and spokes who can reach whom? Peering connects two networks, and only those two . Spoke A knows the hub, and the hub knows Spoke B. A still can't reach B. Microsoft's word is non transitive , and it surprises everyone who expects a router in the middle. You put one there yourself. A route table on the subnets of each spoke says everything goes to the firewall , 0.0.0.0/0 → 10.64.0.4 . The firewall then decides whether A may speak to B, and writes it down. You can also connect A and B directly. That is faster and saves the charge for the detour. It also goes around the firewall . Do it on purpose, for a few heavy connections, and note why. Virtual WAN is the variant where Microsoft runs the middle and the routing. Their guide suggests the ordinary hub for fewer than about 30 branch connections, and Virtual WAN above that or with many regions guide https //learn.microsoft.com/en us/azure/networking/design guide/hub spoke . 3. How a route is chosen Two questions, in this order documentation https //learn.microsoft.com/en us/azure/virtual network/virtual networks udr overview 1. Which entry is the most precise? 10.64.8.0/22 wins over 10.64.0.0/16, and that wins over 0.0.0.0/0. 2. If two are equally precise, who wrote it? Your own route first, then one learnt from the office through BGP, then Azure's built in one. Now the trap. You set 0.0.0.0/0 → firewall , and the traffic between two peered networks goes on around the firewall. Is Azure ignoring you? No. The peering created an entry for 10.64.8.0/22, which is more precise than yours. If you want that traffic inspected, you must write a route for exactly that range. There is one exception to \"most precise wins\". The built in routes for the network itself, for peerings and for service endpoints are preferred even over a more precise route that the office announces. The office can't pull traffic out of your network by accident. story The one way firewall an invented case that happens in reality A new spoke is ready. Its route table sends everything to the firewall. Users in the office try to open the application and get a timeout. The firewall log shows nothing being refused. The request came from the office through the gateway, and the gateway knows the spoke by its peering. So it delivered the packet directly . The server answered, and its route table sent the answer to the firewall . The firewall saw an answer to a question it had never heard, and dropped it. The cure is a route table on the GatewaySubnet as well spoke ranges → firewall . Then both directions take the same way. But write only the ranges there. A route for 0.0.0.0/0 on that subnet can stop a VPN gateway from working. The general rule is older than the cloud a firewall that remembers connections must see both directions. 4. "
+  },
+  {
+   "slug": "azure-recovery",
+   "title": "Azure deep dive 3: recovery and backup, with real figures",
+   "group": "cloud",
+   "summary": "What each Azure service promises after a disaster, why the parts of one application come back at different times, what a storage failover quietly takes away, why a replica is not a backup, and a plan for a region that is gone, on one page.",
+   "years": "",
+   "order": 1.3,
+   "tags": [
+    "azure",
+    "disaster recovery",
+    "backup",
+    "rto",
+    "rpo",
+    "failover group",
+    "geo-replication",
+    "azure site recovery",
+    "asr",
+    "storage redundancy",
+    "lrs",
+    "zrs",
+    "grs",
+    "gzrs",
+    "last sync time",
+    "immutable vault",
+    "soft delete",
+    "resource guard",
+    "availability zones",
+    "capacity reservation",
+    "ransomware"
+   ],
+   "words": 1609,
+   "text": " Part 3 of the azure architecture Azure chapter . Previous azure identity governance identity and rules . Next azure cost design questions cost and design questions . The ideas come from bcp dr fundamentals RPO is how much data you may lose, and RTO is how long you may be down. This page asks what Azure really promises for each, and what it doesn't say in the brochure. The figures are Microsoft's, read in December 2026. The example company is invented. 1. Four kinds of misfortune What happens What helps What doesn't A disk or server fails Built in copies – A building fails Availability zones Several servers in one zone A region fails A copy in another region Zones Somebody deletes or encrypts data Backup that nobody can delete Every kind of replication it copies the mistake The last line is the most important, and the most likely to happen. A replica is a mirror. If you cut your face, so does the mirror. 2. What the services promise Service Downtime Lost data Note SQL Database, zone redundant Typically under 30 s None One region SQL Database, failover group Typically under 60 s Whatever wasn't copied yet You press the button SQL Database, geo restore Minutes to hours Minutes to hours Cheapest Storage, geo redundant Typically under 1 hour to switch No fixed promise; at most 15 min for block blobs with geo priority replication See section 3 Virtual machines, Site Recovery Usually minutes; SLA one hour A point every 5 minutes See section 4 Sources SQL https //learn.microsoft.com/en us/azure/azure sql/database/business continuity high availability disaster recover hadr overview?view=azuresql , storage https //learn.microsoft.com/en us/azure/storage/common/storage redundancy , Site Recovery https //learn.microsoft.com/en us/azure/site recovery/azure to azure common questions . \"Under 60 seconds\" is the time of the technical switch . It doesn't contain the 40 minutes in which people find out what is going on, and somebody dares to decide. Put those in your RTO, because the business will count them. The seam between two services An invoice application keeps its records in SQL, and the scanned documents in blob storage. The region fails at 10 00 Both services kept their promise. Yet after the switch there are twelve minutes of invoices whose document is missing . The user clicks and gets an error. No single service will report this to you. So plan the seam. Write a small job that compares the records with the files after a switch, and lists the gaps. Or let the scanner keep its originals for 24 hours and send them again. The question to ask in every design is which two parts must agree, and who checks it afterwards? 3. Storage four letters, and a surprise Letters Copies Survives a building Survives a region Durability in a year LRS 3, one building No No 11 nines ZRS 3 zones Yes No 12 nines GRS LRS + other region After a switch After a switch 16 nines GZRS ZRS + other region Yes After a switch 16 nines What are eleven nines? With ten million objects, you would statistically lose one in 10,000 years. This is about disks failing. It says nothing about a wrong script, which deletes all ten million in an hour, with perfect durability. The surprise. When you switch to the second region because the first is gone, your account becomes LRS there. The geo redundancy is lost, and the copy in the old region is deleted documentation https //learn.microsoft.com/en us/azure/storage/common/storage disaster recovery guidance . On the worst day of the year, you now run on three disks in one building. Write into the plan switch geo redundancy on again . It costs time and money, because everything is copied anew. A planned switch, for a test or a move, is different. It loses nothing and keeps the geo redundancy. Use it for exercises. Before you press the button in earnest, read the Last Sync Time . Everything written before it is safe on the other side, and everything after may be lost 4. Virtual machines Site Recovery Site Recovery copies disks continuo"
   },
   {
    "slug": "bcp-dr-fundamentals",
@@ -3520,6 +3644,14 @@
   },
   {
    "source": "azure-app-service",
+   "target": "azure-cost-design-questions"
+  },
+  {
+   "source": "azure-app-service",
+   "target": "azure-network-deep-dive"
+  },
+  {
+   "source": "azure-app-service",
    "target": "cross-tenant-migration"
   },
   {
@@ -3541,6 +3673,22 @@
   {
    "source": "azure-app-service",
    "target": "sql-server"
+  },
+  {
+   "source": "azure-architecture",
+   "target": "azure-cost-design-questions"
+  },
+  {
+   "source": "azure-architecture",
+   "target": "azure-identity-governance"
+  },
+  {
+   "source": "azure-architecture",
+   "target": "azure-network-deep-dive"
+  },
+  {
+   "source": "azure-architecture",
+   "target": "azure-recovery"
   },
   {
    "source": "azure-architecture",
@@ -3601,6 +3749,106 @@
   {
    "source": "azure-architecture",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "azure-identity-governance"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "azure-network-deep-dive"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "azure-recovery"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "capacity-planning"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "certifications"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "chargeback-finops"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "enterprise-architecture"
+  },
+  {
+   "source": "azure-cost-design-questions",
+   "target": "kubernetes"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "azure-network-deep-dive"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "azure-recovery"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "cross-tenant-migration"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "terraform-iac"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "windows-clustering-hybrid-identity"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "zero-trust-security"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "azure-recovery"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "cisco-networking-aci"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "terraform-iac"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "zero-trust-security"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "bcp-dr-fundamentals"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "bia-dr-strategy"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "dr-patterns-ransomware"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "dr-test-playbook"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "s3-operations-security"
+  },
+  {
+   "source": "azure-recovery",
+   "target": "sql-server-ha-performance"
   },
   {
    "source": "bcp-dr-fundamentals",
