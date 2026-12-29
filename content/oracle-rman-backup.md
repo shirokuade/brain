@@ -4,8 +4,10 @@ group: erp
 summary: How Oracle databases are backed up and, more importantly, restored. Redo and archive logs, incremental backups, the arithmetic of a restore, working commands for five failures, and why a standby is not a backup.
 order: 7
 tags: oracle, rman, backup, recovery, archivelog, incremental, block change tracking, netbackup, fra, rpo, rto, pitr
-links: oracle-database-rac, oracle-data-guard, netbackup-backup, bcp-dr-fundamentals, sap-infrastructure, storage-fundamentals
+links: rman-restore-drill, oracle-database-rac, oracle-data-guard, netbackup-backup, bcp-dr-fundamentals, sap-infrastructure, storage-fundamentals
 ---
+
+*This page is the overview. A deep dive follows: [[rman-restore-drill|a restore drill on an empty server]].*
 
 Nobody needs a backup. People need a **restore**, usually at a bad moment and with a manager watching. Everything on this page is arranged around that sentence.
 

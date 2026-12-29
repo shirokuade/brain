@@ -4,8 +4,10 @@ group: practice
 summary: The ITIL 4 value system in plain words, the practices I ran, why averages mislead in service reports, and what ITIL Version 5 changes.
 order: 2
 tags: itil, itil 4, itil 5, itsm, incident, problem, change enablement, service level, value chain, guiding principles, bmc
-links: era-service-delivery, service-ownership-lifecycle, project-itsm-private-cloud, procurement-vendor-management, sre-bridge, certifications, ai-governance
+links: itsm-platform-rollout, era-service-delivery, service-ownership-lifecycle, project-itsm-private-cloud, procurement-vendor-management, sre-bridge, certifications, ai-governance
 ---
+
+*This page is the overview. A deep dive follows: [[itsm-platform-rollout|replacing the service desk platform for 50,000 users]].*
 
 Users do not want a server. They want payroll to run on Friday. Service management is the discipline of staying organised around that outcome, and ITIL is its most widely used vocabulary.
 

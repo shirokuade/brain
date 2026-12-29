@@ -219,8 +219,8 @@
     "gpu",
     "build vs buy"
    ],
-   "words": 916,
-   "text": " I design and run the proof of concept for an on premises AI platform , with coding assistants for developers and chatbots for the business era ai platform . This chapter explains such a platform in general terms. Numbers and configurations are examples, and not those of my employer. This chapter Part Page What you get 1 vllm internals tuning Inside vLLM Memory calculation, one large or two small servers, tuning, measuring 2 llm gateway observability Gateway, sign on, observation Keys, limits, fallbacks, what to log and what not 3 ai platform kubernetes Inference on Kubernetes Slow starts, scaling, updates without spare GPUs 4 rag deep dive Answers from documents Finding the right passage, permissions, testing 5 ai use cases interview Use cases and interview Choosing what to build, business case, questions Five layers Layer Question that it answers Example Identity Who are you? Keycloak, Entra ID Gateway What may you use, and how much? LiteLLM Models What is the next word? vLLM with Qwen Knowledge What does our company say about it? Search in documents Observation Was it good, fast and allowed? Langfuse, Grafana remember Who, door, brain, memory, eyes Who identity , door gateway , brain model , memory knowledge , eyes observation . A demonstration needs only the brain. A service needs all five. One question on its way An employee asks \"How many days in advance must I request travel?\" 1. The chat page sends the person to the sign on , which returns name and groups. 2. The page asks the gateway with a key. The gateway checks limits and chooses a model. 3. The search finds five passages from the travel policy, only from documents that this person may open . 4. The model receives question and passages, and writes an answer with a source. 5. The trace records who asked what, which passages were used, and how long each step took. If the answer is wrong, step 5 shows whether the search or the model failed. Without the trace, people argue about \"the AI\". Why the gateway decides so much Without it, twenty applications know the address of the model. If you replace the model, twenty teams must change something. With it, they ask for a name such as chat default , and you decide what stands behind it. It is also the only place where rules can be enforced . A document that says \"please do not send personal data to external models\" is a hope. A gateway that does not offer the external model to this team is a control. Make or buy? I evaluated Azure AI, AWS Bedrock, Databricks and Dataiku as alternatives. The table is a general comparison and not the result of that evaluation. Cloud models Data platforms Own servers Quality The best available Through connections Open models, good for many tasks Data Leaves the building, under contract Depends Stays Cost Per use Licence and use Mostly fixed First result Days Weeks Months You must be able to Integrate Manage data Operate GPUs Often the honest answer is both, behind one gateway own models for confidential and frequent work, and cloud models for difficult tasks with harmless data. The calculation of when own servers pay off is in era ai platform , and often surprises people. The order in which to build A typical mistake is to begin with the largest model. A better order 1. One use case with an owner who can say what a good answer is. 2. Sign on and gateway, even for ten users. Adding them later means changing every client. 3. A model that is good enough, not the best. 4. A test set of 50 real questions, before the first improvement llmops evaluation . 5. Knowledge, if the use case needs it. 6. A second server, before anybody depends on the first. Step 6 is familiar from infrastructure. People get used to a tool in weeks. The day when a \"pilot\" stops and forty people complain is the day when you learn that it was in production. gap Interview the copy of me Which use cases went first coding assistant, HR/policy chatbot, procurement ? Which Qwen models and quantisation? How many GPUs, concurrent user"
+   "words": 932,
+   "text": " I design and run the proof of concept for an on premises AI platform , with coding assistants for developers and chatbots for the business era ai platform . This chapter explains such a platform in general terms. Numbers and configurations are examples, and not those of my employer. This chapter Part Page What you get 1 vllm internals tuning Inside vLLM Memory calculation, one large or two small servers, tuning, measuring 2 llm gateway observability Gateway, sign on, observation Keys, limits, fallbacks, what to log and what not 3 ai platform kubernetes Inference on Kubernetes Slow starts, scaling, updates without spare GPUs 4 rag deep dive Answers from documents Finding the right passage, permissions, testing 5 ai use cases interview Use cases and interview Choosing what to build, business case, questions 6 single sign on keycloak Single sign on with Keycloak Tokens, groups, sessions, running it, four faults Five layers Layer Question that it answers Example Identity Who are you? Keycloak, Entra ID Gateway What may you use, and how much? LiteLLM Models What is the next word? vLLM with Qwen Knowledge What does our company say about it? Search in documents Observation Was it good, fast and allowed? Langfuse, Grafana remember Who, door, brain, memory, eyes Who identity , door gateway , brain model , memory knowledge , eyes observation . A demonstration needs only the brain. A service needs all five. One question on its way An employee asks \"How many days in advance must I request travel?\" 1. The chat page sends the person to the sign on , which returns name and groups. 2. The page asks the gateway with a key. The gateway checks limits and chooses a model. 3. The search finds five passages from the travel policy, only from documents that this person may open . 4. The model receives question and passages, and writes an answer with a source. 5. The trace records who asked what, which passages were used, and how long each step took. If the answer is wrong, step 5 shows whether the search or the model failed. Without the trace, people argue about \"the AI\". Why the gateway decides so much Without it, twenty applications know the address of the model. If you replace the model, twenty teams must change something. With it, they ask for a name such as chat default , and you decide what stands behind it. It is also the only place where rules can be enforced . A document that says \"please do not send personal data to external models\" is a hope. A gateway that does not offer the external model to this team is a control. Make or buy? I evaluated Azure AI, AWS Bedrock, Databricks and Dataiku as alternatives. The table is a general comparison and not the result of that evaluation. Cloud models Data platforms Own servers Quality The best available Through connections Open models, good for many tasks Data Leaves the building, under contract Depends Stays Cost Per use Licence and use Mostly fixed First result Days Weeks Months You must be able to Integrate Manage data Operate GPUs Often the honest answer is both, behind one gateway own models for confidential and frequent work, and cloud models for difficult tasks with harmless data. The calculation of when own servers pay off is in era ai platform , and often surprises people. The order in which to build A typical mistake is to begin with the largest model. A better order 1. One use case with an owner who can say what a good answer is. 2. Sign on and gateway, even for ten users. Adding them later means changing every client. 3. A model that is good enough, not the best. 4. A test set of 50 real questions, before the first improvement llmops evaluation . 5. Knowledge, if the use case needs it. 6. A second server, before anybody depends on the first. Step 6 is familiar from infrastructure. People get used to a tool in weeks. The day when a \"pilot\" stops and forty people complain is the day when you learn that it was in production. gap Interview the copy of me Which use cases went first coding assis"
   },
   {
    "slug": "ai-platform-kubernetes",
@@ -1788,8 +1788,35 @@
     "guiding principles",
     "bmc"
    ],
-   "words": 1043,
-   "text": " Users do not want a server. They want payroll to run on Friday. Service management is the discipline of staying organised around that outcome, and ITIL is its most widely used vocabulary. I hold ITIL 4 Foundation 2025 . As a service delivery lead I ran incident, problem and change management on BMC Remedy/Helix for services across 11 offices era service delivery . Earlier I managed the $2.4M modernisation of the BMC platform for 50,000 users project itsm private cloud . The value system on one page The value chain is not a sequence. A new laptop and a new ERP module take different routes through the six activities. Each route is a value stream , and drawing one is often the most useful ITIL exercise there is. In most organisations it shows that the work takes hours and the waiting takes days. Four dimensions what gets forgotten Every service has people and organisation , information and technology , partners and suppliers , and value streams and processes . Take a new self service portal. The technology works, but nobody trained the service desk, the supplier contract excludes support, and approvals still travel by email. Three dimensions of four were missed. Seven principles, as questions Principle Question to ask in the meeting Focus on value Who benefits, and how would they notice? Start where you are What already works? Have we measured it? Progress iteratively with feedback What is the smallest useful piece? Collaborate and promote visibility Who will be surprised by this? Think and work holistically What else does it touch? Keep it simple and practical Which step could we remove? Optimise and automate Have we fixed the process before automating it? remember \"Vain Starts Produce Clumsy, Half Kept Outcomes\" V alue · S tart where you are · P rogress iteratively · C ollaborate · H olistic · K eep it simple · O ptimise and automate. Incident, problem, change three different clocks An incident is finished when the user can work again, even if nobody knows why it broke. A problem is finished when the cause is removed or knowingly accepted. A change is finished when it has been verified, not when it has been deployed. Mixing them up causes familiar trouble. If engineers look for the root cause while users wait, the outage lasts longer. If tickets close at restoration and no problem record is opened, the same incident returns next month. itil incident problem change covers each process in depth. Priority comes from impact × urgency , never from who is shouting. One director's broken laptop has high urgency and low impact. A slow payroll system two days before payday has high impact and rising urgency. Why the average lies Ten incidents took 1 hour each, except one that took 30 hours. Mean 9 × 1 + 30 ÷ 10 = 3.9 hours , a duration that no user experienced Median 1 hour , which hides the disaster Share resolved within a 4 hour target 90% , which looks almost fine Report the median, the share within target and the worst cases with their stories. Then ask users. A service can meet every target and still frustrate people, which is known as the watermelon effect green outside, red inside. sla slo kpi shows how to choose better measures. ITIL Version 5 PeopleCert introduced ITIL Version 5 in early 2026, with publications and exams arriving in phases. Changes Stays Scope is digital products and services together Seven guiding principles A lifecycle of eight activities discover, design, acquire, build, transition, operate, deliver, support Four dimensions Guidance on AI and its governance The names of the 34 practices More weight on experience Continual improvement ITIL 4 certificates remain valid and count as the entry point for the advanced Version 5 modules. PeopleCert plans to run both side by side and to withdraw the ITIL 4 modules on 31 December 2027. A one day Foundation Bridge leads to the Version 5 Foundation certificate, and passing any Version 5 exam also renews an ITIL 4 certificate. The largest visible change is that design a"
+   "words": 1060,
+   "text": " This page is the overview. A deep dive follows itsm platform rollout replacing the service desk platform for 50,000 users . Users do not want a server. They want payroll to run on Friday. Service management is the discipline of staying organised around that outcome, and ITIL is its most widely used vocabulary. I hold ITIL 4 Foundation 2025 . As a service delivery lead I ran incident, problem and change management on BMC Remedy/Helix for services across 11 offices era service delivery . Earlier I managed the $2.4M modernisation of the BMC platform for 50,000 users project itsm private cloud . The value system on one page The value chain is not a sequence. A new laptop and a new ERP module take different routes through the six activities. Each route is a value stream , and drawing one is often the most useful ITIL exercise there is. In most organisations it shows that the work takes hours and the waiting takes days. Four dimensions what gets forgotten Every service has people and organisation , information and technology , partners and suppliers , and value streams and processes . Take a new self service portal. The technology works, but nobody trained the service desk, the supplier contract excludes support, and approvals still travel by email. Three dimensions of four were missed. Seven principles, as questions Principle Question to ask in the meeting Focus on value Who benefits, and how would they notice? Start where you are What already works? Have we measured it? Progress iteratively with feedback What is the smallest useful piece? Collaborate and promote visibility Who will be surprised by this? Think and work holistically What else does it touch? Keep it simple and practical Which step could we remove? Optimise and automate Have we fixed the process before automating it? remember \"Vain Starts Produce Clumsy, Half Kept Outcomes\" V alue · S tart where you are · P rogress iteratively · C ollaborate · H olistic · K eep it simple · O ptimise and automate. Incident, problem, change three different clocks An incident is finished when the user can work again, even if nobody knows why it broke. A problem is finished when the cause is removed or knowingly accepted. A change is finished when it has been verified, not when it has been deployed. Mixing them up causes familiar trouble. If engineers look for the root cause while users wait, the outage lasts longer. If tickets close at restoration and no problem record is opened, the same incident returns next month. itil incident problem change covers each process in depth. Priority comes from impact × urgency , never from who is shouting. One director's broken laptop has high urgency and low impact. A slow payroll system two days before payday has high impact and rising urgency. Why the average lies Ten incidents took 1 hour each, except one that took 30 hours. Mean 9 × 1 + 30 ÷ 10 = 3.9 hours , a duration that no user experienced Median 1 hour , which hides the disaster Share resolved within a 4 hour target 90% , which looks almost fine Report the median, the share within target and the worst cases with their stories. Then ask users. A service can meet every target and still frustrate people, which is known as the watermelon effect green outside, red inside. sla slo kpi shows how to choose better measures. ITIL Version 5 PeopleCert introduced ITIL Version 5 in early 2026, with publications and exams arriving in phases. Changes Stays Scope is digital products and services together Seven guiding principles A lifecycle of eight activities discover, design, acquire, build, transition, operate, deliver, support Four dimensions Guidance on AI and its governance The names of the 34 practices More weight on experience Continual improvement ITIL 4 certificates remain valid and count as the entry point for the advanced Version 5 modules. PeopleCert plans to run both side by side and to withdraw the ITIL 4 modules on 31 December 2027. A one day Foundation Bridge leads to the Version 5 Foundatio"
+  },
+  {
+   "slug": "itsm-platform-rollout",
+   "title": "ITIL deep dive: replacing the service desk platform for 50,000 users",
+   "group": "practice",
+   "summary": "What makes a service-request platform succeed after the servers are running. A catalogue in the users' words, forms with five questions, approvals that cost more than they protect, a CMDB small enough to be true, what to do with old tickets, going live in waves, and seven interview questions.",
+   "years": "",
+   "order": 2.1,
+   "tags": [
+    "itsm",
+    "bmc",
+    "remedy",
+    "helix",
+    "service catalogue",
+    "service request",
+    "request fulfilment",
+    "approvals",
+    "cmdb",
+    "reconciliation",
+    "data migration",
+    "self-service adoption",
+    "go-live",
+    "itil",
+    "interview questions"
+   ],
+   "words": 2372,
+   "text": " A deep dive that continues itil4 service management ITIL 4 service management . I was project manager for a BMC ITSM pilot and for the $2.4M modernisation that followed, a request platform for 50,000 users. What I did there, and how to size the servers, is described in project itsm private cloud . This page covers the other half, which decides if people use such a platform. The methods are typical practice, and the numbers and cases are invented unless a source is given. 1. Begin with twenty requests, not four hundred Every department has a list of what it offers. Put together, these are 400 entries, and they're written in the language of the departments \"Provisioning of SMB share, tier 2\". Count what people actually asked for in the last year instead Requests a year invented Number Share The 20 most frequent types 84,000 70% The next 60 27,600 23% The other 320 8,400 7% Total 120,000 The first twenty get a good form, automation and a tested text. The next sixty follow in the months after. The remaining 320 share one form , \"Something else\", with a person who reads it. This isn't a gap in the project. It's the decision that makes the rest possible. Names come from the users. Write each entry on a card, give the cards to ten people from different departments and ask \"You need a place for files for your team. Which one do you take?\" If seven of ten choose the wrong card, the name is wrong, however correct it may be. IT's name A name that is found SMB share provisioning A folder for my team MFA token reset I have a new phone and can't log in Onboarding workflow A new colleague starts The third example is the most valuable kind. One request triggers an account, a computer, a desk and access rights. The user sees one event in their life , and not four departments. 2. A form is a conversation Every question costs something. With 84,000 requests a year, one question that takes ten seconds costs the company 233 working hours a year . So each question must earn its place Don't ask what you know. Name, department, manager and location come from the directory. Ask only what changes the outcome. If the answer never leads to a different action, remove the question. Offer choices instead of free text. \"How large? Up to 50 GB, up to 200 GB, more \" is better than an empty field into which people write \"normal\". Say what will happen \"You usually receive this within one working day. The cost for your department is 12 a month.\" The price in the form prevents most later complaints chargeback first year . Five questions are a good limit. A form with twenty three will be answered with a telephone call. 3. The approval that protects nobody Old processes collect approvals the way old houses collect keys. Look at the figures for one type, \"standard software\" What do the 600 rejections protect? If it's software for 30 a month, then rejecting it costs more than allowing it. Replace the approval with a rule under 50 a month, automatically , a report for the manager each month and a way back licences that nobody has opened for 90 days are taken back . Keep the approvals that are about power and risk access to payroll data, administrator rights, exceptions from security rules. There, the approval should come from the owner of the data , and not from the manager of the person who asks. The manager knows whether Anna needs it. Only the owner knows what it opens. And define what happens if nobody answers a reminder after one day, a deputy after two. A request that waits for someone on holiday is the most common reason for \"the new system is slow\". 4. A CMDB that is small enough to be true The configuration database should know which things exist and what depends on what. Many fail in the same way somebody decides to record everything , and after a year nothing can be trusted. Work backwards from questions. Three are enough at the beginning 1. This server is down. Which services are affected, and whom do I call? 2. We want to change this on Saturday. Who must"
   },
   {
    "slug": "kubernetes-memory-internals",
@@ -1939,6 +1966,32 @@
    ],
    "words": 998,
    "text": " This page is the overview. Three deep dives follow kubernetes networking the network , kubernetes operations running a cluster , and kubernetes security questions security and interview questions . Memory has kubernetes memory internals its own page . My practical depth in Kubernetes comes from research. At KTH I ran experiments on Google Kubernetes Engine and designed a memory recommender that did better than the standard one in our tests vera paper . Coming from VMware, I found one idea that explains the rest. You describe, it repairs In vCenter you do things create, start, move. In Kubernetes you write what should exist, and loops compare that with reality, for ever. So if you delete a pod to get rid of it, another appears. The system isn't disobeying. You changed reality, not the wish. From VMware helpful, and misleading VMware Kubernetes Where the comparison fails Virtual machine Pod A pod is never repaired or moved, only replaced, with a new address ESXi host Node You don't care which one DRS Scheduler It places once , and doesn't rebalance afterwards HA restart Controller No restart on shared storage a new pod is made Reservation Request The same idea, and just as often set wrongly Template Image and manifest Changes go through Git, not through a console The first line changes design. Anything written inside a pod is gone with it, so data belongs in a volume, a database or object storage. Requests and limits A request is what the scheduler sets aside. A limit is the ceiling the kernel enforces. A node with 16 GB available The scheduler counts promises, not usage . This is why clusters are expensive while the graphs show idle machines. Exceeding the limit has different results Above the limit CPU Slowed down. The application becomes slow, and no error appears Memory Killed at once, OOMKilled , exit code 137 If the node itself runs out of memory, pods using more than they requested are the first to go. A pod with requests equal to limits is the best protected. Use that for databases and other things that must stay. A frequent recommendation always set memory requests and limits, set CPU requests, and think twice before setting CPU limits. More in kubernetes memory internals . Three autoscalers Changes Reacts to Weakness HPA Number of pods Load now New pods need time to start VPA Size of pods Usage in the past Can't foresee a peak it has never seen Cluster autoscaler, Karpenter Number of nodes Pods that don't fit Minutes, not seconds Don't let HPA and VPA both act on the same measure, or they will fight. The weakness of VPA is exactly what I studied scientific jobs with a sudden peak on their first run. Resizing used to mean restarting. Since version 1.35 a running pod can be resized in place https //kubernetes.io/blog/2025/12/19/kubernetes v1 35 in place pod resize ga/ as a stable feature, which makes vertical scaling practical for long jobs. In 1.37, scaling to zero with HPA reached beta. A pod that won't start Read the status, because it already says which part to look at Status Meaning Look at Pending No node fits Requests, GPU, node taints, volume in another zone ImagePullBackOff Can't fetch the image Name, tag, registry access CrashLoopBackOff Starts and dies The log of the previous attempt Running , no traffic Not ready, or labels don't match Readiness probe, service endpoints And a classic a liveness probe that asks the database. The database is slow for a minute, every pod fails its probe, all restart together, and the database receives a storm of new connections. Liveness should ask \"am I stuck?\". Readiness may ask \"can I serve?\". Do you need it? Kubernetes brings standard operations to many services, and brings a platform that itself needs care, with a new version about every four months. For three web applications, azure app service is less work and just as good. For dozens of services, for GPUs shared between teams, or for running the same way on site and in a cloud, it earns its keep ai platform kubernetes ."
+  },
+  {
+   "slug": "langgraph-mcp-build",
+   "title": "Agents deep dive 3: build a small agent with LangGraph and an MCP server",
+   "group": "cloud",
+   "summary": "Sixty lines of Python that run, explained piece by piece. An MCP server with two tools, a graph that stops and waits for a person, why a repeated request must be harmless, how the user's rights reach the tool, tests without a model, and what is missing before production.",
+   "years": "",
+   "order": 7.1,
+   "tags": [
+    "langgraph",
+    "mcp",
+    "model context protocol",
+    "agent",
+    "python",
+    "tool",
+    "interrupt",
+    "human in the loop",
+    "checkpointer",
+    "idempotency",
+    "token",
+    "audience",
+    "testing",
+    "interview questions"
+   ],
+   "words": 2269,
+   "text": " A deep dive that continues rag and agents RAG, agents and MCP . Running agents safely is in agent operations security . The reference stack that I designed for an enterprise AI platform contains LangGraph and MCP servers ai platform architecture . This page shows with a small invented example how the two work together. The code isn't from my work. It was written for this page and run in December 2026 with Python 3.13, mcp 2.4.1 and langgraph 1.3.6, and the output below is real. The task. A ticket says that the disk of a wiki server is almost full. The agent should read the ticket, suggest a larger disk, ask a person and then do it. 1. The tools an MCP server An MCP server offers functions to an AI application. It's an ordinary program, and it doesn't contain a model. Save it as server.py and install the packages Four details are more important than the rest The text in quotation marks is read by the model. It decides by this text whether to use the tool. \"Read one ticket. Changes nothing.\" is better than \"Ticket API\". The limit is in the tool. \"At most 100 GB\" stands in the code and not in the instructions for the model. An instruction is a request. An if is a rule. Small, named tools. add disk can do one thing. A tool called run command can do everything, including what an attacker writes into a ticket. request id makes a repetition harmless. More on this below. tip Found while testing this page With the return type dict , the client received no structured result, only text. With dict str, Any it worked. If a tool seems to return nothing, look at its type first. If you find older examples with FastMCP in version 2 of the Python package the class is called MCPServer https //py.sdk.modelcontextprotocol.io/whats new/ , and the client is one simple object. 2. The steps ordinary functions LangGraph keeps a state , a small dictionary. Each step reads from it and returns what it wants to change. plan is where a language model would be asked it receives the ticket and returns a service and a number. Here it's one fixed line, on purpose. First build the frame without a model. Then a fault is either in the frame or in the model, and you know which. In a test, Client mcp talks directly to the server object. In real operation there's an address instead Client \"https //tools.example.com/mcp\" . 3. The graph, with a pause Now start it, and answer later What happens at interrupt ? The graph saves its state under the thread id and ends . No program waits, and no memory is used. An hour or a week later, Command resume=True loads the state and continues. The answer of the person becomes the value of interrupt ... . This needs a place for the state. InMemorySaver forgets everything when the program ends. For real use, LangGraph recommends https //docs.langchain.com/oss/python/langgraph/interrupts a saver with a database behind it. 4. The trap a step starts again from the beginning When the graph continues, it doesn't jump to the line after interrupt . It runs the whole step again . This version is therefore wrong Three rules follow from this 1. One step, one task. Ask in one step and act in the next, as above. 2. Before the pause, only things that may happen twice , such as reading. 3. Don't put a general try/except around interrupt . The pause works through an exception, and you'd catch it. Why the request number Networks fail at the worst moment. The disk was enlarged, but the answer got lost. The program sees an error and tries again. Without protection, the disk grows twice. With request id , the tool recognises the second attempt and returns the first result This property is called idempotent . The number comes from the task ticket 101 , not from chance. If you create a new random number at each attempt, it protects nothing. And in production the finished requests belong in a database, because our DONE is empty after a restart. 5. Whose rights? At the moment, the server does everything for everyone who can reach it. This is the largest gap"
   },
   {
    "slug": "leading-across-cultures",
@@ -2708,8 +2761,8 @@
     "rto",
     "pitr"
    ],
-   "words": 1165,
-   "text": " Nobody needs a backup. People need a restore , usually at a bad moment and with a manager watching. Everything on this page is arranged around that sentence. Oracle databases were at the centre of the ERP platform that I helped to move project erp migration . Oracle Data Guard and Veritas NetBackup are both in my skill set oracle data guard , netbackup backup . gap Interview the copy of me ✏️ How were the ERP databases backed up RMAN through NetBackup, storage snapshots, or both? ✏️ How long did the largest restore test take, and what was the target? Two kinds of files make recovery possible An Oracle database writes every change to the redo log before the data files. When a redo log fills, it is copied as an archived log , provided that the database runs in ARCHIVELOG mode. Production should always do so. Restore puts old files back. Recover replays the changes since then. The backup decides where you start. The logs decide how far you can go. If one archived log is missing, recovery stops there. remember A standby is a mirror, not a memory Data Guard repeats every change, including the wrong DELETE . It protects against losing a site . A backup protects against losing the past . You need both. Incremental backups Level Contains 0 All used blocks. The base for the rest 1 differential default Blocks changed since the last level 1 or 0 1 cumulative Blocks changed since the last level 0. Larger, but a restore needs fewer pieces Without help, an incremental backup must read the entire database to find the changed blocks. Block change tracking keeps a small map of them. Both backups are small, but only one of them is quick. The feature needs Enterprise Edition. The arithmetic of a restore Take a 10 TB database, a backup system that delivers 400 MB/s, and 200 GB of redo per day. Task Calculation Time Level 0 backup 10,000,000 MB ÷ 400 6.9 hours Level 1 with tracking, 5% changed 500,000 MB ÷ 400 21 minutes Restore the files the same as level 0 6.9 hours Replay 3 days of redo at 200 MB/s 600,000 MB ÷ 200 50 minutes Total recovery about 8 hours If the business expects 4 hours, no schedule can meet it with this equipment. The options are more parallel streams and faster storage, a standby database, or storage snapshots. Do this sum before promising a recovery time bcp dr fundamentals . The recovery point has its own sum. If archived logs leave the server every 30 minutes, a destroyed server can cost up to 30 minutes of work, plus the redo not yet archived. A sound routine typical practice PREVIEW lists which backups a restore would use. VALIDATE reads them from end to end without writing anything. Neither replaces a full restore on another server once a quarter, with a stopwatch. With NetBackup, RMAN hands the data to NetBackup's library through the SBT interface. RMAN decides what to back up, and NetBackup decides where it goes and how long it stays. Keep the two retention settings consistent. Otherwise RMAN lists a backup that NetBackup has already deleted. Five failures, five answers Failure Answer Is the database available? One ordinary data file lost ALTER DATABASE DATAFILE 7 OFFLINE; then RESTORE DATAFILE 7; RECOVER DATAFILE 7; then online again Yes, except that file A few corrupt blocks RECOVER DATAFILE 7 BLOCK 1234; Yes Table dropped by mistake FLASHBACK TABLE inv TO BEFORE DROP; Yes Bad batch at 10 05 Flashback Database, or point in time recovery to 10 04 No, and work after 10 04 is lost Whole server lost Restore elsewhere, or fail over to the standby No For the bad batch, the command matters less than the decision, because everyone else's work after 10 04 disappears too. A gentler way is to restore a copy to 10 04 beside production and bring back only the damaged tables. On that other server, with the database mounted RESETLOGS starts a new history of the database. Take a fresh backup at once. What goes wrong in real life Problem Prevention Archive area fills up and the database stops Alert at 80%, back up the logs often Bac"
+   "words": 1181,
+   "text": " This page is the overview. A deep dive follows rman restore drill a restore drill on an empty server . Nobody needs a backup. People need a restore , usually at a bad moment and with a manager watching. Everything on this page is arranged around that sentence. Oracle databases were at the centre of the ERP platform that I helped to move project erp migration . Oracle Data Guard and Veritas NetBackup are both in my skill set oracle data guard , netbackup backup . gap Interview the copy of me ✏️ How were the ERP databases backed up RMAN through NetBackup, storage snapshots, or both? ✏️ How long did the largest restore test take, and what was the target? Two kinds of files make recovery possible An Oracle database writes every change to the redo log before the data files. When a redo log fills, it is copied as an archived log , provided that the database runs in ARCHIVELOG mode. Production should always do so. Restore puts old files back. Recover replays the changes since then. The backup decides where you start. The logs decide how far you can go. If one archived log is missing, recovery stops there. remember A standby is a mirror, not a memory Data Guard repeats every change, including the wrong DELETE . It protects against losing a site . A backup protects against losing the past . You need both. Incremental backups Level Contains 0 All used blocks. The base for the rest 1 differential default Blocks changed since the last level 1 or 0 1 cumulative Blocks changed since the last level 0. Larger, but a restore needs fewer pieces Without help, an incremental backup must read the entire database to find the changed blocks. Block change tracking keeps a small map of them. Both backups are small, but only one of them is quick. The feature needs Enterprise Edition. The arithmetic of a restore Take a 10 TB database, a backup system that delivers 400 MB/s, and 200 GB of redo per day. Task Calculation Time Level 0 backup 10,000,000 MB ÷ 400 6.9 hours Level 1 with tracking, 5% changed 500,000 MB ÷ 400 21 minutes Restore the files the same as level 0 6.9 hours Replay 3 days of redo at 200 MB/s 600,000 MB ÷ 200 50 minutes Total recovery about 8 hours If the business expects 4 hours, no schedule can meet it with this equipment. The options are more parallel streams and faster storage, a standby database, or storage snapshots. Do this sum before promising a recovery time bcp dr fundamentals . The recovery point has its own sum. If archived logs leave the server every 30 minutes, a destroyed server can cost up to 30 minutes of work, plus the redo not yet archived. A sound routine typical practice PREVIEW lists which backups a restore would use. VALIDATE reads them from end to end without writing anything. Neither replaces a full restore on another server once a quarter, with a stopwatch. With NetBackup, RMAN hands the data to NetBackup's library through the SBT interface. RMAN decides what to back up, and NetBackup decides where it goes and how long it stays. Keep the two retention settings consistent. Otherwise RMAN lists a backup that NetBackup has already deleted. Five failures, five answers Failure Answer Is the database available? One ordinary data file lost ALTER DATABASE DATAFILE 7 OFFLINE; then RESTORE DATAFILE 7; RECOVER DATAFILE 7; then online again Yes, except that file A few corrupt blocks RECOVER DATAFILE 7 BLOCK 1234; Yes Table dropped by mistake FLASHBACK TABLE inv TO BEFORE DROP; Yes Bad batch at 10 05 Flashback Database, or point in time recovery to 10 04 No, and work after 10 04 is lost Whole server lost Restore elsewhere, or fail over to the standby No For the bad batch, the command matters less than the decision, because everyone else's work after 10 04 disappears too. A gentler way is to restore a copy to 10 04 beside production and bring back only the damaged tables. On that other server, with the database mounted RESETLOGS starts a new history of the database. Take a fresh backup at once. What goes wrong in real life P"
   },
   {
    "slug": "oracle-sparc-solaris",
@@ -3006,8 +3059,8 @@
     "oracle",
     "all-flash"
    ],
-   "words": 891,
-   "text": " Until 2018 my projects produced infrastructure. These two produced something people could ask for . That is a bigger change than it sounds, because a server only has to work, while a service has to be understood by someone who will never see the server. 1. The service request platform I was project manager 2018–2019 for the BMC ITSM shared service pilot and the $2.4M modernisation that followed, for Pertamina's shared services organisation a request platform for 50,000 users . I led the team through design and capacity sizing of the critical systems, and we commissioned Red Hat Enterprise Linux servers as the base for applications and databases. In the same period I delivered all flash storage and an Oracle database backend migration to improve performance and reliability. What do 50,000 users mean for a server? Typical practice, with assumed percentages. The number of users is almost useless by itself. What matters is how many are active at the same moment , and that follows from Little's law concurrent = arrivals per hour × time each one stays . So \"50,000 users\" becomes \"about 700 sessions and 33 requests a second\". That is a modest system for normal days. Then ask what isn't normal the Monday after a password policy changes, or a portal announcement sent to everybody at once. If 20% arrive within ten minutes, the same formula gives 10,000 sessions. Size for the normal peak, and design how the system behaves in the abnormal one a queue, a static page, a staggered announcement. The database deserves separate attention. Ticket systems do many small random reads and writes, exactly where flash storage helps most. Moving from about 8 ms to under 1 ms per read changes a screen that needs 200 reads in sequence from 1.6 seconds to 0.2 storage fundamentals . 2. The self service portal 87% faster I launched a private cloud initiative on VMware vRealize a self service portal with automated provisioning of servers and databases , and an automated disposal process for unused resources. Provisioning time fell by 87% . What does 87% mean? The new time is 13% of the old one, so delivery became about 7.7 times faster . If a request took five working days, it now takes about five hours. Cuts of that size rarely come from faster machines. They come from removing the waiting between teams, which vrealize automation explains step by step. The disposal half is the part I'd defend first. Without it, a fast portal fills the storage faster than the old process ever could. 3. Also in these years I coordinated with banking partners during the deployment of an SAP finance module, to keep connectivity stable and transactions reliable sap infrastructure . The virtual desktop service, launched with the project nonerp platform non ERP platform , later grew from 30 to 300 dedicated desktops vdi horizon . The lesson that lasted A portal, a price list and a service owner are three views of one idea the people who use infrastructure should be able to see it, choose it and give it back. Today the industry calls this platform engineering. The languages are Terraform and Kubernetes, and the questions are the same sre bridge , terraform iac . remember Users, active, at once Users are a number for the slide. Active users are a number for the licence. Users at once are the number for the server. story In STAR form S Servers and databases were provisioned slowly, and unused resources stayed allocated. T Offer them as self service, without losing control of capacity. A Launched a vRealize portal with automated provisioning for servers and databases, plus an automated disposal process. R Provisioning time down 87%, with better use of resources. gap Interview the copy of me The before/after provisioning time behind \"−87%\". How many ITSM app/DB nodes, and what went wrong at go live? Why dedicated persistent desktops rather than floating pools? Banking integration host to host, SFTP, or VPN? What could fail? References Little, J. D. C. 1961 . A Proof for the Queuing Fo"
+   "words": 905,
+   "text": " Until 2018 my projects produced infrastructure. These two produced something people could ask for . That is a bigger change than it sounds, because a server only has to work, while a service has to be understood by someone who will never see the server. 1. The service request platform I was project manager 2018–2019 for the BMC ITSM shared service pilot and the $2.4M modernisation that followed, for Pertamina's shared services organisation a request platform for 50,000 users . I led the team through design and capacity sizing of the critical systems, and we commissioned Red Hat Enterprise Linux servers as the base for applications and databases. In the same period I delivered all flash storage and an Oracle database backend migration to improve performance and reliability. What do 50,000 users mean for a server? Typical practice, with assumed percentages. The number of users is almost useless by itself. What matters is how many are active at the same moment , and that follows from Little's law concurrent = arrivals per hour × time each one stays . So \"50,000 users\" becomes \"about 700 sessions and 33 requests a second\". That is a modest system for normal days. Then ask what isn't normal the Monday after a password policy changes, or a portal announcement sent to everybody at once. If 20% arrive within ten minutes, the same formula gives 10,000 sessions. Size for the normal peak, and design how the system behaves in the abnormal one a queue, a static page, a staggered announcement. The database deserves separate attention. Ticket systems do many small random reads and writes, exactly where flash storage helps most. Moving from about 8 ms to under 1 ms per read changes a screen that needs 200 reads in sequence from 1.6 seconds to 0.2 storage fundamentals . How to get people to use such a platform is the subject of itsm platform rollout . 2. The self service portal 87% faster I launched a private cloud initiative on VMware vRealize a self service portal with automated provisioning of servers and databases , and an automated disposal process for unused resources. Provisioning time fell by 87% . What does 87% mean? The new time is 13% of the old one, so delivery became about 7.7 times faster . If a request took five working days, it now takes about five hours. Cuts of that size rarely come from faster machines. They come from removing the waiting between teams, which vrealize automation explains step by step. The disposal half is the part I'd defend first. Without it, a fast portal fills the storage faster than the old process ever could. 3. Also in these years I coordinated with banking partners during the deployment of an SAP finance module, to keep connectivity stable and transactions reliable sap infrastructure . The virtual desktop service, launched with the project nonerp platform non ERP platform , later grew from 30 to 300 dedicated desktops vdi horizon . The lesson that lasted A portal, a price list and a service owner are three views of one idea the people who use infrastructure should be able to see it, choose it and give it back. Today the industry calls this platform engineering. The languages are Terraform and Kubernetes, and the questions are the same sre bridge , terraform iac . remember Users, active, at once Users are a number for the slide. Active users are a number for the licence. Users at once are the number for the server. story In STAR form S Servers and databases were provisioned slowly, and unused resources stayed allocated. T Offer them as self service, without losing control of capacity. A Launched a vRealize portal with automated provisioning for servers and databases, plus an automated disposal process. R Provisioning time down 87%, with better use of resources. gap Interview the copy of me The before/after provisioning time behind \"−87%\". How many ITSM app/DB nodes, and what went wrong at go live? Why dedicated persistent desktops rather than floating pools? Banking integration host to host, SFTP, or "
   },
   {
    "slug": "project-management-pmp",
@@ -3210,8 +3263,8 @@
     "mcp",
     "evaluation"
    ],
-   "words": 977,
-   "text": " A language model knows what was in its training data. It does not know your maintenance manual, yesterday's ticket or who is allowed to read a contract. Three ideas close that gap retrieval gives the model the right text, tools let it act, and a protocol connects both without a custom integration each time. The reference stack I designed for the enterprise AI platform contains all three RAG pipelines, LangGraph orchestration and MCP servers ai platform architecture . Retrieval augmented generation Lewis et al. introduced RAG in 2020. The model receives relevant passages together with the question, and answers from them. This beats retraining for facts, because a changed document only needs to be indexed again, the answer can cite its source, and access can be checked for each question. Fine tuning is better suited to teaching format, tone or a narrow skill. How big is the index? A worked estimate Take 200,000 pages of about 500 tokens each, which is 100 million tokens. With chunks of 400 tokens that overlap by 50, each chunk adds 350 new tokens. Chunks 100,000,000 ÷ 350 ≈ 286,000 One vector of 1,024 numbers at 4 bytes each 4,096 bytes Raw vectors 286,000 × 4,096 ≈ 1.2 GB Index structures, text and replicas add to that, but the lesson holds storage is rarely the hard part. Parsing messy documents and carrying their permissions correctly are the hard parts. Where answers go wrong Symptom First thing to check Confident answer, wrong fact Was the right passage retrieved at all? If not, the model never had a chance Misses part numbers and codes Add keyword search beside vector search Right document, wrong section Chunks that cut tables or headings apart Right passage found but ignored Too many passages in the prompt; rerank and send fewer Shows something the user should not see Permissions are applied after retrieval, or not at all remember Find it, rank it, may they see it? Check those three before you blame the model. rag deep dive works through each one. Agents a model in a loop An agent decides on a step, calls a tool, reads the result and decides again. LangGraph expresses the loop as a graph with stored state, so a run can branch, pause for a person and resume. The loop is powerful, and errors compound in it. If each step succeeds 95% of the time and the steps are independent, a ten step task succeeds 0.95¹⁰ ≈ 60% of the time. At 99% per step it is about 90%. Short chains and checks between steps improve reliability more than clever prompting does. Give an agent an allow list of tools, the user's permissions instead of a powerful service account, a limit on steps and cost, and human approval for anything that cannot be undone. Several cooperating agents are covered in multi agent systems . MCP one connector instead of many Without a standard, five assistants and ten systems could need fifty integrations. With the Model Context Protocol each side implements the protocol once, which is fifteen. Anthropic introduced it in November 2024, and it now belongs to the Agentic AI Foundation under the Linux Foundation. The specification dated 2026 07 28 changed the design in ways that infrastructure people will notice Stateless core. The opening handshake and the session header are gone, so any server replica can answer any request behind an ordinary load balancer. Routable headers. The method and tool name are in HTTP headers, so a gateway can apply policy without parsing the body. Tighter authorisation , and a deprecation period of at least twelve months for older features, including the old HTTP+SSE transport. MCP standardises the connection, not the trust. A malicious document or server can still carry instructions to the model, so treat tool results as untrusted input. Choosing the simplest design 1. Is the answer in the prompt already? Use a plain call . 2. Does it depend on company documents? Add RAG . 3. Are the steps known in advance? Write a workflow in ordinary code with model calls inside it. 4. Do the steps depend on what "
+   "words": 996,
+   "text": " This page is the overview. Deep dives follow rag deep dive answers from documents and langgraph mcp build build an agent with LangGraph and MCP . A language model knows what was in its training data. It does not know your maintenance manual, yesterday's ticket or who is allowed to read a contract. Three ideas close that gap retrieval gives the model the right text, tools let it act, and a protocol connects both without a custom integration each time. The reference stack I designed for the enterprise AI platform contains all three RAG pipelines, LangGraph orchestration and MCP servers ai platform architecture . Retrieval augmented generation Lewis et al. introduced RAG in 2020. The model receives relevant passages together with the question, and answers from them. This beats retraining for facts, because a changed document only needs to be indexed again, the answer can cite its source, and access can be checked for each question. Fine tuning is better suited to teaching format, tone or a narrow skill. How big is the index? A worked estimate Take 200,000 pages of about 500 tokens each, which is 100 million tokens. With chunks of 400 tokens that overlap by 50, each chunk adds 350 new tokens. Chunks 100,000,000 ÷ 350 ≈ 286,000 One vector of 1,024 numbers at 4 bytes each 4,096 bytes Raw vectors 286,000 × 4,096 ≈ 1.2 GB Index structures, text and replicas add to that, but the lesson holds storage is rarely the hard part. Parsing messy documents and carrying their permissions correctly are the hard parts. Where answers go wrong Symptom First thing to check Confident answer, wrong fact Was the right passage retrieved at all? If not, the model never had a chance Misses part numbers and codes Add keyword search beside vector search Right document, wrong section Chunks that cut tables or headings apart Right passage found but ignored Too many passages in the prompt; rerank and send fewer Shows something the user should not see Permissions are applied after retrieval, or not at all remember Find it, rank it, may they see it? Check those three before you blame the model. rag deep dive works through each one. Agents a model in a loop An agent decides on a step, calls a tool, reads the result and decides again. LangGraph expresses the loop as a graph with stored state, so a run can branch, pause for a person and resume. The loop is powerful, and errors compound in it. If each step succeeds 95% of the time and the steps are independent, a ten step task succeeds 0.95¹⁰ ≈ 60% of the time. At 99% per step it is about 90%. Short chains and checks between steps improve reliability more than clever prompting does. Give an agent an allow list of tools, the user's permissions instead of a powerful service account, a limit on steps and cost, and human approval for anything that cannot be undone. Several cooperating agents are covered in multi agent systems . MCP one connector instead of many Without a standard, five assistants and ten systems could need fifty integrations. With the Model Context Protocol each side implements the protocol once, which is fifteen. Anthropic introduced it in November 2024, and it now belongs to the Agentic AI Foundation under the Linux Foundation. The specification dated 2026 07 28 changed the design in ways that infrastructure people will notice Stateless core. The opening handshake and the session header are gone, so any server replica can answer any request behind an ordinary load balancer. Routable headers. The method and tool name are in HTTP headers, so a gateway can apply policy without parsing the body. Tighter authorisation , and a deprecation period of at least twelve months for older features, including the old HTTP+SSE transport. MCP standardises the connection, not the trust. A malicious document or server can still carry instructions to the model, so treat tool results as untrusted input. Choosing the simplest design 1. Is the answer in the prompt already? Use a plain call . 2. Does it depend on company doc"
   },
   {
    "slug": "rag-deep-dive",
@@ -3312,6 +3365,35 @@
    ],
    "words": 1318,
    "text": " This page is the overview. A deep dive follows risk in numbers how much reserve is enough, and who may say yes . A risk register that nobody opens between steering meetings is a list of worries. A useful one changes decisions it moves money, dates and people before something happens. I managed large infrastructure projects, including the $13.6M multi vendor ERP data center migration project erp migration , and reported progress and risks to management. The examples and numbers below are invented for teaching. They are not from that project's register. gap Interview the copy of me What were the top three risks on the ERP migration, and which one actually happened? How was it handled? This is a ready made STAR story for story bank. Write the risk so that someone can act \"Hardware delay\" is a topic, not a risk. Use three parts because of a cause, something may happen , which would lead to an effect. Because the storage array has one factory source, delivery may slip by four weeks, which would push the cutover past the only long weekend this quarter. Now each part offers a handle. You can work on the cause order earlier , on the event a loan array or on the effect a second cutover date . Word Meaning Example Risk May happen Delivery may slip Issue Has happened The array is held in customs Assumption Treated as true without proof The new network link will be ready in week 10 Constraint A fixed limit Cutover is only possible on a long weekend Assumptions deserve more attention than they get. Each one is a risk that has not been written down yet, so give each an owner and a date by which it must be proven. The loop The arrow to the plan is the test of the whole process. If the register has never changed the schedule or the budget, it is decoration. To find risks, ask four questions of every part of the plan. What must be true for this to work? What depends on one person, one supplier or one link? What have we never done before? How did similar projects fail? A pre mortem works well tell the team that the cutover has failed, and ask each person to write down why. Put money on it A 5 × 5 grid sorts risks for discussion, but it cannot tell you how much reserve to hold. For the large ones, use expected monetary value probability × impact. Risk Probability Impact Expected value Storage delivery slips 30% $200,000 $60,000 Data copy takes longer than planned 40% $150,000 $60,000 Key supplier engineer leaves 20% $100,000 $20,000 Opportunity old hardware is sold 10% −$50,000 −$5,000 Total $135,000 That supports a contingency reserve of about $135,000. It is an average across many projects, not a safe amount for this one if the first two both happen, the cost is $350,000. State this openly when you ask for the money. The management reserve is separate. It covers what nobody foresaw, and management releases it, not the project manager. Why plans are too optimistic Flyvbjerg and Budzier studied 1,471 IT projects in 2011. The average cost overrun was 27%, which sounds manageable. But about one in six overran by 200% on average, with schedules almost 70% late. A larger study of 5,392 projects in 2022 found that overruns follow a power law small ones are common, and extreme ones are far more frequent than a bell curve predicts. The authors link this to dependencies between components, where one failure sets off the next. Two practical consequences follow. Compare your estimate with what similar projects really cost, not only with your own bottom up plan. And spend your effort on cutting dependencies, because the extreme cases come from chains. Choose a response Response Meaning Infrastructure example Avoid Change the plan so that it cannot happen Migrate first, upgrade the version later Transfer Move the cost to someone else Penalty clause, insurance Mitigate Lower the probability or the impact Measure the real copy speed in a rehearsal Accept Live with it, with or without a reserve A two hour reporting delay Escalate Above the project's authority"
+  },
+  {
+   "slug": "rman-restore-drill",
+   "title": "RMAN deep dive: a restore drill on an empty server",
+   "group": "erp",
+   "summary": "Rebuild a 6 TB Oracle database on a server that has never seen it, with a stopwatch. Four things you need outside the database, the commands in order, three dangers of testing beside production, getting one table back, corrupt blocks, a report with honest numbers, and seven interview questions.",
+   "years": "",
+   "order": 7.1,
+   "tags": [
+    "rman",
+    "oracle",
+    "restore",
+    "recovery",
+    "dbid",
+    "controlfile",
+    "autobackup",
+    "new host",
+    "duplicate",
+    "recover table",
+    "block recovery",
+    "corruption",
+    "tde",
+    "resetlogs",
+    "drill",
+    "recovery time",
+    "interview questions"
+   ],
+   "words": 2209,
+   "text": " A deep dive that continues oracle rman backup Oracle backup and recovery with RMAN . The overview explains how backups work and how to calculate a restore. This page practises the real thing the server is gone, a new one is empty, and somebody with a stopwatch stands beside you. The database, times and events are invented . The procedure follows Oracle's documentation. This page isn't about a project of mine. The setting. A database of 6 TB, 150 GB of redo a day, and backups in NetBackup. The business has been promised recovery within 8 hours. 1. What you need before you need it RMAN can restore nearly everything. But it must first know which database it's looking for, and be able to read the backup. Four things have to be stored outside the database and outside its server Thing Why Where DBID The number of the database. Without a catalogue, RMAN finds its files by it In the recovery document, printed Keystore with password If the database is encrypted, a backup without the key is noise In a vault, not in the same backup NetBackup access The new server must be allowed to read backups of the old one Tested, with the exact host name Software and patch level The same Oracle version, down to the patch An image or a list The third item stops most drills. NetBackup by default gives a client only its own backups. The permission for a redirected restore is set on the NetBackup server, and at three in the morning, its administrator is asleep netbackup operations . 2. The order from small to large Each stage makes the next one possible. The parameter file says how to start an instance. The control file knows which data files and backups exist. Only then can RMAN restore the data. Now stop and edit this parameter file, before anything else. Memory, paths, the number of processors, and above all the three points in the next section. Then Look at the names of the online redo logs too SELECT member FROM v$logfile; . They still point to the paths of the old server. Rename them before the last command 3. Three dangers of practising beside production A drill on a new server is safe only if the copy doesn't know that it's a copy and can't act like the original. The shared recovery area. If the copy has the same database name and sees the same recovery area, RMAN takes it for production and deletes flashback logs there https //docs.oracle.com/en/database/oracle/oracle database/21/bradv/rman recovery advanced.html . Set another DB RECOVERY FILE DEST or another DB UNIQUE NAME first. The shared catalogue. The copy has the same DBID as the original. Oracle's documentation says clearly never connect the test database to the production recovery catalogue . After RESETLOGS , it would register a new history there, and the paths of production would be replaced. This is why it says nocatalog above. The busy copy. After opening, a restored database continues to live. Its jobs start and send invoices, its links lead to the real neighbouring systems, and its queues are delivered. So Set job queue processes=0 in the edited parameter file. Put the server into a network that can't reach production. For SAP, stop the background processing before the first start sap daily operation . remember Number, key, access, isolation Before the drill the number of the database, the key , the access to the backup. Before opening the isolation of the copy. 4. The stopwatch Clock What happened Planned Real 08 00 Start \"the server is gone\" 08 40 NetBackup refuses. The permission is missing 0 10 0 40 09 10 Parameter file and control file are there 0 20 0 30 15 50 Data files restored 4 10 6 40 16 40 Two days of redo replayed 0 50 0 50 17 25 Opened, checked, first report runs 0 30 0 45 Total 6 00 9 25 The promise was 8 hours. The drill failed , and it's worth more than ten green backup reports. Look for the largest difference 6 TB were planned with 400 MB/s, which is 4 hours and 10 minutes. The backup system delivered 250, so it took 6 hours and 40 minutes. Backups had always run"
   },
   {
    "slug": "s3-for-applications",
@@ -3786,6 +3868,35 @@
    ],
    "words": 959,
    "text": " This page is the overview. Two deep dives follow service owner year one service, one year and service owner decisions difficult decisions and interview questions . I have carried several services through their lives private cloud and VDI as an architect, then CCTV, multimedia and office networks as service owner across eleven offices era service delivery . A system owner asks \"is it running?\" A service owner asks \"is it worth what it costs, to the people who depend on it, and will that still be true in three years?\" The page every service needs If this fits on one page and people agree with it, the service has an owner. If nobody can fill it in, it has only administrators. Line Example illustrative For whom, to do what Meeting rooms for all office staff start a video call in under a minute Included Room equipment, remote support, yearly check Not included Events, home equipment Promise Rooms usable 99% of office hours; a broken room answered in 1 hour, fixed in 1 working day Cost Per room per month chargeback finops Depends on Office network, identity, one hardware vendor Main risk Room controllers lose vendor support next year Owner and deputy Two names Promises form a chain An SLA faces the customer, an OLA faces an internal team, and an underpinning contract faces a supplier. Two calculations keep the promise honest. Time adds up. Routing takes 0.5 hours, network diagnosis 2, the vendor's arrival 4, and the repair 1.5. That is 8 hours with nothing left over . An 8 hour SLA will be missed whenever any step is late. Either buy a faster contract or promise next working day. Availability multiplies. A service that needs the network 99.9% , identity 99.9% and a vendor platform 99.5% can reach at best 0.999 × 0.999 × 0.995 = 99.3% , before its own faults. Promising 99.9% on top of those would be a hope, not a commitment sla slo kpi . Check the clock as well. A contract measured in business hours can't support a promise measured round the clock. The lifecycle Two gates deserve strictness. Into live. Operations should be able to refuse. A short acceptance list monitoring in place, a restore tested, known faults written down, support contract active, access documented, and the people on call trained. Projects are measured on delivery dates, so without this gate the unfinished work moves quietly to the night shift. Out of live. Retirement is a project with its own plan 1. Find out who really uses it. Ask the logs, not only the owners. 2. Offer the alternative before announcing the end. 3. Decide what must be kept by law, and move it somewhere readable. 4. Switch off, but don't delete, for a month. Someone always appears. 5. End contracts, licences, certificates, firewall rules, accounts and backups. 6. Report the saving. It pays for the next improvement. The yearly rhythm When What Result Monthly Service review with vendors performance, open risks Actions with names and dates Quarterly Talk with customers about value, not only incidents Changes to the roadmap Every half year Cost, capacity and end of support dates Budget request with reasons Yearly Continue, change or retire? A decision, written down Watch for the watermelon green outside, red inside. Every SLA is met and the users are unhappy. It usually means that the measure is easy rather than important. \"Tickets closed in time\" is a favourite, since a ticket can be closed without the problem being solved. Keep one measure that comes from the users themselves. Service owner or product owner? Service owner Product owner Starts from A running promise A user problem Main tool SLA, contracts, reviews Backlog, experiments Horizon Whole life, including the end Next most valuable change Typical blind spot Improving what nobody needs Forgetting operations and retirement Internal platforms need both. ITIL now describes product and service management together itil4 service management . remember Promise, price, partner, plan What we promise, what it costs, who we depend on, and where it go"
+  },
+  {
+   "slug": "single-sign-on-keycloak",
+   "title": "AI platform deep dive 6: single sign-on with Keycloak, step by step",
+   "group": "cloud",
+   "summary": "What happens between clicking \"log in\" and the first page, how to read a token, which four checks an application must make, how groups travel from Active Directory, how long a dismissed person can still work, running Keycloak itself, four faults, and seven interview questions.",
+   "years": "",
+   "order": 6.6,
+   "tags": [
+    "keycloak",
+    "single sign-on",
+    "sso",
+    "openid connect",
+    "oidc",
+    "oauth",
+    "jwt",
+    "token",
+    "pkce",
+    "active directory",
+    "ldap",
+    "groups",
+    "roles",
+    "session",
+    "identity provider",
+    "rfc 9700",
+    "interview questions"
+   ],
+   "words": 2137,
+   "text": " Part of the ai platform architecture AI platform chapter . It continues llm gateway observability the gateway, sign on and observability . In the proof of concept for an on premises AI platform that I run, Keycloak does the sign on. This page explains how such a sign on works in general. The company, names, times and faults in the examples are invented. 1. Eight steps in one second An application that asks for a password itself must store it, protect it and reset it. With single sign on, it never sees the password. It asks someone it trusts who is this? This procedure is called OpenID Connect with an authorization code . Why the detour with the code in steps 5 to 7? Whatever passes through the browser can end up in a history, a log or a browser extension. The code is worthless on its own, short lived and can be used once. The tokens travel only between the two servers. At the second application, the browser already has a session with Keycloak. Step 3 disappears, and the user notices only a short flicker. This is the \"single\" in single sign on. PKCE protects the code further. In step 2, the application sends the fingerprint of a secret number, and in step 7 the number itself. A thief who has the code but not the number receives nothing. 2. Reading a token A token has three parts, separated by dots a header, the content and a signature. The content isn't encrypted. Anyone can read it, so never put a secret inside. Three kinds are easily confused Token Question it answers For whom ID token Who has logged in? The application itself Access token What may be called? The interface behind it, such as the LLM gateway Refresh token May I have a new access token? Only Keycloak Four checks belong in every application that receives a token. If one is missing, the rest is decoration 1. Is the signature right, with a key that comes from Keycloak? 2. Is it from my issuer iss ? 3. Is it meant for me aud ? 4. Is it still valid exp ? The third is forgotten most often. Without it, a token issued for the canteen's menu app opens the document search too, since both are signed by the same Keycloak. Use a maintained library, and test it by sending a token for the wrong application. It has to be refused. 3. Groups from the directory to the document Keycloak can use Active Directory through LDAP. Passwords aren't copied https //ahus1.github.io/keycloak antora/server admin/latest/user federation/ldap the directory checks them each time. A mapper takes over the groups, and another reads if an account in Active Directory is disabled or has to change its password. Use ldaps , so that passwords don't cross the network in the clear, and the mode READ ONLY , unless Keycloak really is to change something in the directory. Now groups become decisions Don't send all groups. An employee of twenty years can be in 200 of them. At 40 characters each, that's 8,000 bytes, and about 10,700 after encoding. Many web servers refuse a request header above 8 KB. The result is a strange fault login works for everyone except for the people who have been there longest. Let only groups with a certain prefix through, such as ai . Separate roles from groups. The application should ask \"does this person have the role editor ?\" and not \"is this person in GG JKT MNT 03 ?\" Keycloak translates one to the other. If the department is renamed, nobody has to change the application. 4. How long can a dismissed person continue to work? This is the auditor's best question. The answer lies in three times. The values are Keycloak's defaults https //enterprise ai.docs.amd.com/en/v2.2/workbench/session lifetime.html , and yours may be different Setting Default Meaning Access token lifespan 5 minutes How long an application believes a token without asking SSO session idle 30 minutes Ends after this time without activity SSO session max 10 hours Ends in any case Anna is dismissed at 14 00, and her account in Active Directory is disabled. She can't log in again from this moment. The access token s"
   },
   {
    "slug": "sla-slo-kpi",
@@ -5102,6 +5213,10 @@
   },
   {
    "source": "ad-operations-security",
+   "target": "single-sign-on-keycloak"
+  },
+  {
+   "source": "ad-operations-security",
    "target": "splunk-in-practice"
   },
   {
@@ -5155,6 +5270,10 @@
   {
    "source": "agent-operations-security",
    "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "agent-operations-security",
+   "target": "langgraph-mcp-build"
   },
   {
    "source": "agent-operations-security",
@@ -5406,6 +5525,10 @@
   },
   {
    "source": "ai-platform-architecture",
+   "target": "langgraph-mcp-build"
+  },
+  {
+   "source": "ai-platform-architecture",
    "target": "linux-rhel"
   },
   {
@@ -5435,6 +5558,10 @@
   {
    "source": "ai-platform-architecture",
    "target": "rag-deep-dive"
+  },
+  {
+   "source": "ai-platform-architecture",
+   "target": "single-sign-on-keycloak"
   },
   {
    "source": "ai-platform-architecture",
@@ -5531,6 +5658,10 @@
   {
    "source": "ai-platform-operations",
    "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "ai-platform-operations",
+   "target": "single-sign-on-keycloak"
   },
   {
    "source": "ai-platform-operations",
@@ -5814,7 +5945,15 @@
   },
   {
    "source": "automation-self-service",
+   "target": "itsm-platform-rollout"
+  },
+  {
+   "source": "automation-self-service",
    "target": "kubernetes-operations"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "langgraph-mcp-build"
   },
   {
    "source": "automation-self-service",
@@ -6066,6 +6205,10 @@
   },
   {
    "source": "azure-identity-governance",
+   "target": "single-sign-on-keycloak"
+  },
+  {
+   "source": "azure-identity-governance",
    "target": "terraform-iac"
   },
   {
@@ -6227,6 +6370,10 @@
   {
    "source": "bcp-dr-fundamentals",
    "target": "risk-management"
+  },
+  {
+   "source": "bcp-dr-fundamentals",
+   "target": "rman-restore-drill"
   },
   {
    "source": "bcp-dr-fundamentals",
@@ -6890,6 +7037,10 @@
   },
   {
    "source": "chargeback-first-year",
+   "target": "itsm-platform-rollout"
+  },
+  {
+   "source": "chargeback-first-year",
    "target": "kubernetes-operations"
   },
   {
@@ -7310,6 +7461,10 @@
   },
   {
    "source": "data-guard-operations",
+   "target": "rman-restore-drill"
+  },
+  {
+   "source": "data-guard-operations",
    "target": "sap-cutover-runbook"
   },
   {
@@ -7434,6 +7589,10 @@
   },
   {
    "source": "dr-patterns-ransomware",
+   "target": "rman-restore-drill"
+  },
+  {
+   "source": "dr-patterns-ransomware",
    "target": "s3-for-applications"
   },
   {
@@ -7499,6 +7658,10 @@
   {
    "source": "dr-test-playbook",
    "target": "risk-management"
+  },
+  {
+   "source": "dr-test-playbook",
+   "target": "rman-restore-drill"
   },
   {
    "source": "dr-test-playbook",
@@ -7763,6 +7926,10 @@
   {
    "source": "era-ai-platform",
    "target": "rag-and-agents"
+  },
+  {
+   "source": "era-ai-platform",
+   "target": "single-sign-on-keycloak"
   },
   {
    "source": "era-ai-platform",
@@ -8206,6 +8373,10 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "itsm-platform-rollout"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "kubernetes-operations"
   },
   {
@@ -8318,6 +8489,10 @@
   },
   {
    "source": "itil4-service-management",
+   "target": "itsm-platform-rollout"
+  },
+  {
+   "source": "itil4-service-management",
    "target": "problem-change-practice"
   },
   {
@@ -8339,6 +8514,30 @@
   {
    "source": "itil4-service-management",
    "target": "sre-bridge"
+  },
+  {
+   "source": "itsm-platform-rollout",
+   "target": "project-itsm-private-cloud"
+  },
+  {
+   "source": "itsm-platform-rollout",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "itsm-platform-rollout",
+   "target": "single-sign-on-keycloak"
+  },
+  {
+   "source": "itsm-platform-rollout",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "itsm-platform-rollout",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "itsm-platform-rollout",
+   "target": "steering-committee-practice"
   },
   {
    "source": "kubernetes",
@@ -8511,6 +8710,34 @@
   {
    "source": "kubernetes-security-questions",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "llm-agent-teams"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "llm-gateway-observability"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "llmops-evaluation"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "rag-and-agents"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "single-sign-on-keycloak"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "software-delivery-flow"
+  },
+  {
+   "source": "langgraph-mcp-build",
+   "target": "sre-failing-safely"
   },
   {
    "source": "leading-across-cultures",
@@ -8758,6 +8985,10 @@
   },
   {
    "source": "linux-server-year",
+   "target": "single-sign-on-keycloak"
+  },
+  {
+   "source": "linux-server-year",
    "target": "splunk-in-practice"
   },
   {
@@ -8815,6 +9046,10 @@
   {
    "source": "llm-gateway-observability",
    "target": "rag-deep-dive"
+  },
+  {
+   "source": "llm-gateway-observability",
+   "target": "single-sign-on-keycloak"
   },
   {
    "source": "llm-gateway-observability",
@@ -9114,6 +9349,10 @@
   },
   {
    "source": "netbackup-operations",
+   "target": "rman-restore-drill"
+  },
+  {
+   "source": "netbackup-operations",
    "target": "s3-operations-security"
   },
   {
@@ -9274,6 +9513,10 @@
   },
   {
    "source": "oracle-data-guard",
+   "target": "rman-restore-drill"
+  },
+  {
+   "source": "oracle-data-guard",
    "target": "sap-cutover-runbook"
   },
   {
@@ -9347,6 +9590,10 @@
   {
    "source": "oracle-database-rac",
    "target": "rac-operations"
+  },
+  {
+   "source": "oracle-database-rac",
+   "target": "rman-restore-drill"
   },
   {
    "source": "oracle-database-rac",
@@ -9451,6 +9698,10 @@
   {
    "source": "oracle-rman-backup",
    "target": "rac-design-performance"
+  },
+  {
+   "source": "oracle-rman-backup",
+   "target": "rman-restore-drill"
   },
   {
    "source": "oracle-rman-backup",
@@ -10118,6 +10369,10 @@
   },
   {
    "source": "risk-management",
+   "target": "rman-restore-drill"
+  },
+  {
+   "source": "risk-management",
    "target": "sap-cutover-runbook"
   },
   {
@@ -10147,6 +10402,14 @@
   {
    "source": "risk-management",
    "target": "tender-rfp-evaluation"
+  },
+  {
+   "source": "rman-restore-drill",
+   "target": "san-troubleshooting"
+  },
+  {
+   "source": "rman-restore-drill",
+   "target": "sap-daily-operation"
   },
   {
    "source": "s3-for-applications",
@@ -10419,6 +10682,14 @@
   {
    "source": "service-ownership-lifecycle",
    "target": "steering-committee-practice"
+  },
+  {
+   "source": "single-sign-on-keycloak",
+   "target": "windows-clustering-hybrid-identity"
+  },
+  {
+   "source": "single-sign-on-keycloak",
+   "target": "zero-trust-security"
   },
   {
    "source": "sla-slo-kpi",

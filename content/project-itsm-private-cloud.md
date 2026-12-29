@@ -5,7 +5,7 @@ summary: A $2.4M service-request platform for 50,000 users and a self-service po
 order: 5
 years: 2018–2020
 tags: bmc, itsm, remedy, helix, vrealize, aria, self-service, vdi, horizon, rhel, oracle, all-flash
-links: career-journey, project-nonerp-platform, project-erp-migration, vrealize-automation, vdi-horizon, linux-rhel, oracle-database-rac, netapp-ontap, itil4-service-management, capacity-planning, chargeback-finops, sre-bridge
+links: itsm-platform-rollout, career-journey, project-nonerp-platform, project-erp-migration, vrealize-automation, vdi-horizon, linux-rhel, oracle-database-rac, netapp-ontap, itil4-service-management, capacity-planning, chargeback-finops, sre-bridge
 ---
 
 Until 2018 my projects produced infrastructure. These two produced something people could **ask for**. That is a bigger change than it sounds, because a server only has to work, while a service has to be understood by someone who will never see the server.
@@ -36,6 +36,8 @@ Page requests, one each 20 s  667 ÷ 20 =   33 per second
 So "50,000 users" becomes "about 700 sessions and 33 requests a second". That is a modest system for normal days. Then ask what isn't normal: the Monday after a password policy changes, or a portal announcement sent to everybody at once. If 20% arrive within ten minutes, the same formula gives 10,000 sessions. **Size for the normal peak, and design how the system behaves in the abnormal one:** a queue, a static page, a staggered announcement.
 
 The database deserves separate attention. Ticket systems do many small random reads and writes, exactly where flash storage helps most. Moving from about 8 ms to under 1 ms per read changes a screen that needs 200 reads in sequence from 1.6 seconds to 0.2 ([[storage-fundamentals]]).
+
+How to get people to *use* such a platform is the subject of [[itsm-platform-rollout]].
 
 ## 2. The self-service portal: 87% faster
 

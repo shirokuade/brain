@@ -4,7 +4,7 @@ group: cloud
 summary: Chapter hub. An AI platform inside the company as five layers, one request followed through all of them, what the gateway really decides, make or buy with an honest table, and the order in which to build.
 order: 5
 tags: ai platform, llm, on-prem, data sovereignty, reference architecture, gateway, vllm, litellm, keycloak, rag, mcp, langfuse, gpu, build vs buy
-links: vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, ai-use-cases-interview, era-ai-platform, llm-serving-vllm, rag-and-agents, ai-governance, kubernetes, splunk-observability, enterprise-architecture, azure-architecture, linux-rhel, object-storage-s3
+links: single-sign-on-keycloak, vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, ai-use-cases-interview, era-ai-platform, llm-serving-vllm, rag-and-agents, ai-governance, kubernetes, splunk-observability, enterprise-architecture, azure-architecture, linux-rhel, object-storage-s3
 ---
 
 I design and run the proof of concept for an **on-premises AI platform**, with coding assistants for developers and chatbots for the business ([[era-ai-platform]]). This chapter explains such a platform in general terms. Numbers and configurations are examples, and not those of my employer.
@@ -18,6 +18,7 @@ I design and run the proof of concept for an **on-premises AI platform**, with c
 | 3 | [[ai-platform-kubernetes|Inference on Kubernetes]] | Slow starts, scaling, updates without spare GPUs |
 | 4 | [[rag-deep-dive|Answers from documents]] | Finding the right passage, permissions, testing |
 | 5 | [[ai-use-cases-interview|Use cases and interview]] | Choosing what to build, business case, questions |
+| 6 | [[single-sign-on-keycloak|Single sign-on with Keycloak]] | Tokens, groups, sessions, running it, four faults |
 
 ## Five layers
 

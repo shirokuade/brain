@@ -4,8 +4,10 @@ group: cloud
 summary: How retrieval grounds a language model in company documents, how agents use tools, what the Model Context Protocol standardises after its 2026 redesign, and how to choose the simplest design that works.
 order: 7
 tags: rag, retrieval augmented generation, embeddings, vector database, chunking, reranking, agents, langgraph, mcp, evaluation
-links: rag-deep-dive, ai-platform-architecture, llm-serving-vllm, ai-governance, era-ai-platform, multi-agent-systems
+links: langgraph-mcp-build, rag-deep-dive, ai-platform-architecture, llm-serving-vllm, ai-governance, era-ai-platform, multi-agent-systems
 ---
+
+*This page is the overview. Deep dives follow: [[rag-deep-dive|answers from documents]] and [[langgraph-mcp-build|build an agent with LangGraph and MCP]].*
 
 A language model knows what was in its training data. It does not know your maintenance manual, yesterday's ticket or who is allowed to read a contract. Three ideas close that gap: **retrieval** gives the model the right text, **tools** let it act, and a **protocol** connects both without a custom integration each time.
 
