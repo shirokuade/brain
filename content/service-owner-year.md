@@ -15,7 +15,7 @@ The example is an invented company with **60 meeting rooms in 11 offices**. I wa
 
 ```mermaid
 flowchart LR
-  A[January<br/>Know it] --> B[March<br/>Find who suffers] --> C[June<br/>Look ahead] --> D[September<br/>Pay for it] --> E[November<br/>End something] --> F[December<br/>Decide]
+  A[January<br/>Know] --> B[March<br/>Find] --> C[June<br/>Look] --> D[September<br/>Pay] --> E[November<br/>End] --> F[December<br/>Decide]
   F --> A
 ```
 
