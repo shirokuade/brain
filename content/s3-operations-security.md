@@ -7,7 +7,7 @@ tags: s3, object lock, worm, governance mode, compliance mode, legal hold, versi
 links: object-storage-s3, s3-internals, netbackup-backup, dr-patterns-ransomware, zero-trust-security, capacity-planning, netapp-operations, azure-architecture
 ---
 
-*Part 2 of the [[object-storage-s3|S3 chapter]]. Previous: [[s3-internals|how object storage works inside]].*
+*Part 2 of the [[object-storage-s3|S3 chapter]]. Previous: [[s3-internals|how object storage works inside]]. Next: [[s3-for-applications|building on it, moving it, and an attack]].*
 
 This page is typical practice for running S3 storage in an enterprise. The commands use the AWS CLI, which also works against on-premises systems when you add `--endpoint-url`.
 

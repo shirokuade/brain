@@ -4,7 +4,7 @@ group: infra
 summary: Chapter hub and quick recall. When object storage is the right answer, how S3 differs from block and file, what makes a backup copy immutable, and where the platform choices stand today.
 order: 7
 tags: s3, object storage, storagegrid, bucket, object lock, erasure coding, backup, immutable, data lake
-links: s3-internals, s3-operations-security, netapp-ontap, netbackup-backup, azure-architecture, ai-platform-architecture, bcp-dr-fundamentals
+links: s3-for-applications, s3-internals, s3-operations-security, netapp-ontap, netbackup-backup, azure-architecture, ai-platform-architecture, bcp-dr-fundamentals
 ---
 
 **S3 storage** is on my skill list, and it completes the set: block for databases, file for shares, object for everything that is written once and kept. The **S3 API** came from Amazon in 2006 and became the common language of storage products, backup software and AI tools.
@@ -15,6 +15,7 @@ links: s3-internals, s3-operations-security, netapp-ontap, netbackup-backup, azu
 |---|---|---|
 | 1 | [[s3-internals|How object storage works inside]] | The PUT path, multipart arithmetic, erasure coding across sites, StorageGRID policy, consistency |
 | 2 | [[s3-operations-security|Security, sizing and operations]] | Bucket policies, Object Lock, lifecycle rules, a worked sizing, a runbook, platform choice, interview answers |
+| 3 | [[s3-for-applications|Building on it and moving it]] | Direct uploads, small files, a broken client update, migrating 300 TB, the SSE-C attack |
 
 ## Three kinds of storage, three contracts
 

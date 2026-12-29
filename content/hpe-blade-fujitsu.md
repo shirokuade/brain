@@ -4,13 +4,13 @@ group: infra
 summary: Chapter hub and quick recall. The physical layer under a 1,200-VM platform, why an enclosure is one machine as far as failure is concerned, and what blade thinking still teaches in a cloud era.
 order: 5
 tags: hpe, bladesystem, c7000, virtual connect, onboard administrator, ilo, synergy, oneview, fujitsu, primergy, bx900, bx400, irmc, firmware, failure domain
-links: blade-design-operations, project-nonerp-platform, vmware-vsphere, oracle-sparc-solaris, sparc-m12-xscf, capacity-planning, procurement-vendor-management, san-fibre-channel
+links: blade-to-rack-refresh, blade-design-operations, project-nonerp-platform, vmware-vsphere, oracle-sparc-solaris, sparc-m12-xscf, capacity-planning, procurement-vendor-management, san-fibre-channel
 ---
 
 The [[project-nonerp-platform|non-ERP platform]] ran on **192 HPE blade servers** across two data centres, and I also worked with **Fujitsu modular servers**. If all 192 were half-height blades, they would fill exactly **twelve** c7000 enclosures. That is a useful way to see the platform: not 192 servers, but about a dozen shared chassis on which 1,200 virtual machines depended.
 
 ::: tip Go deeper
-[[blade-design-operations|Blade design and operations]] covers enclosure-aware cluster design with worked numbers, Virtual Connect in depth, the firmware runbook, failure cases and interview answers.
+[[blade-design-operations|Blade design and operations]] covers enclosure-aware cluster design with worked numbers, Virtual Connect in depth, the firmware runbook, failure cases and interview answers. [[blade-to-rack-refresh|Replacing 64 blades]] covers the end of support, sizing the new hosts, and emptying the enclosures.
 :::
 
 ## Inside a c7000 enclosure

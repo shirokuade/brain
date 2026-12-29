@@ -4,10 +4,10 @@ group: practice
 summary: What an architect really produces: decisions. How requirements become numbers, a worked comparison of two options, a complete decision record, roadmaps with states you can live in, and how to use TOGAF without drowning in it.
 order: 9
 tags: enterprise architecture, solution architecture, togaf, adm, archimate, adr, c4 model, roadmap, target state, principles, non-functional requirements
-links: architecture-worked-case, architecture-exercises, era-ai-platform, ai-platform-architecture, azure-architecture, project-erp-migration, service-ownership-lifecycle
+links: enterprise-architecture-first-year, architecture-worked-case, architecture-exercises, era-ai-platform, ai-platform-architecture, azure-architecture, project-erp-migration, service-ownership-lifecycle
 ---
 
-*This page is the overview. Two deep dives follow: [[architecture-worked-case|one case from wish to decision]] and [[architecture-exercises|five design exercises for an interview]].*
+*This page is the overview. Three deep dives follow: [[architecture-worked-case|one case from wish to decision]], [[architecture-exercises|five design exercises for an interview]] and [[enterprise-architecture-first-year|an enterprise architect's first year]].*
 
 Part of my work is **solution architecture** across applications, infrastructure, Azure and on-premises systems, including the reference architecture and early roadmap for the AI platform ([[era-ai-platform]]).
 

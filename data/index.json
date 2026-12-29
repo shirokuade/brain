@@ -690,8 +690,35 @@
     "refresh",
     "interview"
    ],
-   "words": 1579,
+   "words": 1589,
    "text": " Deep dive for the hpe blade fujitsu HPE and Fujitsu chapter . The numbers below are illustrative and the practice is typical for the industry. The one fixed point from my own work is the scale 192 blades in two data centres carrying about 1,200 virtual machines project nonerp platform . 1. Spread the cluster, then check the arithmetic Sixteen half height bays invite a tidy mistake one sixteen host cluster per enclosure. An enclosure rarely fails completely, but a midplane fault, a bad firmware push or a power mistake affects all of it. 16 host cluster placed over Hosts lost with one enclosure Capacity lost Can HA restart everything? 1 enclosure 16 100% No 2 enclosures 8 50% Only if the cluster never runs above 50% 4 enclosures 4 25% Yes, with 25% reserved 8 enclosures 2 12.5% Yes, close to ordinary N+2 Set the software to match the hardware. vSphere HA doesn't know what an enclosure is. With four hosts per enclosure in a sixteen host cluster, reserve 25% in admission control. The default of tolerating one host reserves 6.25%, which leaves most of the affected machines unable to restart after an enclosure loss. Then place the pairs. Two domain controllers, or two nodes of a SQL cluster, need rules that keep them in different enclosures , not merely on different hosts. Use host groups per enclosure and VM to host rules, because a plain anti affinity rule only separates hosts vsphere design operations . 2. Power read the redundancy mode, not the number of supplies A chassis with six supplies can be run in different modes Mode Survives Usable from six 2,650 W supplies N+1 One failed supply 5 × 2,650 = 13.3 kW N+N feeds A and B Loss of a whole power feed 3 × 2,650 = 7.95 kW Example sixteen blades drawing 350 W each need 5.6 kW. Allow about 1 kW for fans, interconnects and management and the total is 6.6 kW. That fits N+N with 17% to spare. Swap in faster processors that draw 450 W and the total becomes 8.2 kW, over the N+N limit . The enclosure still runs, but it has quietly lost its protection against a failed feed. Check this before every blade upgrade, and check the rack circuit and cooling at the same time. 3. Virtual Connect in depth Virtual Connect sits between the blades and the data centre switches. To the network it looks like a host with many addresses, not like another switch, so it takes no part in spanning tree. Profiles. Each profile assigns MAC addresses, WWNs and network connections to a bay . When a blade dies, you insert a spare, power it on, and it takes over the identity. SAN zoning, LUN masking and DHCP reservations stay valid. With boot from SAN the replacement even starts the same operating system. That turns a hardware failure into a twenty minute swap. FlexNICs. One physical port is presented as up to four adapters with adjustable bandwidth, so management, vMotion, storage and VM traffic each get their own. With converged modules, one of the four can carry Fibre Channel over Ethernet or iSCSI. The failure to design for is an uplink loss that the server can't see Without SmartLink the internal link stays up while traffic goes nowhere, and ESXi has no reason to fail over. With it, the module drops the server facing port when all its uplinks are gone, and NIC teaming reacts at once. Test it by pulling the uplinks, not by reading the configuration. 4. Firmware the real risk in a blade estate Everything in the enclosure has firmware, and the parts must agree Onboard Administrator, Virtual Connect, iLO, system ROM, network and storage adapters, and the drivers in ESXi. Most serious blade incidents are combinations nobody tested. Runbook typical practice 1. Pick a baseline. One vendor tested bundle for the whole estate HPE publishes the Service Pack for ProLiant . Check it against the VMware compatibility guide for the exact adapter and driver. 2. Read the order of upgrade in the release notes. Management layer, interconnects and servers have dependencies, and the order isn't the same for every release. 3. Prove "
+  },
+  {
+   "slug": "blade-to-rack-refresh",
+   "title": "Blade servers deep dive 2: replacing 64 blades, from the measurement to the empty rack",
+   "group": "infra",
+   "summary": "Support for the c7000 generation has run out. How to size the new hosts from measurements instead of from the old list, why memory and not the processor decides, what happens to the licences, the order in which you empty an enclosure, what to wipe at the end, and seven interview questions.",
+   "years": "",
+   "order": 5.06,
+   "tags": [
+    "blade",
+    "c7000",
+    "bl460c",
+    "end of support",
+    "hardware refresh",
+    "host sizing",
+    "consolidation",
+    "evc",
+    "vmotion",
+    "licensing cores",
+    "decommissioning",
+    "ilo security",
+    "rack servers",
+    "synergy",
+    "interview questions"
+   ],
+   "words": 2127,
+   "text": " Part 2 of the deep dive on hpe blade fujitsu HPE and Fujitsu servers . Previous blade design operations enclosure aware design, firmware and failures . I designed and built a platform on 192 HPE blades in two data centres project nonerp platform . Every such platform reaches the day when it has to go. This page describes that work for a smaller, invented estate 64 blades in four enclosures with 480 virtual machines . The method is typical practice. 1. The date has passed According to a maintenance company's overview https //www.hardwarewartung.com/en/hpe bladesystem c7000 and c7000 platinum eol and eosl/ , HPE's support for the c7000 enclosure ended on 15 November 2026 . The same date is given for the last blade generation, BL460c Gen10 https //www.hardwarewartung.com/en/hpe proliant bl460c gen10 eol and eosl/ . The source sells maintenance itself, so check the date for your serial numbers with HPE. Nothing stops on that day. But from then on the manufacturer no longer supplies firmware, and that matters more than the spare parts. A power supply can be bought used. A correction for a security hole in the management processor can't. So there are two questions, and they shouldn't be mixed How do we get through the next 12 months? Spare parts in your own cupboard, maintenance by a third party, management network closed off. What comes afterwards? That's the rest of this page. 2. Measure, don't copy The most common mistake is a list with two columns old server, new server. 64 blades become 64 new servers, and you pay for a size that was guessed eight years ago. Measure for at least one month, including a month end Installed today Really used at the peak Processor 64 × 24 cores × 2.6 GHz = 3,994 GHz 28% → 1,118 GHz Memory 64 × 256 GB = 16 TB 9.2 TB Virtual machines 480 7.5 per blade With 30% growth over five years 1,453 GHz and 12.0 TB. A new host in our example has 2 × 32 cores at 2.7 GHz 173 GHz and 1 TB of memory. It should be filled to at most 60% for the processor and 75% for memory Memory decides , as it usually does with virtual machines. That's a useful insight, because you can change it. With 1.5 TB per host, memory would only need 11 hosts, and then the processor would decide with 15. The best configuration is the one where both limits lie close together. Everything beyond it is money for something that you can't use. The calculation in GHz is careful. A modern core does more per cycle than one from 2017. Take this as an additional reserve and not as a reason to buy less, unless you've measured it. remember Two limits, one winner Calculate the number of hosts twice , by processor and by memory. The larger number wins. Then change the configuration until the two are close. 3. What gets better, and what gets worse 64 blades 18 rack servers Machines lost if one host fails 7 or 8 about 27 Lost if one enclosure fails a quarter of everything There's no enclosure any more Electricity at high load assumed 4 × 6.6 = 26 kW 18 × 0.8 = 14 kW Network cables About 32 18 × 4 = 72 Cores to be licensed for vSphere 64 × 2 × 16 = 2,048 18 × 64 = 1,152 Two lines deserve a second look. The licences. The old processors have 12 cores, but at least 16 per processor have to be paid for vmware broadcom changes . So you've been paying for 512 cores that don't exist. The new estate needs 44% fewer. In many calculations, this alone pays a good part of the hardware. For Oracle and SQL Server, calculate separately, with their own rules oracle licensing , sql server . The failure. When a host fails, 27 machines restart instead of eight. That isn't dangerous, but it's more noticeable. So check how long the restart of 27 machines at the same time takes, and that pairs never sit on the same host vsphere design operations . Rack, or the next blade system? Choose rack servers if… Choose a composable system such as Synergy if… About 20 hosts are enough You continue to need 100 or more You want several manufacturers in the tender The team already works with p"
   },
   {
    "slug": "capacity-forecast-practice",
@@ -1317,6 +1344,32 @@
    "text": " A deep dive that continues oracle supercluster Oracle SuperCluster and exadata smart scan storage that answers questions . I have worked with Oracle SuperCluster. What's inside the cabinet and why it is fast is explained in the two pages above. This one is about the years after the installation patching, growing old, saying goodbye. The figures are invented and the procedure is typical practice. For a real machine, the current notes from Oracle's support are what counts. 1. One cabinet, one calendar With ordinary servers you patch the storage in March and the database in May. In an engineered system the parts have been tested together , and so they're updated together. Oracle delivers this as a Quarterly Full Stack Download Patch storage servers, network switches, operating system, database software, in one matching set. That's a gift, because nobody has to test combinations. And it's a duty, because leaving out one part takes you to a combination that nobody has tested. The question isn't \"do we install the patch?\", it's \" can our organisation provide the evenings? \" The arithmetic of a weekend A cabinet with six storage servers, two network switches and two database domains, one per server Step Per part Number Rolling All at once, with an outage Storage servers 2 h 6 12 h 2.5 h Switches 1 h 2 2 h 2 h Operating system in the domains 2 h 2 4 h 2 h Database software 1.5 h 2 3 h 1.5 h Checks before and after 3 h 3 h Total 24 h 11 h Rolling means one part after another, while the users work. It sounds like the obvious choice. But it takes twice as long, and during this time the system has less protection and less power . So the choice is a real one Rolling, over several quiet evenings, if the business can't accept an outage. With an outage, if there's a real maintenance window. It's shorter, simpler, and there are fewer states in between. Whatever you choose test system first, two weeks of waiting, then the recovery site, then production. If the recovery site is patched first, you also have a place to go if the evening goes wrong. 2. Before you switch off a storage server Data are stored twice or three times, on different storage servers. ASM, the database's own storage manager, takes care of this. While one server is being patched, its copies are missing The system answers the second question itself. On the storage server Yes in the last column means the others hold a copy. If one line says something else, the evening is over for now. The dangerous mistake is impatience. The first server is back, all lights are green, so on with the second. But the copies on the first are still being brought up to date. If the second goes now, there are blocks with no current copy, and databases stop. The arrow \"no, wait\" in the picture is the most important one. And two copies or three? With two, a single disk failure during patching can be enough for a loss, because the other copy is the one being patched. With three, there's always one left. That costs a third of the usable space. For the database with the invoices, it's usually worth it. For the test system it isn't. remember Wait for the copies, not for the lamp A server that's running again isn't yet a server that's complete again. Ask for the state of the copies, then go on. 3. What \"end of support\" really means Sales of the last generation, M8, ended in June 2019, and premier support after five years, in June 2024, according to an Oracle ACE's account https //ermanarslan.blogspot.com/2024/03/oracle supercluster m8 end of life eol.html . The machine doesn't know about this. It runs on the next morning as before. What changes is what happens on a bad day Subject Before Afterwards Broken disk New one within hours It may have to come from another region Security hole Patch in the quarterly set No guarantee New database version Tested and released Perhaps never for this platform Unknown fault Development helps Known solutions only Auditor No question \"Show us your risk decision\" Three ways t"
   },
   {
+   "slug": "enterprise-architecture-first-year",
+   "title": "Architecture deep dive 3: an enterprise architect's first year",
+   "group": "practice",
+   "summary": "214 applications, no list and a budget round in September. An inventory people don't refuse, a map of what the company can do, deciding what to keep and what to stop, the saving that only comes when something is switched off, principles with teeth, exceptions with an end date, what research really shows, and seven interview questions.",
+   "years": "",
+   "order": 9.3,
+   "tags": [
+    "enterprise architecture",
+    "application portfolio",
+    "capability map",
+    "time model",
+    "rationalisation",
+    "principles",
+    "exceptions",
+    "architecture board",
+    "governance",
+    "togaf",
+    "kotusev",
+    "target architecture",
+    "evidence",
+    "interview questions"
+   ],
+   "words": 2111,
+   "text": " Part 3 of the deep dive on enterprise architecture enterprise and solution architecture . Previous architecture exercises five design exercises . The first two parts design one solution. An enterprise architect asks the question above it do we need it at all, and what can we stop in return? Solution architecture and an early roadmap for the AI platform are part of my work era ai platform . The company in this chapter is invented, and the method is typical practice, compared with research. The case 3,000 employees, probably 200 applications. Nobody knows exactly. In September, the budget for the next year is decided. 1. What research really shows It's worth being modest first. Gong and Janssen 2019 https //repository.tudelft.nl/file/File d1f73747 bb6c 4c29 818f d2e3131d6031 looked at the literature on the value of enterprise architecture. Of about 47 articles that discussed its value, only 18 supported their claims with evidence. They name five myths. Two of them should hang in every architect's office Introducing architecture creates value. No. Value comes when somebody uses it for a decision. Only the target picture counts. No. Today's state decides which steps are possible. Kotusev 2019 https //aisel.aisnet.org/jit/vol34/iss2/1 examined which documents were actually used in 27 organisations. He found 24 kinds that proved useful, and concluded that the usual picture of \"four layers, current state, target state, roadmap\" doesn't describe well what happens in practice. What does that mean for the first year? Don't begin with a framework. Begin with a decision that's coming anyway , and deliver what helps with it. Here it's the budget in September. 2. An inventory that people don't refuse The classic mistake is a table with 60 columns, sent by email to all departments. After three months, 30% are filled in, and the figures are from the previous year. Better eight fields , and you fill in the first draft yourself. Field Where does it come from? Name, and one sentence about what it does Invoices, sign in system, installed software Owner in the business Ask. If nobody is found, that's a result too Number of people who signed in last month Sign in system Cost per year Accounts department Which ability does it serve? Your draft, section 3 Where does it run, who supports it? IT How critical is it? From the recovery plan bia dr strategy End date of contract or support Purchasing Then go to each department with their page, 30 minutes \"This is what I found. What's wrong?\" People like to correct mistakes. They don't like filling in empty tables. The result in our case 214 applications . For 31 there's no owner. 22 had no sign in at all last month. These two numbers alone justify the first eight weeks. 3. A map of what the company can do A list of 214 lines can't be discussed with a management board. A page with 25 boxes can. The boxes are abilities capabilities things that a company must be able to do, no matter who does it and with which system. \"Pay suppliers\" is an ability. \"SAP\" isn't one, and neither is \"Finance department\". Now you see two things that were invisible in the list \"Store and find\" is served four times , and \"Spare parts\" not at all . This is the moment when the discussion moves from \"which tool is better?\" to \"why do we pay for the same ability four times?\" Colour the map with only one question at a time cost, or risk, or end of support. A map with five colours for five subjects explains none. 4. Four drawers For each application, you ask two questions. Does it fit the business? Is it technically healthy? A widely used method calls the answers TIME https //www.leanix.net/en/wiki/ea/gartner time model Technically healthy Technically weak Fits the business well Invest 48 Migrate 37 Fits badly Tolerate 85 Eliminate 44 The numbers add up to our 214. Invest extend it, and offer it to others. Migrate the content is right, the foundation isn't. Renew it. Tolerate it works, it disturbs nobody. Leave it alone, and don't put an"
+  },
+  {
    "slug": "enterprise-architecture",
    "title": "Enterprise and solution architecture",
    "group": "practice",
@@ -1336,8 +1389,8 @@
     "principles",
     "non-functional requirements"
    ],
-   "words": 953,
-   "text": " This page is the overview. Two deep dives follow architecture worked case one case from wish to decision and architecture exercises five design exercises for an interview . Part of my work is solution architecture across applications, infrastructure, Azure and on premises systems, including the reference architecture and early roadmap for the AI platform era ai platform . People expect architects to draw. Drawing is the visible part. The product is a set of decisions that are expensive to reverse, made on time, with reasons that survive the meeting . Two jobs with similar names Solution architect Enterprise architect Question How do we build this well? What should we build, share and stop? Horizon Months Years Success looks like It works in production Five projects reuse one identity service Typical failure A beautiful solution to one problem, the fifth of its kind Principles nobody has read Turn adjectives into numbers \"Fast, secure and highly available\" can't be designed, and nobody will disagree with it either. Ask until it hurts They say You ask It becomes \"Always available\" What happens if it's down for an hour on a Tuesday? 99.5% in office hours, recovery in 4 hours \"Fast\" Which screen, how many people, when? 95% of searches under 2 s with 300 users \"No data loss\" Could you re enter ten minutes of work? At most 5 minutes lost \"Secure\" Who must not see what? Suppliers see only their own invoices The cost sits in these answers. Going from 99.5% to 99.95% may double the price, and the business often chooses differently once it sees both numbers side by side. Compare options, honestly Illustrative. Internal document search with a language model Criterion Weight External service Own servers Data stays in house 5 2 5 Time to first users 3 5 2 Cost in year one 2 4 2 Skills we have 3 4 3 Freedom to change model 2 2 4 Weighted total 49 52 A difference of three points is not a result . It says that the options are close, and that the weight on data decides. Change that weight from 5 to 4 and the external option draws level. So show the sensitivity, not only the winner. And if one criterion is a legal requirement, it isn't a weight at all. It is a gate, and an option that fails it leaves the table. Write the decision down One page, stored next to the code, in the format Michael Nygard proposed in 2011 https //www.cognitect.com/blog/2011/11/15/documenting architecture decisions . Two lines are often forgotten and matter most what was rejected , and the consequences you don't like . In two years someone will ask why. This page answers, even if you have left. Roadmaps only states you can live in Few roadmaps reach the end. Priorities change after two years, always. So design every step as a place where you could stop and still be better off. A roadmap that pays only at the last step is a bet, and should be presented as one. TOGAF without drowning The TOGAF method moves from vision through business, data, application and technology to migration planning and governance, with requirements in the centre. As a checklist it is excellent, because it stops you from starting with servers. As a process followed literally, it produces documents. Take three things from it the four domains, the gap between today and target, and the idea that architecture needs a way to handle change. My own path ran through the domains backwards, from technology to business. That has a use it trains you to ask whether a target picture can be built, powered, licensed and operated. For drawings, the C4 model https //c4model.com/ solves the commonest problem, mixing levels. Context for managers, containers for teams, components for developers. One diagram, one level, one audience. remember Number, option, decision, state Make it a number . Compare two options . Record the decision . Move through states you could live in. References Nygard, M. 2011 . Documenting Architecture Decisions cognitect.com https //www.cognitect.com/blog/2011/11/15/documenting architecture de"
+   "words": 958,
+   "text": " This page is the overview. Three deep dives follow architecture worked case one case from wish to decision , architecture exercises five design exercises for an interview and enterprise architecture first year an enterprise architect's first year . Part of my work is solution architecture across applications, infrastructure, Azure and on premises systems, including the reference architecture and early roadmap for the AI platform era ai platform . People expect architects to draw. Drawing is the visible part. The product is a set of decisions that are expensive to reverse, made on time, with reasons that survive the meeting . Two jobs with similar names Solution architect Enterprise architect Question How do we build this well? What should we build, share and stop? Horizon Months Years Success looks like It works in production Five projects reuse one identity service Typical failure A beautiful solution to one problem, the fifth of its kind Principles nobody has read Turn adjectives into numbers \"Fast, secure and highly available\" can't be designed, and nobody will disagree with it either. Ask until it hurts They say You ask It becomes \"Always available\" What happens if it's down for an hour on a Tuesday? 99.5% in office hours, recovery in 4 hours \"Fast\" Which screen, how many people, when? 95% of searches under 2 s with 300 users \"No data loss\" Could you re enter ten minutes of work? At most 5 minutes lost \"Secure\" Who must not see what? Suppliers see only their own invoices The cost sits in these answers. Going from 99.5% to 99.95% may double the price, and the business often chooses differently once it sees both numbers side by side. Compare options, honestly Illustrative. Internal document search with a language model Criterion Weight External service Own servers Data stays in house 5 2 5 Time to first users 3 5 2 Cost in year one 2 4 2 Skills we have 3 4 3 Freedom to change model 2 2 4 Weighted total 49 52 A difference of three points is not a result . It says that the options are close, and that the weight on data decides. Change that weight from 5 to 4 and the external option draws level. So show the sensitivity, not only the winner. And if one criterion is a legal requirement, it isn't a weight at all. It is a gate, and an option that fails it leaves the table. Write the decision down One page, stored next to the code, in the format Michael Nygard proposed in 2011 https //www.cognitect.com/blog/2011/11/15/documenting architecture decisions . Two lines are often forgotten and matter most what was rejected , and the consequences you don't like . In two years someone will ask why. This page answers, even if you have left. Roadmaps only states you can live in Few roadmaps reach the end. Priorities change after two years, always. So design every step as a place where you could stop and still be better off. A roadmap that pays only at the last step is a bet, and should be presented as one. TOGAF without drowning The TOGAF method moves from vision through business, data, application and technology to migration planning and governance, with requirements in the centre. As a checklist it is excellent, because it stops you from starting with servers. As a process followed literally, it produces documents. Take three things from it the four domains, the gap between today and target, and the idea that architecture needs a way to handle change. My own path ran through the domains backwards, from technology to business. That has a use it trains you to ask whether a target picture can be built, powered, licensed and operated. For drawings, the C4 model https //c4model.com/ solves the commonest problem, mixing levels. Context for managers, containers for teams, components for developers. One diagram, one level, one audience. remember Number, option, decision, state Make it a number . Compare two options . Record the decision . Move through states you could live in. References Nygard, M. 2011 . Documenting Architecture Decisions cognite"
   },
   {
    "slug": "era-ai-platform",
@@ -1591,8 +1644,8 @@
     "firmware",
     "failure domain"
    ],
-   "words": 745,
-   "text": " The project nonerp platform non ERP platform ran on 192 HPE blade servers across two data centres, and I also worked with Fujitsu modular servers . If all 192 were half height blades, they would fill exactly twelve c7000 enclosures. That is a useful way to see the platform not 192 servers, but about a dozen shared chassis on which 1,200 virtual machines depended. tip Go deeper blade design operations Blade design and operations covers enclosure aware cluster design with worked numbers, Virtual Connect in depth, the firmware runbook, failure cases and interview answers. Inside a c7000 enclosure Part What it does What to ask in a design review Blade Processors, memory, small local disk, mezzanine adapters Which mezzanine slot maps to which interconnect bay? Interconnect bays Switches, pass through or Virtual Connect modules Are they in redundant pairs, with separate uplinks? Virtual Connect Gives each bay a server profile with its network identity Who owns it, the server team or the network team? Onboard Administrator OA Manages the enclosure power, cooling, inventory, access to each blade's iLO Is there a second one? It is an option, not standard iLO Remote console and power for one server Is it on an isolated management network? Fujitsu's equivalent HPE Fujitsu PRIMERGY Large chassis c7000, 16 half height blades BX900 , 18 server blades Small chassis c3000, 8 half height blades BX400 , 8 server or storage blades Enclosure management Onboard Administrator Management blade MMB Server management iLO iRMC Virtual network identity Virtual Connect ServerView Virtual IO Manager Fleet software OneView ServerView, later Infrastructure Manager The ideas transfer almost one to one, which is the practical value of having used both. Fujitsu also designed the processor in the SPARC M12 , so one vendor name covers two very different worlds in my career sparc m12 xscf . That UNIX line has an end date Fujitsu announced in 2022 that it would stop selling UNIX servers in 2029 and end support in 2034 TechRadar https //www.techradar.com/news/fujitsu is ending its mainframe and unix services . Why blades won, and why many moved on Blades solved the problems of their time hundreds of cables, scarce rack space, and servers that took a week to connect. Their price was a shared fate and a vendor lock on every module in the chassis. Two things changed. Rack servers became dense enough that a few large hosts replaced a chassis, and 25/100 GbE reduced cabling to two or four links per server. HPE's follow on is Synergy , whose 12000 frame takes up to 12 half height or 6 full height compute modules specifications https //www.hpe.com/us/en/collaterals/collateral.c04815113.html and is driven by templates through OneView. GPU servers, with their power and cooling needs, have pushed new builds back to rack form. remember Dense, shared, profiled Dense saves space. Shared means one failure domain. Profiled means the identity belongs to the slot, not to the metal. gap Interview the copy of me Which Fujitsu models did I run, for which workloads? PRIMERGY BX/CX, or the SPARC M12 that Fujitsu builds? One hardware incident firmware bug, Virtual Connect issue, failed midplane? and the lesson. References HPE, BladeSystem c7000 Enclosure QuickSpecs copy hosted by a reseller andovercg.com https //andovercg.com/datasheets/hpe BladeSystem c7000 Enclosure c04128339.pdf HPE, Synergy 12000 Frame QuickSpecs hpe.com https //www.hpe.com/us/en/collaterals/collateral.c04815113.html Fujitsu, PRIMERGY BX2580 M2 system configurator blades per BX900 and BX400 chassis sp.ts.fujitsu.com https //sp.ts.fujitsu.com/dmsp/Publications/public/cnfgBX2580M2.pdf Fujitsu 2010 , PRIMERGY BX400 Opens Up Blade Computing fujitsu.com https //www.fujitsu.com/lu/about/resources/news/press releases/2010/Fujitsu s PRIMERGY BX400 Opens Up Blade Computing for.html "
+   "words": 761,
+   "text": " The project nonerp platform non ERP platform ran on 192 HPE blade servers across two data centres, and I also worked with Fujitsu modular servers . If all 192 were half height blades, they would fill exactly twelve c7000 enclosures. That is a useful way to see the platform not 192 servers, but about a dozen shared chassis on which 1,200 virtual machines depended. tip Go deeper blade design operations Blade design and operations covers enclosure aware cluster design with worked numbers, Virtual Connect in depth, the firmware runbook, failure cases and interview answers. blade to rack refresh Replacing 64 blades covers the end of support, sizing the new hosts, and emptying the enclosures. Inside a c7000 enclosure Part What it does What to ask in a design review Blade Processors, memory, small local disk, mezzanine adapters Which mezzanine slot maps to which interconnect bay? Interconnect bays Switches, pass through or Virtual Connect modules Are they in redundant pairs, with separate uplinks? Virtual Connect Gives each bay a server profile with its network identity Who owns it, the server team or the network team? Onboard Administrator OA Manages the enclosure power, cooling, inventory, access to each blade's iLO Is there a second one? It is an option, not standard iLO Remote console and power for one server Is it on an isolated management network? Fujitsu's equivalent HPE Fujitsu PRIMERGY Large chassis c7000, 16 half height blades BX900 , 18 server blades Small chassis c3000, 8 half height blades BX400 , 8 server or storage blades Enclosure management Onboard Administrator Management blade MMB Server management iLO iRMC Virtual network identity Virtual Connect ServerView Virtual IO Manager Fleet software OneView ServerView, later Infrastructure Manager The ideas transfer almost one to one, which is the practical value of having used both. Fujitsu also designed the processor in the SPARC M12 , so one vendor name covers two very different worlds in my career sparc m12 xscf . That UNIX line has an end date Fujitsu announced in 2022 that it would stop selling UNIX servers in 2029 and end support in 2034 TechRadar https //www.techradar.com/news/fujitsu is ending its mainframe and unix services . Why blades won, and why many moved on Blades solved the problems of their time hundreds of cables, scarce rack space, and servers that took a week to connect. Their price was a shared fate and a vendor lock on every module in the chassis. Two things changed. Rack servers became dense enough that a few large hosts replaced a chassis, and 25/100 GbE reduced cabling to two or four links per server. HPE's follow on is Synergy , whose 12000 frame takes up to 12 half height or 6 full height compute modules specifications https //www.hpe.com/us/en/collaterals/collateral.c04815113.html and is driven by templates through OneView. GPU servers, with their power and cooling needs, have pushed new builds back to rack form. remember Dense, shared, profiled Dense saves space. Shared means one failure domain. Profiled means the identity belongs to the slot, not to the metal. gap Interview the copy of me Which Fujitsu models did I run, for which workloads? PRIMERGY BX/CX, or the SPARC M12 that Fujitsu builds? One hardware incident firmware bug, Virtual Connect issue, failed midplane? and the lesson. References HPE, BladeSystem c7000 Enclosure QuickSpecs copy hosted by a reseller andovercg.com https //andovercg.com/datasheets/hpe BladeSystem c7000 Enclosure c04128339.pdf HPE, Synergy 12000 Frame QuickSpecs hpe.com https //www.hpe.com/us/en/collaterals/collateral.c04815113.html Fujitsu, PRIMERGY BX2580 M2 system configurator blades per BX900 and BX400 chassis sp.ts.fujitsu.com https //sp.ts.fujitsu.com/dmsp/Publications/public/cnfgBX2580M2.pdf Fujitsu 2010 , PRIMERGY BX400 Opens Up Blade Computing fujitsu.com https //www.fujitsu.com/lu/about/resources/news/press releases/2010/Fujitsu s PRIMERGY BX400 Opens Up Blade Computing for.html "
   },
   {
    "slug": "infrastructure-business-case",
@@ -2392,8 +2445,8 @@
     "immutable",
     "data lake"
    ],
-   "words": 579,
-   "text": " S3 storage is on my skill list, and it completes the set block for databases, file for shares, object for everything that is written once and kept. The S3 API came from Amazon in 2006 and became the common language of storage products, backup software and AI tools. This chapter Part Page What you get 1 s3 internals How object storage works inside The PUT path, multipart arithmetic, erasure coding across sites, StorageGRID policy, consistency 2 s3 operations security Security, sizing and operations Bucket policies, Object Lock, lifecycle rules, a worked sizing, a runbook, platform choice, interview answers Three kinds of storage, three contracts Block File Object You ask for \"Sector 8,192 of this disk\" \"Bytes 0–4095 of this file\" \"The whole thing called backups/db1.bak \" Protocol FC, iSCSI, NVMe NFS, SMB HTTPS Change in place? Yes Yes No, write a new object Strength Lowest latency Easy sharing Scale, metadata, built in retention Typical use Databases, VM disks Home folders, team shares Backups, archives, media, data lakes, AI datasets The deciding question does the application change small pieces of data in place? If yes, use block or file. If it writes something once and reads it whole, objects are simpler and usually cheaper. Four ideas that carry most conversations 1. Durability is designed, not bought. Copies or erasure coded fragments must sit in separate failure domains. Erasure coding 6+3 over three sites uses 1.5× the space and survives a lost site; three full copies use 3×. 2. Immutability has two strengths. Object Lock in governance mode stops accidents. In compliance mode it stops everyone, including an administrator whose account was stolen. 3. Versioning changes what delete means. A plain delete hides the object and keeps the data. That saves you after a mistake and fills the system if nobody expires old versions. 4. Recovery time is a network calculation. Capacity is cheap, and pulling 200 TB back over a 10 Gb/s link still takes days. remember Write once, read whole If you would edit it, don't put it in a bucket. If you would file it, do. The immutable \"1\" in the 3 2 1 1 0 backup rule usually lives here netbackup backup . gap Interview the copy of me Where did I use S3 storage as a NetBackup target, for application data, or in the AI platform? Which product StorageGRID, MinIO, cloud ? References AWS, Amazon S3 User Guide docs.aws.amazon.com https //docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html AWS 2020 , Amazon S3 now delivers strong read after write consistency aws.amazon.com https //aws.amazon.com/about aws/whats new/2020/12/amazon s3 now delivers strong read after write consistency automatically for all applications/ NetApp, StorageGRID primer information lifecycle management docs.netapp.com https //docs.netapp.com/us en/storagegrid 120/primer/using information lifecycle management.html "
+   "words": 604,
+   "text": " S3 storage is on my skill list, and it completes the set block for databases, file for shares, object for everything that is written once and kept. The S3 API came from Amazon in 2006 and became the common language of storage products, backup software and AI tools. This chapter Part Page What you get 1 s3 internals How object storage works inside The PUT path, multipart arithmetic, erasure coding across sites, StorageGRID policy, consistency 2 s3 operations security Security, sizing and operations Bucket policies, Object Lock, lifecycle rules, a worked sizing, a runbook, platform choice, interview answers 3 s3 for applications Building on it and moving it Direct uploads, small files, a broken client update, migrating 300 TB, the SSE C attack Three kinds of storage, three contracts Block File Object You ask for \"Sector 8,192 of this disk\" \"Bytes 0–4095 of this file\" \"The whole thing called backups/db1.bak \" Protocol FC, iSCSI, NVMe NFS, SMB HTTPS Change in place? Yes Yes No, write a new object Strength Lowest latency Easy sharing Scale, metadata, built in retention Typical use Databases, VM disks Home folders, team shares Backups, archives, media, data lakes, AI datasets The deciding question does the application change small pieces of data in place? If yes, use block or file. If it writes something once and reads it whole, objects are simpler and usually cheaper. Four ideas that carry most conversations 1. Durability is designed, not bought. Copies or erasure coded fragments must sit in separate failure domains. Erasure coding 6+3 over three sites uses 1.5× the space and survives a lost site; three full copies use 3×. 2. Immutability has two strengths. Object Lock in governance mode stops accidents. In compliance mode it stops everyone, including an administrator whose account was stolen. 3. Versioning changes what delete means. A plain delete hides the object and keeps the data. That saves you after a mistake and fills the system if nobody expires old versions. 4. Recovery time is a network calculation. Capacity is cheap, and pulling 200 TB back over a 10 Gb/s link still takes days. remember Write once, read whole If you would edit it, don't put it in a bucket. If you would file it, do. The immutable \"1\" in the 3 2 1 1 0 backup rule usually lives here netbackup backup . gap Interview the copy of me Where did I use S3 storage as a NetBackup target, for application data, or in the AI platform? Which product StorageGRID, MinIO, cloud ? References AWS, Amazon S3 User Guide docs.aws.amazon.com https //docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html AWS 2020 , Amazon S3 now delivers strong read after write consistency aws.amazon.com https //aws.amazon.com/about aws/whats new/2020/12/amazon s3 now delivers strong read after write consistency automatically for all applications/ NetApp, StorageGRID primer information lifecycle management docs.netapp.com https //docs.netapp.com/us en/storagegrid 120/primer/using information lifecycle management.html "
   },
   {
    "slug": "observability-opentelemetry",
@@ -3151,6 +3204,34 @@
    "text": " This page is the overview. A deep dive follows risk in numbers how much reserve is enough, and who may say yes . A risk register that nobody opens between steering meetings is a list of worries. A useful one changes decisions it moves money, dates and people before something happens. I managed large infrastructure projects, including the $13.6M multi vendor ERP data center migration project erp migration , and reported progress and risks to management. The examples and numbers below are invented for teaching. They are not from that project's register. gap Interview the copy of me What were the top three risks on the ERP migration, and which one actually happened? How was it handled? This is a ready made STAR story for story bank. Write the risk so that someone can act \"Hardware delay\" is a topic, not a risk. Use three parts because of a cause, something may happen , which would lead to an effect. Because the storage array has one factory source, delivery may slip by four weeks, which would push the cutover past the only long weekend this quarter. Now each part offers a handle. You can work on the cause order earlier , on the event a loan array or on the effect a second cutover date . Word Meaning Example Risk May happen Delivery may slip Issue Has happened The array is held in customs Assumption Treated as true without proof The new network link will be ready in week 10 Constraint A fixed limit Cutover is only possible on a long weekend Assumptions deserve more attention than they get. Each one is a risk that has not been written down yet, so give each an owner and a date by which it must be proven. The loop The arrow to the plan is the test of the whole process. If the register has never changed the schedule or the budget, it is decoration. To find risks, ask four questions of every part of the plan. What must be true for this to work? What depends on one person, one supplier or one link? What have we never done before? How did similar projects fail? A pre mortem works well tell the team that the cutover has failed, and ask each person to write down why. Put money on it A 5 × 5 grid sorts risks for discussion, but it cannot tell you how much reserve to hold. For the large ones, use expected monetary value probability × impact. Risk Probability Impact Expected value Storage delivery slips 30% $200,000 $60,000 Data copy takes longer than planned 40% $150,000 $60,000 Key supplier engineer leaves 20% $100,000 $20,000 Opportunity old hardware is sold 10% −$50,000 −$5,000 Total $135,000 That supports a contingency reserve of about $135,000. It is an average across many projects, not a safe amount for this one if the first two both happen, the cost is $350,000. State this openly when you ask for the money. The management reserve is separate. It covers what nobody foresaw, and management releases it, not the project manager. Why plans are too optimistic Flyvbjerg and Budzier studied 1,471 IT projects in 2011. The average cost overrun was 27%, which sounds manageable. But about one in six overran by 200% on average, with schedules almost 70% late. A larger study of 5,392 projects in 2022 found that overruns follow a power law small ones are common, and extreme ones are far more frequent than a bell curve predicts. The authors link this to dependencies between components, where one failure sets off the next. Two practical consequences follow. Compare your estimate with what similar projects really cost, not only with your own bottom up plan. And spend your effort on cutting dependencies, because the extreme cases come from chains. Choose a response Response Meaning Infrastructure example Avoid Change the plan so that it cannot happen Migrate first, upgrade the version later Transfer Move the cost to someone else Penalty clause, insurance Mitigate Lower the probability or the impact Measure the real copy speed in a rehearsal Accept Live with it, with or without a reserve A two hour reporting delay Escalate Above the project's authority"
   },
   {
+   "slug": "s3-for-applications",
+   "title": "S3 deep dive 3: building on it, moving it, and an attack without malware",
+   "group": "infra",
+   "summary": "Object storage from the application's side. Uploads that don't pass your server, what happens when the database and the bucket disagree, twenty million small files, the client update that stopped every upload, moving 300 TB to another platform, the attackers who used S3's own encryption, and seven interview questions.",
+   "years": "",
+   "order": 7.3,
+   "tags": [
+    "s3",
+    "object storage",
+    "presigned url",
+    "boto3",
+    "small files",
+    "checksum",
+    "crc32",
+    "s3 compatible",
+    "migration",
+    "etag",
+    "sse-c",
+    "codefinger",
+    "ransomware",
+    "orphan objects",
+    "minio",
+    "interview questions"
+   ],
+   "words": 2213,
+   "text": " Part 3 of the object storage s3 S3 chapter . Previous s3 operations security security, immutability, sizing and operations . The first two parts look at storage from inside and from the operator's side. This one looks from the application what does a team need to know that wants to store documents in it? The cases and figures are invented, the attack in section 6 is real. 1. Don't carry the file yourself A portal takes in documents of up to 200 MB. The obvious way browser → application → S3. Each file goes through your server and uses its memory, its network and a connection for minutes. Twenty slow users at the same time can occupy the whole application. The better way the application only checks whether someone may upload, and then hands out a ticket. Such a presigned URL is a key. Whoever has the address has the right , without signing in. So it's valid for a short time, for exactly one object, and it doesn't belong in a log file. Three details that show up in the first week The file name comes from the user and may contain anything, including ../ or the name of a colleague. Save it in the database and give the object its own random name. Trust nothing that comes from the browser. After the upload, ask S3 for the size, check the content for malware, and only then move it from incoming/ to accepted/ . The address contains the host name. If the application talks to S3 through an internal name, the browser outside can't use the link. 2. Two memories that can disagree The file lies in S3, and the row about it is in the database. No transaction covers both. If something fails between the two steps, they disagree. You can't prevent that, but you can choose which disagreement you get Order If it fails in between How bad First the row, then the file The user sees a document that can't be opened Bad. Visible, looks like data loss First the file, then the row A file that nobody knows Harmless. Costs a little space So write the file first, then the row. When deleting, do it the other way round first the row, then the file. The orphans are collected once a week by a small job list all objects, compare with the database, and delete what's older than two days and unknown. The two days are important. Without them, the job deletes files that are being uploaded at this moment. And the backup? If you restore the database to yesterday 18 00, but the bucket stays as of today, there are rows for files that have been deleted meanwhile. Versioning in the bucket solves it, if old versions are kept at least as long as the database backups. remember File first when writing, row first when deleting An unknown file is rubbish that can be collected. A row without a file is a complaint. Choose the order that produces rubbish. 3. Twenty million small files A system stores each scanned page as its own object 20 million, 40 KB on average. Together only 800 GB, so nobody expects a problem. Then someone wants to read all of them for an analysis With small objects, the request costs more than the data. That's true for time, and in the cloud also for money, because each request is charged. The storage itself also works less efficiently, because each object needs its own administration s3 internals . Three ways out, depending on use 1. Pack them if they're read together one archive per day, plus an index in the database which file, which position, how long . S3 can read a range out of an object. 2. Parallelise if they have to stay single, with a limit. 64 at a time, not 5,000, or the answer is 503 SlowDown . 3. Think again. Values of 2 KB are at home in a database. 4. The Tuesday when all uploads failed A team rebuilds its container. The code is unchanged. After the release, every upload to its own S3 storage fails with error 400. In the test, which uses a real AWS bucket, everything works. What happened? The container installs \"the newest\" version of the AWS library. Since the beginning of 2025 https //docs.aws.amazon.com/sdkref/latest/guide/feature datainteg"
+  },
+  {
    "slug": "s3-internals",
    "title": "S3 deep dive 1: how object storage works inside",
    "group": "infra",
@@ -3205,8 +3286,8 @@
     "troubleshooting",
     "interview"
    ],
-   "words": 1587,
-   "text": " Part 2 of the object storage s3 S3 chapter . Previous s3 internals how object storage works inside . This page is typical practice for running S3 storage in an enterprise. The commands use the AWS CLI, which also works against on premises systems when you add endpoint url . 1. Access who may do what A request is allowed only if some policy allows it and none denies it. An explicit deny always wins. The two rules that prevent most leaks are simple one identity per application, and no public access unless someone signs for it. A bucket policy for a backup application that can write and read but never delete a version Note the two resource lines. ListBucket applies to the bucket , GetObject to the objects / . Mixing them up is the most common cause of an unexplained AccessDenied . 2. Object Lock immutability with sharp edges Object Lock is write once read many protection on an object version , and it needs versioning AWS guide https //docs.aws.amazon.com/AmazonS3/latest/userguide/object lock.html . Control Who can remove it early Use it for Governance mode Anyone with s3 BypassGovernanceRetention Testing retention, protection against mistakes Compliance mode Nobody, including the account's root user Ransomware defence, regulated records Legal hold Anyone with s3 PutObjectLegalHold ; no end date Audits, litigation Three edges to know before you switch it on 1. Compliance mode can't be undone. A 10 year retention typed instead of 10 days is a 10 year storage bill. Start in governance mode, check the dates on real objects, then switch. 2. A plain delete still \"succeeds\". S3 returns 200 and adds a delete marker. The locked version is safe underneath, but the application sees the object as gone. Your recovery runbook must include removing delete markers. 3. Locks don't stop reading. Immutability protects against destruction, not theft. Encryption and access control are separate jobs. Run the delete test as the backup application's own identity . That is the credential an attacker is most likely to hold. The wider design is in dr patterns ransomware . remember Lock, then test the lock Governance to learn, compliance to protect. An immutability control nobody has tried to break is only a setting. 3. Lifecycle rules every bucket needs Without the second rule, a versioned bucket keeps every overwrite forever, and capacity grows while the visible data stays flat. Lifecycle can't remove a version that is still locked; it waits until retention ends. When a backup product manages the bucket, let that product expire its own objects, because outside deletion corrupts its catalogue. 4. A worked sizing example illustrative Question. 120 TB of backups land in S3 today, growing 25% a year. Retention is already inside that number. The grid has three sites, EC 6+3, a three year horizon, and nodes should stay below 80% full. How much raw capacity? Is the network enough? A 20 TB nightly copy over a 10 Gb/s link at 70% useful throughput moves 0.875 GB/s, so it takes 20,000 ÷ 0.875 ≈ 22,900 seconds, about 6.3 hours . That fits an eight hour window with little room for a retry. Then ask the harder question restoring all 234 TB over the same link takes roughly 74 hours . If the recovery target is one day, object storage across that link can't be the only recovery path bia dr strategy . 5. Runbook Symptom Usual cause First check 403 AccessDenied Bucket ARN versus object ARN, explicit deny, or Object Lock Policy resources; retention on the version 403 SignatureDoesNotMatch Proxy rewriting the host header, wrong region or wrong secret Call the storage endpoint directly, without the proxy RequestTimeTooSkewed Client clock drift chronyc tracking 503 SlowDown Too many requests Back off exponentially with jitter; spread the load over prefixes Capacity grows but data doesn't Old versions, abandoned uploads The two list commands above Uploads fail after a client upgrade New default checksums the storage doesn't support Release notes; set checksum calculation to \"w"
+   "words": 1596,
+   "text": " Part 2 of the object storage s3 S3 chapter . Previous s3 internals how object storage works inside . Next s3 for applications building on it, moving it, and an attack . This page is typical practice for running S3 storage in an enterprise. The commands use the AWS CLI, which also works against on premises systems when you add endpoint url . 1. Access who may do what A request is allowed only if some policy allows it and none denies it. An explicit deny always wins. The two rules that prevent most leaks are simple one identity per application, and no public access unless someone signs for it. A bucket policy for a backup application that can write and read but never delete a version Note the two resource lines. ListBucket applies to the bucket , GetObject to the objects / . Mixing them up is the most common cause of an unexplained AccessDenied . 2. Object Lock immutability with sharp edges Object Lock is write once read many protection on an object version , and it needs versioning AWS guide https //docs.aws.amazon.com/AmazonS3/latest/userguide/object lock.html . Control Who can remove it early Use it for Governance mode Anyone with s3 BypassGovernanceRetention Testing retention, protection against mistakes Compliance mode Nobody, including the account's root user Ransomware defence, regulated records Legal hold Anyone with s3 PutObjectLegalHold ; no end date Audits, litigation Three edges to know before you switch it on 1. Compliance mode can't be undone. A 10 year retention typed instead of 10 days is a 10 year storage bill. Start in governance mode, check the dates on real objects, then switch. 2. A plain delete still \"succeeds\". S3 returns 200 and adds a delete marker. The locked version is safe underneath, but the application sees the object as gone. Your recovery runbook must include removing delete markers. 3. Locks don't stop reading. Immutability protects against destruction, not theft. Encryption and access control are separate jobs. Run the delete test as the backup application's own identity . That is the credential an attacker is most likely to hold. The wider design is in dr patterns ransomware . remember Lock, then test the lock Governance to learn, compliance to protect. An immutability control nobody has tried to break is only a setting. 3. Lifecycle rules every bucket needs Without the second rule, a versioned bucket keeps every overwrite forever, and capacity grows while the visible data stays flat. Lifecycle can't remove a version that is still locked; it waits until retention ends. When a backup product manages the bucket, let that product expire its own objects, because outside deletion corrupts its catalogue. 4. A worked sizing example illustrative Question. 120 TB of backups land in S3 today, growing 25% a year. Retention is already inside that number. The grid has three sites, EC 6+3, a three year horizon, and nodes should stay below 80% full. How much raw capacity? Is the network enough? A 20 TB nightly copy over a 10 Gb/s link at 70% useful throughput moves 0.875 GB/s, so it takes 20,000 ÷ 0.875 ≈ 22,900 seconds, about 6.3 hours . That fits an eight hour window with little room for a retry. Then ask the harder question restoring all 234 TB over the same link takes roughly 74 hours . If the recovery target is one day, object storage across that link can't be the only recovery path bia dr strategy . 5. Runbook Symptom Usual cause First check 403 AccessDenied Bucket ARN versus object ARN, explicit deny, or Object Lock Policy resources; retention on the version 403 SignatureDoesNotMatch Proxy rewriting the host header, wrong region or wrong secret Call the storage endpoint directly, without the proxy RequestTimeTooSkewed Client clock drift chronyc tracking 503 SlowDown Too many requests Back off exponentially with jitter; spread the load over prefixes Capacity grows but data doesn't Old versions, abandoned uploads The two list commands above Uploads fail after a client upgrade New default checksums the s"
   },
   {
    "slug": "s4hana-hana-infrastructure",
@@ -4988,6 +5069,10 @@
   },
   {
    "source": "ai-intake-governance",
+   "target": "enterprise-architecture-first-year"
+  },
+  {
+   "source": "ai-intake-governance",
    "target": "era-ai-platform"
   },
   {
@@ -5380,6 +5465,10 @@
   },
   {
    "source": "app-service-release",
+   "target": "s3-for-applications"
+  },
+  {
+   "source": "app-service-release",
    "target": "software-delivery-flow"
   },
   {
@@ -5436,6 +5525,10 @@
   },
   {
    "source": "architecture-exercises",
+   "target": "enterprise-architecture-first-year"
+  },
+  {
+   "source": "architecture-exercises",
    "target": "era-service-delivery"
   },
   {
@@ -5472,6 +5565,10 @@
   },
   {
    "source": "architecture-worked-case",
+   "target": "enterprise-architecture-first-year"
+  },
+  {
+   "source": "architecture-worked-case",
    "target": "era-ai-platform"
   },
   {
@@ -5481,6 +5578,10 @@
   {
    "source": "architecture-worked-case",
    "target": "risk-management"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "s3-for-applications"
   },
   {
    "source": "architecture-worked-case",
@@ -5952,6 +6053,10 @@
   },
   {
    "source": "bia-dr-strategy",
+   "target": "enterprise-architecture-first-year"
+  },
+  {
+   "source": "bia-dr-strategy",
    "target": "netbackup-internals"
   },
   {
@@ -5989,6 +6094,10 @@
   {
    "source": "bia-dr-strategy",
    "target": "windows-clustering-hybrid-identity"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "blade-to-rack-refresh"
   },
   {
    "source": "blade-design-operations",
@@ -6045,6 +6154,54 @@
   {
    "source": "blade-design-operations",
    "target": "vsphere-internals"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "capacity-forecast-practice"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "dc-move-execution"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "hpe-blade-fujitsu"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "infrastructure-business-case"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "oracle-licensing"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "project-nonerp-platform"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "san-troubleshooting"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "sql-server"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "tender-in-practice"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "vcf-migration-path"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "vmware-broadcom-changes"
+  },
+  {
+   "source": "blade-to-rack-refresh",
+   "target": "vsphere-design-operations"
   },
   {
    "source": "capacity-forecast-practice",
@@ -6396,6 +6553,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "enterprise-architecture-first-year"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "era-ai-platform"
   },
   {
@@ -6561,6 +6722,10 @@
   {
    "source": "contract-negotiation-exit",
    "target": "proof-of-concept"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "s3-for-applications"
   },
   {
    "source": "contract-negotiation-exit",
@@ -6976,6 +7141,10 @@
   },
   {
    "source": "dr-patterns-ransomware",
+   "target": "s3-for-applications"
+  },
+  {
+   "source": "dr-patterns-ransomware",
    "target": "s3-operations-security"
   },
   {
@@ -7216,6 +7385,10 @@
   },
   {
    "source": "enterprise-architecture",
+   "target": "enterprise-architecture-first-year"
+  },
+  {
+   "source": "enterprise-architecture",
    "target": "era-ai-platform"
   },
   {
@@ -7229,6 +7402,34 @@
   {
    "source": "enterprise-architecture",
    "target": "terraform-in-practice"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "era-ai-platform"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "infrastructure-business-case"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "leading-difficult-conversations"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "oracle-licence-review"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "risk-in-numbers"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "enterprise-architecture-first-year",
+   "target": "stakeholder-management"
   },
   {
    "source": "era-ai-platform",
@@ -8412,6 +8613,10 @@
   },
   {
    "source": "netapp-operations",
+   "target": "s3-for-applications"
+  },
+  {
+   "source": "netapp-operations",
    "target": "s3-operations-security"
   },
   {
@@ -8593,6 +8798,10 @@
   {
    "source": "nis2-dora-in-practice",
    "target": "tender-in-practice"
+  },
+  {
+   "source": "object-storage-s3",
+   "target": "s3-for-applications"
   },
   {
    "source": "object-storage-s3",
@@ -9428,6 +9637,10 @@
   },
   {
    "source": "rag-deep-dive",
+   "target": "s3-for-applications"
+  },
+  {
+   "source": "rag-deep-dive",
    "target": "s3-internals"
   },
   {
@@ -9501,6 +9714,22 @@
   {
    "source": "risk-management",
    "target": "tender-rfp-evaluation"
+  },
+  {
+   "source": "s3-for-applications",
+   "target": "s3-internals"
+  },
+  {
+   "source": "s3-for-applications",
+   "target": "s3-operations-security"
+  },
+  {
+   "source": "s3-for-applications",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "s3-for-applications",
+   "target": "sre-failing-safely"
   },
   {
    "source": "s3-internals",

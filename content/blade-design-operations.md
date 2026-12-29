@@ -4,7 +4,7 @@ group: infra
 summary: Designing and running virtualisation on blades. Spreading clusters across enclosures with real arithmetic, power redundancy, how Virtual Connect behaves when an uplink fails, a firmware upgrade runbook, failure cases with diagnosis, retiring a blade estate, and interview answers.
 order: 5.05
 tags: blade, c7000, failure domain, ha admission control, power redundancy, virtual connect, flexnic, smartlink, server profile, boot from san, firmware, spp, baseline, evacuation, refresh, interview
-links: hpe-blade-fujitsu, vsphere-design-operations, vsphere-internals, san-fibre-channel, capacity-planning, project-nonerp-platform, procurement-vendor-management, itil-incident-problem-change, risk-management
+links: blade-to-rack-refresh, hpe-blade-fujitsu, vsphere-design-operations, vsphere-internals, san-fibre-channel, capacity-planning, project-nonerp-platform, procurement-vendor-management, itil-incident-problem-change, risk-management
 ---
 
 *Deep dive for the [[hpe-blade-fujitsu|HPE and Fujitsu chapter]].*
@@ -109,6 +109,8 @@ At the end of support the choice is wider than the next blade generation:
 | Cloud | No hardware cycle | Running cost, data gravity, migration effort |
 
 **Count licences before choosing.** vSphere is licensed per core with a 16-core minimum per processor ([[vmware-broadcom-changes]]), and Oracle rules can reach every host in a cluster ([[oracle-licensing]]). Replacing 192 older blades with a few dozen modern hosts changes the software bill as much as the hardware bill.
+
+The whole replacement, with a calculation, is in [[blade-to-rack-refresh|part 2]].
 
 ## 7. Interview questions, with answers
 
