@@ -4,10 +4,12 @@ group: practice
 summary: Zero trust without slogans: how one stolen password becomes a disaster, which control stops it at each step, what an infrastructure team can do first, and how to tell whether it works.
 order: 14
 tags: zero trust, security, identity, mfa, conditional access, pam, segmentation, microsegmentation, patching, ransomware, immutable backup, nist 800-207
-links: windows-server-ad, azure-architecture, cisco-networking-aci, netbackup-backup, nis2-dora-compliance, ai-governance, vdi-horizon
+links: segmentation-in-practice, security-incident-48-hours, windows-server-ad, azure-architecture, cisco-networking-aci, netbackup-backup, nis2-dora-compliance, ai-governance, vdi-horizon
 ---
 
-Security has been part of the platforms I worked on: the directory ([[windows-server-ad]]), network segmentation with ACI ([[cisco-networking-aci]]), desktops that keep code inside the data centre ([[vdi-horizon]]) and backups ([[netbackup-backup]]). In 2018 I also took the Certified Ethical Hacker course and exam. The course makes one thing clear: **attackers rarely break in. They log in.**
+Security has been part of the platforms I worked on: the directory ([[windows-server-ad]]), network segmentation with ACI ([[cisco-networking-aci]]), desktops that keep code inside the data centre ([[vdi-horizon]]) and backups ([[netbackup-backup]]). In 2018 I also took the Certified Ethical Hacker course and exam. The course makes one thing clear: **an attacker needs only one forgotten door.** For years this was mostly a stolen password. In Verizon's 2026 study, exploited weaknesses came first for the first time, with [31% of breaches](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds). Both lead to the same place: once inside, the attacker looks for an administrator's account.
+
+*Two deep dives follow: [[segmentation-in-practice|segmentation without stopping the company]] and [[security-incident-48-hours|the first 48 hours of an attack]].*
 
 ## Follow one attack
 
@@ -96,6 +98,7 @@ Better patch measure than percentage? | Age of the oldest open critical vulnerab
 
 ## References
 
+- Verizon (May 2026), on the *2026 Data Breach Investigations Report*: [verizon.com](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds)
 - NIST SP 800-207 (2020), *Zero Trust Architecture*: [doi.org](https://doi.org/10.6028/NIST.SP.800-207)
 - CISA, *Zero Trust Maturity Model* 2.0: [cisa.gov](https://www.cisa.gov/zero-trust-maturity-model)
 - CISA, *Known Exploited Vulnerabilities Catalog*: [cisa.gov](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)

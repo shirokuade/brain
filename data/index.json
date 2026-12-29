@@ -2736,6 +2736,63 @@
    "text": " Part 4 of the sap infrastructure SAP chapter . Previous s4hana hana infrastructure S/4HANA and HANA . Cover the answers and speak first. ✏️ marks a detail that only you can add. 1. \"Describe the SAP infrastructure you designed.\" Short. Two sites for the ERP system of a large energy company first recovery, then a new primary, and then the migration. Full. Oracle SPARC servers with Solaris, NetApp storage, NetBackup and a Cisco ACI network, sized to SAP's requirements for performance and availability. I was project manager and technical lead from 2019 to 2022. The migration had a value of $13.6 million and finished with minimal downtime. ✏️ Add three numbers systems, database size, normal number of users project erp migration . Next question \"What was the most difficult design decision?\" ✏️ Prepare this one. It is asked almost every time. 2. \"Why recovery site first?\" Short. Because the risky work afterwards then has a safety net. Full. The team learns the new platform where mistakes are cheap. The primary site inherits the corrections. And during the migration, a working copy exists elsewhere. The price is that the first investment brings no visible benefit to users, so the sponsor must understand the reason. This is how I explain the order today. ✏️ Add who made the decision then, and on what grounds. 3. \"How do you make SAP highly available?\" Short. Protect what exists once, and multiply the rest. Full. The lock and message service runs in a cluster, and a second copy of the lock table lives on another node. The database has its own cluster or standby. Shared files are on highly available storage. There is one application server more than needed. Everything that can move has a virtual name. For proof, I open a document, stop the node, and check in SM12 that the lock is still there sap ha dr . 4. \"What is in your cutover runbook?\" Short. Stop cleanly, move, check, prove, decide, open. Full. Users are locked and jobs suspended. The update requests and queues are emptied, because they hold work that users believe is saved. The database changes roles, and names move. Technical checks follow while interfaces stay closed. Key users prove the business result. The sponsor decides against criteria that were signed in advance. Only then do interfaces open, because that is the point of no return sap cutover runbook . 5. \"What goes wrong most often?\" Short. Interfaces, not the database. Full. A bank that accepts one address, a certificate for the old name, a job that nobody documented. I look for them in the network and not in documents one full month of recorded connections, including a month end. The second most common problem is the licence key for the new hardware, which costs one email if you think of it in time. 6. \"How do you size SAP?\" Short. From the busiest measured hour, in SAPS, with a reserve for growth and failure. Full. 100 SAPS equal 2,000 order lines per hour. If the busiest hour has 600,000 lines, that is 30,000 SAPS at full load, 46,000 at 65%, and about 61,000 after three years of 10% growth. Then I divide between database and application and add one server. For storage, I look at the delay of log writes first and capacity second. For HANA, memory comes first sap infrastructure . 7. \"ENSA1 or ENSA2?\" ENSA1 requires that the lock service starts on the node where the copy is. ENSA2 can start on any node and fetches the copy over the network, so larger clusters are possible. It has been the default since ABAP Platform 1809. Limit I know this from documentation. ✏️ Add which one your system used. 8. \"We run ECC on Oracle. What should we do?\" Short. Choose the route with the business, and reduce the data now. Full. Mainstream maintenance ends on 31 December 2027 for enhancement packages 6 to 8, and it has already ended for older ones. If you cannot finish before that, extended maintenance until the end of 2030 is available at extra cost. It buys time, not a solution. I would start with what helps every route archive data,"
   },
   {
+   "slug": "security-incident-48-hours",
+   "title": "Security deep dive 2: the first 48 hours of an attack",
+   "group": "practice",
+   "summary": "What an infrastructure team does when files begin to change their names. Isolate or switch off, what to save as evidence, why nobody may be quick with the restore, whom you must inform and when, and seven interview questions about security.",
+   "years": "",
+   "order": 14.2,
+   "tags": [
+    "security incident",
+    "incident response",
+    "ransomware",
+    "isolation",
+    "evidence",
+    "forensics",
+    "memory image",
+    "krbtgt",
+    "communication",
+    "nis2",
+    "gdpr",
+    "tabletop exercise",
+    "backup",
+    "nist 800-61",
+    "interview questions",
+    "crisis"
+   ],
+   "words": 1772,
+   "text": " Part 2 of the zero trust security security chapter . Previous segmentation in practice segmentation without stopping the company . A technical fault wants nothing. An attacker does. They read your e mails, they wait for the weekend, and they change what they do when you react. This makes a security incident different from every other outage, and some habits of good operations people become dangerous. This page is typical practice with an invented case. In a real one, the decisions belong to your security team, your lawyers and specialists. Saturday, 05 40 The service desk gets a call the documents on the shared drive have strange endings. Two minutes later the backup system reports failed jobs. What's your first movement? Hour 0 to 1 stop it without destroying anything The reflex of an operations engineer is to restart, clean and restore. All three are wrong now. They destroy traces and warn the attacker, while the way in stays open. Do Why Disconnect from the network , but don't switch off In memory there may be keys, processes and connections. When the power goes, they're gone Separate the backup system first It's the attacker's last target and your only future Cut the connections between sites and to partners Doors, if you have them segmentation in practice Change to another way of talking They may be reading your mail and chat. Telephone, and a group that was prepared Start a handwritten log with times In three days nobody will know what happened first There's one exception. If a machine is visibly encrypting at this moment and you can't separate it, switch it off. Lost traces are better than lost data. For virtual machines there's a good trick a snapshot with memory freezes everything, and you can disconnect the network card with one click. Then the evidence is saved in a minute. If the hypervisor itself has been attacked, this doesn't hold. Hour 1 to 6 who decides? Now a crisis needs the same calm roles as any large incident sre failing safely , and some more chairs Commander. One person. Not the best technician. Technology. Two groups one investigates , the other prepares the recovery . If the same people do both, both are done badly. Law and data protection. Clocks have started that nobody in IT can hear. Communication. Employees, customers, press. One text, one voice. Business. What must work on Monday? Wages? Deliveries? From outside specialists for forensics, insurance, police. Their telephone numbers belong on paper, and the contract must have been signed before . On Saturday morning nobody negotiates well. And a list of everything that has been changed since 05 40. \"I just quickly closed a port\" is a line on this list. Hour 6 to 24 how did they get in, and since when? This is the question on which the whole recovery depends What you noticed is day 41. The backup from day 40 contains the attacker, neatly secured with a checksum. So the team looks backwards new accounts, unusual sign ins at night, new scheduled tasks, large transfers to the outside, a deleted event log. That's why logs must be on a separate system and be kept long enough splunk in practice . If they're kept for 30 days, day 0 is invisible. Also ask was data stolen ? Most groups copy it first and then encrypt. Then a perfect restore solves only half of the problem. Hour 24 to 48 whom do we have to tell? The laws don't wait until you know everything. As a rough picture details and countries in nis2 dora compliance Rule First message To NIS2 Early warning within 24 hours , then a report within 72 National authority GDPR , if personal data is at risk Within 72 hours Data protection authority DORA , for the finance sector Hours after classification Financial supervision Contracts What is written there Customers, partners The clock begins when you become aware of it, not when you've understood it. So prepare a first message with three gaps what has happened, what is affected, what we're doing. And say honestly what you don't know. A first number that has"
+  },
+  {
+   "slug": "segmentation-in-practice",
+   "title": "Security deep dive 1: segmentation without stopping the company",
+   "group": "practice",
+   "summary": "A flat network with 250 servers becomes a house with doors. Which doors to build first, how to learn what talks to what, rules that say why they exist, the night on which everything was \"suddenly\" blocked, and how to measure success with one number.",
+   "years": "",
+   "order": 14.1,
+   "tags": [
+    "segmentation",
+    "microsegmentation",
+    "zero trust",
+    "firewall",
+    "aci",
+    "nsx",
+    "management network",
+    "lateral movement",
+    "jump host",
+    "pam",
+    "east-west traffic",
+    "rule lifecycle",
+    "permissive mode",
+    "blast radius",
+    "legacy",
+    "ot",
+    "cisa"
+   ],
+   "words": 1328,
+   "text": " Part 1 of the zero trust security security chapter . Next security incident 48 hours the first 48 hours of an attack . I've worked with network segmentation in ACI cisco networking aci . This page isn't about a product, though. It's about the project , because that is where segmentation fails. The company is invented, and the method is typical practice, in line with guidance from the American agency CISA https //www.cisa.gov/sites/default/files/2025 07/ZT Microsegmentation Guidance Part One 508c.pdf . 1. What do you win? In the 2026 edition of Verizon's study of data breaches, 31% began with an exploited weakness https //www.verizon.com/about/news/breach industry wide dbir finds , for the first time more than with stolen passwords. And only 26% of the weaknesses known to be exploited https //www.helpnetsecurity.com/2026/05/20/verizon 2026 dbir findings were completely repaired. The median time was 43 days. Read it soberly some day somebody will be inside . The question is how far they get. Let's calculate it Security people call it the blast radius . Segmentation doesn't prevent the fire. It's the fire door. 2. Not the finest first, but the most useful A classic mistake is to start with 250 small zones. Begin with four doors that bring 80% of the benefit Door Between Effort 1. Management Office → consoles of hypervisor, storage, iLO, switches Days 2. Backup Everything → backup system Days 3. Office and servers Laptops reach applications, but no server's administration ports Weeks 4. Production and test Test must not reach production Weeks Later per application Each application has its own room Months to years The first door is almost free. How many people need the hypervisor's login page? Eight. How many can open it? Try it from an ordinary laptop, today. The usual answer is everybody. 3. Finding out who talks to whom Between 250 servers there are 31,125 possible pairs. In reality, perhaps 900 are used. Nobody knows which. So listen before you write rules 1. Collect connections for at least five weeks, so that a month end is included. Sources the switches NetFlow , the hypervisor, the firewall, or ss tn on the servers. 2. Group by application , not by address. \"Invoices, web layer\" survives the next move, 10.20.4.17 doesn't. 3. Show it to the owner. Not \"please approve these 84 rules\", but \"Your application talks to these five others. Which one surprises you?\" In my invented company, someone finds a connection to a server that was switched off in 2021, and one to an address in another country. 4. Ask about what's rare. Year end closing, disaster recovery test, the audit in October. Whatever doesn't happen in five weeks isn't in the data. The surprises are a gift. Many companies earn the project's cost back here already, before the first rule. 4. A rule must say why it exists After three years nobody dares to delete a rule without an owner. It stays, like a key whose door has been forgotten. So no rule without a reason, an owner and a date . And once a year, remove those that weren't used for 180 days. First switch them to \"log only\" for a month, and then delete them. 5. Enforcing slowly, and never on Friday Week State 1–5 Listen 6 Rules written, in log only mode. What would be blocked? 7–10 Each day, look at the hits. A forgotten connection becomes a rule 11 No unexplained hits for ten days, and a month end in between? Switch to blocking 12 Next application Choose as the first application one that is real, harmless and has a patient owner. The first enforcement will go wrong somewhere, and it should be cheap when it does. And prepare for the night on which \"suddenly nothing works\". After an enforcement, segmentation is guilty of everything, even of a full disk. Give the service desk three things A page on which they can see within a minute whether something was blocked between A and B. A procedure to open a connection at night, which expires after 72 hours by itself, and which someone looks at the next morning. One name to ca"
+  },
+  {
    "slug": "service-owner-decisions",
    "title": "Service owner deep dive 2: difficult decisions, and interview questions",
    "group": "practice",
@@ -3859,8 +3916,8 @@
     "immutable backup",
     "nist 800-207"
    ],
-   "words": 859,
-   "text": " Security has been part of the platforms I worked on the directory windows server ad , network segmentation with ACI cisco networking aci , desktops that keep code inside the data centre vdi horizon and backups netbackup backup . In 2018 I also took the Certified Ethical Hacker course and exam. The course makes one thing clear attackers rarely break in. They log in. Follow one attack No step needs genius. Each succeeds because something trusted something else without asking. Now place one control at each step Step What stops it Stolen password Multi factor sign in that can't be phished passkeys or security keys VPN Access to one application, from a healthy device, not to a network Looking around Segmentation a user's laptop can't reach a server's management port Admin session on a server Tiers domain administrators never sign in to ordinary servers Domain admin Rights granted for an hour, with approval, and recorded Backups deleted Copies that no administrator can delete before a date Encryption A restore that was practised That table is zero trust. NIST's SP 800 207 https //doi.org/10.6028/NIST.SP.800 207 says it formally no trust because of network location, access per session, decided by policy from identity, device and context. The CISA maturity model https //www.cisa.gov/zero trust maturity model arranges the work in five pillars identity, devices, networks, applications and workloads, and data. You don't need every control to be perfect. An attacker needs the whole chain, and you need to break it once , then notice. The three places to start 1. Administrator accounts. Few people, large effect. Separate accounts for administration, used from separate clean workstations, in tiers Tier Contains Its administrators may sign in to 0 Domain controllers, certificate authority, backup and virtualisation management Tier 0 only 1 Servers and applications Tier 1 only 2 User devices Tier 2 only The bold part is often missed. Whoever controls vCenter can copy a domain controller's disk and read every password hash in it. The hypervisor and the backup server are as sensitive as the directory itself ad operations security . 2. Management networks. Hypervisor consoles, storage controllers, iLO and switch management shouldn't be reachable from an office desk. It is an afternoon of firewall rules and one of the best returns in security. 3. Backups that survive an administrator. The pattern 3 2 1 1 0 three copies, two kinds of media, one elsewhere, one that can't be changed , zero errors when restoring netbackup operations . Segmentation without stopping the company Typical practice. The usual failure is to write rules first and discover the applications afterwards. Reverse it 1. Observe traffic for several weeks, including a month end. 2. Group by application, not by address. 3. Write rules, and run them in log only mode. 4. Enforce one application at a time, beginning with one whose owner is patient. 5. Keep a documented way to open a rule quickly at night, with automatic expiry. Patching by real risk There are far more vulnerabilities than time. CISA keeps a list of those known to be exploited . Let it set the order Situation Target Exploited now, reachable from the internet Within days Exploited now, internal Within two weeks Severe, no known exploitation Next monthly round The rest Normal cycle Example targets; agree your own. Report the age of the oldest open critical item . An average of \"96% patched\" hides the server that everyone is afraid of. Does it work? Products can be bought, but the property has to be tested. Five questions for a quarterly hour 1. From a normal laptop, can I open the hypervisor's login page? 2. How many people have permanent domain administrator rights? 3. If the backup administrator's account were stolen, could every copy be deleted? 4. How long until someone notices a new administrator account? 5. When did we last restore the directory itself? remember Identity, path, privilege, copy Check who , limit the p"
+   "words": 927,
+   "text": " Security has been part of the platforms I worked on the directory windows server ad , network segmentation with ACI cisco networking aci , desktops that keep code inside the data centre vdi horizon and backups netbackup backup . In 2018 I also took the Certified Ethical Hacker course and exam. The course makes one thing clear an attacker needs only one forgotten door. For years this was mostly a stolen password. In Verizon's 2026 study, exploited weaknesses came first for the first time, with 31% of breaches https //www.verizon.com/about/news/breach industry wide dbir finds . Both lead to the same place once inside, the attacker looks for an administrator's account. Two deep dives follow segmentation in practice segmentation without stopping the company and security incident 48 hours the first 48 hours of an attack . Follow one attack No step needs genius. Each succeeds because something trusted something else without asking. Now place one control at each step Step What stops it Stolen password Multi factor sign in that can't be phished passkeys or security keys VPN Access to one application, from a healthy device, not to a network Looking around Segmentation a user's laptop can't reach a server's management port Admin session on a server Tiers domain administrators never sign in to ordinary servers Domain admin Rights granted for an hour, with approval, and recorded Backups deleted Copies that no administrator can delete before a date Encryption A restore that was practised That table is zero trust. NIST's SP 800 207 https //doi.org/10.6028/NIST.SP.800 207 says it formally no trust because of network location, access per session, decided by policy from identity, device and context. The CISA maturity model https //www.cisa.gov/zero trust maturity model arranges the work in five pillars identity, devices, networks, applications and workloads, and data. You don't need every control to be perfect. An attacker needs the whole chain, and you need to break it once , then notice. The three places to start 1. Administrator accounts. Few people, large effect. Separate accounts for administration, used from separate clean workstations, in tiers Tier Contains Its administrators may sign in to 0 Domain controllers, certificate authority, backup and virtualisation management Tier 0 only 1 Servers and applications Tier 1 only 2 User devices Tier 2 only The bold part is often missed. Whoever controls vCenter can copy a domain controller's disk and read every password hash in it. The hypervisor and the backup server are as sensitive as the directory itself ad operations security . 2. Management networks. Hypervisor consoles, storage controllers, iLO and switch management shouldn't be reachable from an office desk. It is an afternoon of firewall rules and one of the best returns in security. 3. Backups that survive an administrator. The pattern 3 2 1 1 0 three copies, two kinds of media, one elsewhere, one that can't be changed , zero errors when restoring netbackup operations . Segmentation without stopping the company Typical practice. The usual failure is to write rules first and discover the applications afterwards. Reverse it 1. Observe traffic for several weeks, including a month end. 2. Group by application, not by address. 3. Write rules, and run them in log only mode. 4. Enforce one application at a time, beginning with one whose owner is patient. 5. Keep a documented way to open a rule quickly at night, with automatic expiry. Patching by real risk There are far more vulnerabilities than time. CISA keeps a list of those known to be exploited . Let it set the order Situation Target Exploited now, reachable from the internet Within days Exploited now, internal Within two weeks Severe, no known exploitation Next monthly round The rest Normal cycle Example targets; agree your own. Report the age of the oldest open critical item . An average of \"96% patched\" hides the server that everyone is afraid of. Does it work? Products can be bought"
   }
  ],
  "edges": [
@@ -3903,6 +3960,14 @@
   {
    "source": "ad-operations-security",
    "target": "netbackup-backup"
+  },
+  {
+   "source": "ad-operations-security",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "ad-operations-security",
+   "target": "segmentation-in-practice"
   },
   {
    "source": "ad-operations-security",
@@ -4535,6 +4600,10 @@
   {
    "source": "azure-network-deep-dive",
    "target": "kubernetes-networking"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "segmentation-in-practice"
   },
   {
    "source": "azure-network-deep-dive",
@@ -5178,6 +5247,10 @@
   },
   {
    "source": "cisco-networking-aci",
+   "target": "segmentation-in-practice"
+  },
+  {
+   "source": "cisco-networking-aci",
    "target": "splunk-in-practice"
   },
   {
@@ -5506,6 +5579,14 @@
   },
   {
    "source": "dr-patterns-ransomware",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "dr-patterns-ransomware",
+   "target": "segmentation-in-practice"
+  },
+  {
+   "source": "dr-patterns-ransomware",
    "target": "snapmirror-dr"
   },
   {
@@ -5555,6 +5636,10 @@
   {
    "source": "dr-test-playbook",
    "target": "sap-interview"
+  },
+  {
+   "source": "dr-test-playbook",
+   "target": "security-incident-48-hours"
   },
   {
    "source": "dr-test-playbook",
@@ -6030,6 +6115,14 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "segmentation-in-practice"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "service-owner-year"
   },
   {
@@ -6235,6 +6328,10 @@
   {
    "source": "kubernetes-operations",
    "target": "vsphere-design-operations"
+  },
+  {
+   "source": "kubernetes-security-questions",
+   "target": "segmentation-in-practice"
   },
   {
    "source": "kubernetes-security-questions",
@@ -6690,6 +6787,10 @@
   },
   {
    "source": "netbackup-operations",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "netbackup-operations",
    "target": "sla-slo-kpi"
   },
   {
@@ -6703,6 +6804,14 @@
   {
    "source": "nis2-dora-compliance",
    "target": "project-bcp-chargeback"
+  },
+  {
+   "source": "nis2-dora-compliance",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "nis2-dora-compliance",
+   "target": "segmentation-in-practice"
   },
   {
    "source": "nis2-dora-compliance",
@@ -7474,6 +7583,10 @@
   },
   {
    "source": "risk-management",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "risk-management",
    "target": "service-owner-decisions"
   },
   {
@@ -7603,6 +7716,34 @@
   {
    "source": "sap-infrastructure",
    "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "security-incident-48-hours",
+   "target": "segmentation-in-practice"
+  },
+  {
+   "source": "security-incident-48-hours",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "security-incident-48-hours",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "security-incident-48-hours",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "security-incident-48-hours",
+   "target": "zero-trust-security"
+  },
+  {
+   "source": "segmentation-in-practice",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "segmentation-in-practice",
+   "target": "zero-trust-security"
   },
   {
    "source": "service-owner-decisions",
