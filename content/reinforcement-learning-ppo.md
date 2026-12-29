@@ -1,61 +1,114 @@
 ---
 title: Reinforcement learning and PPO, explained simply
 group: research
-summary: Agents, states, actions, rewards and policies; Q-learning vs policy gradients; why PPO's clipped objective made it the default for control problems like autoscaling.
+summary: Learning by trying, explained for people who run systems: states, actions and rewards, how far ahead an agent looks, why large steps break it, PPO with numbers you can check, and when not to use it at all.
 order: 3
 tags: reinforcement learning, rl, ppo, q-learning, policy gradient, actor critic, mdp, reward shaping, frame stacking
 links: vera-mdp-reward, vera-paper, era-kth, multi-agent-systems, kubernetes
 ---
 
-I used **Q-learning** in multi-agent simulations at KTH ([[multi-agent-systems]]) and **PPO** for my research ([[vera-paper]]). This page is the explanation I give to non-ML interviewers.
+At KTH I used **Q-learning** in simulations ([[multi-agent-systems]]) and **PPO** in my research on memory for Kubernetes ([[vera-paper]]). This page explains the ideas without assuming a background in machine learning.
 
-## The loop
+## Three ways to teach
+
+Suppose a program should set the memory limit of a container.
+
+- **Rules:** a person writes "add 15% to yesterday's peak". This is clear, and blind to anything unexpected.
+- **Supervised learning:** show it thousands of examples with the right answer. But who knows the right answer for every second?
+- **Reinforcement learning:** let it try, and tell it afterwards **how good the result was**. You don't need the answer. You need a way to score it.
 
 ```mermaid
 flowchart LR
-  A((Agent)) -- action aₜ --> E[Environment]
-  E -- next state sₜ₊₁ --> A
-  E -- reward rₜ --> A
+  A((Agent)) -->|action:<br/>raise the limit 5%| E[Container<br/>and its workload]
+  E -->|state: usage,<br/>trend, pressure| A
+  E -->|reward: little waste,<br/>no crash| A
 ```
 
-An **agent** observes a **state**, takes an **action**, receives a **reward**, and learns a **policy** (state → action) that maximises the **expected sum of future rewards** (discounted by γ). Formally this is a **Markov decision process (MDP)**.
+## Looking ahead
+
+An action now may pay off later. Raising memory costs a little at once and prevents a crash in a minute. So the agent maximises the **sum of future rewards**, with later ones counting less, by a factor γ per step.
+
+```text
+γ = 0.99, one step = 2 seconds
+Reward 100 steps later counts 0.99^100 = 0.37
+Rough horizon  1 ÷ (1 − 0.99) = 100 steps = 200 seconds
+```
+
+γ is an engineering decision in disguise. If the danger builds up over ten minutes and the horizon is three, the agent can't learn to care.
 
 ## Two families
 
-| | Value-based (e.g. Q-learning, DQN) | Policy-based (e.g. REINFORCE, PPO) |
+| | Learn the **value** of actions | Learn the **policy** directly |
 |---|---|---|
-| Learns | Q(s, a): value of each action | The policy directly |
-| Actions | Best with discrete actions | Handles **continuous** actions naturally |
-| Example | Grid worlds, Atari (DQN) | Robotics, autoscaling, RLHF for LLMs |
+| Question | How good is each action here? | What should I do here? |
+| Examples | Q-learning, DQN | REINFORCE, PPO |
+| Good for | A few separate choices | Continuous choices, such as "plus 3.7%" |
 
-**Actor–critic** methods combine both: the **actor** picks actions, the **critic** estimates value to reduce the variance of learning.
+**Actor-critic** methods, including PPO, use both. The *actor* chooses. The *critic* estimates how good the situation was anyway. The difference is the **advantage**: was this action better than usual here? Without a critic, an agent praises itself for a good result that would have happened regardless.
 
-## PPO in plain words
+## Why PPO takes small steps
 
-Policy-gradient methods can take a step that is too large and collapse the policy. **PPO** (Schulman et al., 2017) limits how far each update can move the policy by **clipping** the ratio between new and old action probabilities to [1 − ε, 1 + ε] (ε = 0.2 is the common default). It's simple, stable and sample-efficient enough, which is why it became a default in control problems, and it was also used in RLHF for training language models (Ouyang et al., 2022).
+Learning from experience has a dangerous loop. A bad update makes a worse policy, which collects worse experience, which leads to a worse update. In supervised learning the data stays good while you make mistakes. Here you spoil your own data.
 
-::: remember PPO = "small safe steps"
-**Clip the update, keep learning stable.** Crucial when the bad event (an OOM kill) is rare but catastrophic.
+**PPO** limits how much one update can change behaviour. It compares how likely an action is now with how likely it was before, and clips the benefit beyond 20%:
+
+```text
+Probability of the action before 0.20, after the update 0.30
+ratio     = 0.30 ÷ 0.20 = 1.5
+advantage = +2
+
+Without clipping   1.5 × 2 = 3.0
+Clipped at 1.2     1.2 × 2 = 2.4
+PPO uses the smaller: 2.4
+```
+
+Beyond 1.2 there is nothing more to gain, so the update has no reason to go further. *Taking the smaller value* makes the agent pessimistic about its own improvement, a healthy attitude when a crash is rare and expensive.
+
+```python
+ratio   = torch.exp(new_logp - old_logp)
+gain    = ratio * adv
+clipped = torch.clamp(ratio, 1 - 0.2, 1 + 0.2) * adv
+loss    = -torch.min(gain, clipped).mean()
+```
+
+Four lines carry the idea. Popularity came from this simplicity: PPO isn't the most sample-efficient method, but it is hard to break. It also became known for tuning language models with human feedback ([InstructGPT](https://arxiv.org/abs/2203.02155)).
+
+## The difficult part is the reward
+
+An agent does what you *reward*, not what you *mean*. Reward low memory use, and it will discover that a dead container uses none. In our work an agent found that saving enough memory first made a later crash worth it. The remedy and the general lesson are in [[vera-mdp-reward]]. A useful habit: before training, ask what the laziest or nastiest way to a high score would be.
+
+Two other lessons:
+
+- **One picture shows no movement.** Memory at 80% is fine if falling and alarming if rising. Giving the agent several recent observations, called *frame stacking*, solves this cheaply.
+- **Train where mistakes are free.** We replayed recorded traces, so that crashes cost nothing. The price is a gap between simulator and reality, and only a live test can measure it.
+
+## When not to use it
+
+| Situation | Better |
+|---|---|
+| A simple rule gets 95% of the benefit | The rule |
+| You have examples with correct answers | Supervised learning |
+| Mistakes are dangerous and there is no simulator | A rule plus a person |
+| You must explain each single decision | Something you can read |
+
+Reinforcement learning earns its complexity when decisions **follow one another**, the effect is **delayed**, and you can **practise safely**. Always compare it with the best simple rule. That comparison is where many published gains disappear.
+
+::: remember State, action, reward, and a short leash
+PPO's leash is 20%. **Small safe steps** beat brilliant leaps when falling is expensive.
 :::
 
-## Practical lessons from my research
-
-- **Reward design is the product.** Agents exploit any loophole; test the reward like you test security.
-- **Partial observability**: one snapshot doesn't show trends. **Frame stacking** (concatenate the last N observations) or trend features fix it.
-- **Sim-to-real**: train offline on simulators built from real traces, then validate live.
-- **Model selection**: train a grid of agents and choose with a metric that balances safety and efficiency.
-
 ```flashcards
-What does an RL agent maximise? | Expected cumulative (discounted) reward.
-Q-learning learns what? | The value of each action in each state, Q(s, a).
-Why PPO for continuous actions? | Policy-gradient methods output continuous actions directly; PPO adds stable clipped updates.
-PPO clip range default? | ε = 0.2.
-What does frame stacking solve? | Partial observability: it shows trends over the last N steps.
+What does reinforcement learning need instead of correct answers? | A score for each result.
+Rough horizon for γ = 0.99? | 100 steps.
+What is the advantage? | How much better an action was than usual in that state.
+Ratio 1.5, advantage 2, clip 0.2: what does PPO use? | 2.4, the smaller of 3.0 and 2.4.
+Why are bad updates worse here than in supervised learning? | A worse policy also collects worse data.
+What does frame stacking add? | The direction of change.
 ```
 
 ## References
 
-- Sutton, R. S. & Barto, A. G. (2018). *Reinforcement Learning: An Introduction* (2nd ed.). MIT Press. [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html)
 - Schulman, J. et al. (2017). *Proximal Policy Optimization Algorithms.* [arXiv:1707.06347](https://arxiv.org/abs/1707.06347)
-- Mnih, V. et al. (2015). *Human-level control through deep reinforcement learning.* Nature 518. [doi:10.1038/nature14236](https://doi.org/10.1038/nature14236)
+- Sutton, R. S., Barto, A. G. (2018). *Reinforcement Learning: An Introduction*, 2nd ed. MIT Press: [incompleteideas.net](http://incompleteideas.net/book/the-book-2nd.html)
 - Ouyang, L. et al. (2022). *Training language models to follow instructions with human feedback.* [arXiv:2203.02155](https://arxiv.org/abs/2203.02155)
+- Henderson, P. et al. (2018). *Deep Reinforcement Learning that Matters.* AAAI-18: [arXiv:1709.06560](https://arxiv.org/abs/1709.06560)

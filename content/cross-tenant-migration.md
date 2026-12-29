@@ -1,60 +1,81 @@
 ---
 title: Cross-tenant Azure migration
 group: cloud
-summary: Moving a multi-tenant document-generation platform (51 resources) from one Entra tenant to another: why it's hard, the layer-by-layer plan, and cutover.
+summary: Moving an Azure platform from one Entra tenant to another: what is deleted the moment a subscription moves, what cannot move at all, a trap that can lock data forever, and how to choose between transferring and rebuilding.
 order: 3
 tags: azure, cross-tenant, tenant migration, entra id, subscription transfer, managed identity, key vault, dns, cutover, backup, dr
 links: era-ai-platform, azure-architecture, azure-app-service, data-center-migration-playbook, bcp-dr-fundamentals
 ---
 
-I **designed a cross-tenant Azure migration** for a multi-tenant document-generation platform: about **51 resources** across network, compute, data, storage, application and edge layers, including storage, backup/DR, downtime planning and post-cutover validation ([[era-ai-platform]]).
+I **designed a cross-tenant Azure migration** for a multi-tenant document-generation platform of **51 resources**: network, compute, data, storage, application and edge, with backup and recovery, downtime planning and validation after the cutover ([[era-ai-platform]]). The facts below come from Microsoft's documentation. The reasoning is general.
 
-## Why moving between tenants is hard
+## Two things called "tenant"
 
-A subscription can be **transferred** to another Entra tenant, but everything bound to the *old identity directory* breaks or is removed:
+An **Entra tenant** is the directory: users, groups, applications. A **subscription** is a container for resources, and it *trusts* one directory. The platform here also has customers, which software people call tenants too. In a meeting, say "directory" for the first and "customer" for the last. It saves an hour.
 
-| Breaks on transfer | Why |
-|---|---|
-| **RBAC role assignments** | They reference principals in the old tenant; they are deleted |
-| **Managed identities** | System-assigned must be re-enabled; user-assigned must be recreated |
-| **Key Vault** | Tenant ID and access policies are tied to the old tenant; must be updated |
-| **Entra app registrations, SSO** | Live in the tenant, not the subscription; must be recreated |
-| **Some resources** (e.g. AKS identities, certain SQL Entra admins) | Need reconfiguration or redeployment |
+You can point a subscription to another directory. It takes minutes, and that is the danger. The resources stay. **Everything that said who may touch them is gone.**
 
-Microsoft documents this list; it is the starting checklist for any plan.
+## What happens at the moment of transfer
 
-## Two strategies
+From [Microsoft's list](https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription):
+
+| Resource | Effect | Repair |
+|---|---|---|
+| **Role assignments, custom roles** | **Permanently deleted** | Export before, map people, create again |
+| **System-assigned managed identity** | Broken | Switch off and on, assign roles again |
+| **User-assigned managed identity** | Broken | Delete, create, attach, assign |
+| **Key Vault** | Still bound to the old directory | Change its tenant ID, replace access policies |
+| **Storage, Data Lake** | Access lists lost | Create again |
+| **Policies** | Not moved | Export, import, assign |
+
+And some things **can't be transferred at all**:
+
+- Azure SQL databases **while Entra authentication is enabled**. The same applies to MySQL and PostgreSQL flexible servers.
+- AKS clusters, Azure Databricks workspaces and Entra Domain Services.
+
+::: remember The trap
+If storage or a database is **encrypted with your own key**, and the Key Vault that holds it moves in the same transfer, Microsoft warns that the result can be **unrecoverable**. Return to platform-managed keys first, or use another vault.
+:::
+
+## Transfer or rebuild?
 
 ```mermaid
 flowchart TB
-  S{Strategy} --> A[Transfer the subscription<br/>keeps resources, re-bind identity]
-  S --> B[Rebuild in target tenant<br/>IaC + data migration]
-  A --> A1[Faster, fewer data moves<br/>but everything identity-related must be fixed]
-  B --> B1[Clean, repeatable, testable<br/>but data copy + DNS cutover]
+  A{Anything on the<br/>cannot-transfer list?} -->|yes, much| R[Rebuild in the<br/>new directory]
+  A -->|no or little| B{Is it described<br/>as code?}
+  B -->|yes| R
+  B -->|no| C{Can customers accept<br/>one risky evening?}
+  C -->|yes| T[Transfer the<br/>subscription]
+  C -->|no| R
 ```
 
-## The layer-by-layer plan (how I'd explain it)
+| | Transfer | Rebuild |
+|---|---|---|
+| Data | Stays where it is | Must be copied |
+| Names and addresses | Mostly kept | New; names must be unique worldwide |
+| Practice beforehand | Hard: the move happens once | Easy: build it as often as you like |
+| Going back | Transfer again, and repair again | Point the names to the old one |
+| Afterwards | Old habits move along | Clean, and documented by the code |
+
+With around 50 resources, rebuilding is usually attractive. That number is small enough to describe in Bicep or Terraform, and the result can be tested for weeks with no effect on customers. With 5,000 resources the balance changes.
+
+## A plan that keeps a way back
 
 ```mermaid
 flowchart LR
-  N[Network<br/>VNets, DNS, certs] --> C[Compute<br/>App Service, functions]
-  C --> D[Data<br/>SQL, backups]
-  D --> ST[Storage<br/>blobs, keys]
-  ST --> AP[App config<br/>identities, Key Vault, app regs]
-  AP --> E[Edge<br/>Front Door, custom domains]
-  E --> V[Validate<br/>smoke tests, tenants, rollback window]
+  I[Inventory<br/>and identities] --> Z[Prepare the new<br/>landing zone] --> B[Build<br/>from code] --> C[Copy data<br/>early] --> P[Pilot<br/>one customer] --> D[Final copy,<br/>change names] --> V[Validate<br/>each customer]
 ```
 
-1. **Inventory and dependency map** of all resources and identities.
-2. **Target landing zone** prepared first (policy, networking, RBAC) in the new tenant.
-3. **Data** copied with a final delta sync inside the downtime window; backups verified in the target.
-4. **Identities and secrets** recreated (managed identities, Key Vault access, app registrations).
-5. **DNS and custom domains** moved last; low TTLs set days in advance.
-6. **Validation** per customer tenant of the platform, with a defined rollback window.
+1. **List identities before resources.** For each connection, ask who signs in, how, and in which directory. A table of 51 resources hides perhaps 80 such relations.
+2. **App registrations** are created anew, so they get new client IDs and secrets. Customers who gave consent to the old one must consent again, and *they* need notice weeks ahead.
+3. **Copy blobs early, then only the changes.** `azcopy sync` with short-lived signatures works between directories.
+4. **Databases:** a copy across directories needs SQL logins, not Entra accounts, or an export for small ones. Measure the time with production-sized data.
+5. **Names last.** Custom domains and certificates are validated in the new environment beforehand, and then the record changes.
+6. **Backups don't follow.** Old recovery points stay in the old vault. Keep that subscription until their retention has ended, and make sure that the new one has a *tested* restore on day one.
 
-::: remember Cross-tenant rule
-**Subscriptions move, identities don't.** Plan the identity layer first.
-:::
+## Validate per customer, not per server
+
+A green dashboard says that the platform runs. It doesn't say that customer 7 can sign in and generate a document with *their* template and logo. Write one short test per customer: sign in, create, download, compare. Automate it, run it before and after, and keep the old environment ready until every line is green.
 
 ::: gap Interview the copy of me
 - Which strategy did I choose, and why?
@@ -62,11 +83,16 @@ flowchart LR
 :::
 
 ```flashcards
-What happens to RBAC assignments on subscription transfer to a new tenant? | They are removed.
-Why lower DNS TTLs days before cutover? | So clients pick up the new address quickly at cutover.
-Main thing to recreate after a tenant move? | Identity: managed identities, Key Vault access, app registrations.
+What is deleted permanently when a subscription changes directory? | Role assignments and custom roles.
+What blocks the transfer of an Azure SQL database? | Entra authentication being enabled.
+Which transfer can make data unrecoverable? | Encryption with a customer key whose vault moves too.
+Main advantage of rebuilding? | It can be practised and tested before anyone is affected.
+What must customers do again after a new app registration? | Give consent.
+Do backups move with the platform? | No. Keep the old vault until retention ends.
 ```
 
 ## References
 
-- Microsoft Learn, *Transfer an Azure subscription to a different Microsoft Entra directory*: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription)
+- Microsoft, *Transfer an Azure subscription to a different Microsoft Entra directory*: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription)
+- Microsoft, *Copy an Azure SQL database to a different subscription and tenant*: [techcommunity.microsoft.com](https://techcommunity.microsoft.com/t5/azure-database-support-blog/how-to-copy-azure-sql-database-to-a-different-subscription-and/ba-p/3965985)
+- Microsoft, *Copy blobs between storage accounts with AzCopy*: [learn.microsoft.com](https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-blobs-copy)

@@ -1,71 +1,108 @@
 ---
 title: Azure architecture (AZ-305 level)
 group: cloud
-summary: Landing zones, identity with Entra ID, networking, the Well-Architected Framework and how my data-center instincts translate to Azure.
+summary: Azure for someone who built data centres: what translates and what misleads, landing zones, zones and regions with real availability arithmetic, network paths, identity first, and design questions of the kind AZ-305 asks.
 order: 1
 tags: azure, az-305, az-104, landing zone, entra id, well-architected, caf, hub and spoke, private endpoint, bicep, terraform
 links: era-ai-platform, azure-app-service, cross-tenant-migration, windows-server-ad, certifications, enterprise-architecture, kubernetes, object-storage-s3
 ---
 
-I hold **Microsoft Certified: Azure Solutions Architect Expert (AZ-305, 2026)** and **Azure Administrator Associate (AZ-104, 2026)**, and I design Azure hosting for business applications today ([[era-ai-platform]]).
+I hold **Azure Solutions Architect Expert (AZ-305)** and **Azure Administrator Associate (AZ-104)**, both earned in 2026, and I design Azure hosting for business applications ([[era-ai-platform]]).
 
-## The mental model: data center → Azure
+Azure is easier to learn after data centres, and there is one trap: the familiar words mean slightly different things.
 
-| Data-center concept I know | Azure equivalent |
-|---|---|
-| Two data centers + DR | **Availability zones** (separate DCs in a region) + **paired regions** |
-| VMware cluster | VM Scale Sets, **Azure VMware Solution**, or PaaS (App Service, AKS) |
-| VLANs, firewalls, ACI contracts | **VNets, subnets, NSGs, Azure Firewall**, private endpoints |
-| Active Directory | **Microsoft Entra ID** (+ AD DS for legacy) |
-| NetApp | Azure Files, **Azure NetApp Files**, managed disks, Blob |
-| NetBackup | **Azure Backup**, Recovery Services vaults; **Azure Site Recovery** for DR |
-| vRealize catalogue + chargeback | **Azure Policy**, management groups, tags, **Cost Management** |
-| Splunk / SCOM | **Azure Monitor**, Log Analytics, Application Insights |
+## A dictionary, with warnings
 
-## A landing zone in one picture
+| In my data centre | In Azure | Careful |
+|---|---|---|
+| Two data centres | Availability zones | Zones are close together. They protect from a building fire, not from a regional fault |
+| VLAN | Subnet in a virtual network | Subnets in the same network can talk by default |
+| Firewall rule | Network security group | Applied at subnet or card; no central view unless you build one |
+| Active Directory | Entra ID | Not the same product: no group policies, no computer tree |
+| NetBackup | Azure Backup | Deleted resources may take their short-term backups with them; read the retention rules |
+| Buying a server | An API call | The budget owner finds out next month |
+
+## Landing zones: rules before applications
 
 ```mermaid
 flowchart TB
-  T[Entra ID tenant] --> MG[Management groups<br/>policy & RBAC inheritance]
-  MG --> PL[Platform subscriptions]
-  MG --> LZ[Landing-zone subscriptions<br/>one per app / environment]
-  PL --> HUB[Hub VNet<br/>Firewall · VPN/ExpressRoute · DNS]
-  LZ --> SP1[Spoke VNet: app A]
-  LZ --> SP2[Spoke VNet: app B]
-  HUB <-- peering --> SP1
-  HUB <-- peering --> SP2
-  HUB --- ONP[On-prem data center]
+  T[Entra ID] --> MG[Management groups<br/>rules are inherited]
+  MG --> P[Platform<br/>network, identity, logs]
+  MG --> A[Applications]
+  A --> S1[Finance<br/>production]
+  A --> S2[Finance<br/>test]
+  P --> HUB[Hub network<br/>firewall, DNS,<br/>link to office]
+  HUB <--> S1
+  HUB <--> S2
 ```
 
-The **Cloud Adoption Framework (CAF)** defines landing zones: identity, management groups, policy, networking (hub-and-spoke or Virtual WAN), and subscriptions as units of scale and billing.
+A **landing zone** is the prepared ground an application is placed on: network, rules, logging and access already exist. The unit is the **subscription**, one for each application and environment, because cost, access and limits are all cut along that line.
 
-## Well-Architected Framework: five pillars
+Rules live in **Azure Policy**, and the strong ones *deny*: no public address on a database, only European regions, no resource without a cost owner. A rule in a document is a wish. A rule in Policy is a property of the platform.
 
-::: remember "CROPS"
-**C**ost optimisation · **R**eliability · **O**perational excellence · **P**erformance efficiency · **S**ecurity. Every design review should touch all five.
+## Availability with real numbers
+
+Each service has an SLA, and a request needs **all** of them:
+
+```text
+Front Door 99.99% × App Service 99.95% × SQL Database 99.99%
+= 99.93%  →  about 30 minutes a month
+```
+
+Zones raise the individual figures. A second **region** protects from what zones can't, and roughly doubles the cost. It also adds the difficult part: data copied between distant regions is always a little behind. So choose from the business side:
+
+| May be down for | Design |
+|---|---|
+| A day | One region, zones, backups copied elsewhere |
+| A few hours | The same, plus everything as code and a practised rebuild |
+| Minutes | Second region running small, database replicated |
+| Never noticed | Active in both; the application must be *written* for it |
+
+**Don't assume that your region has a partner.** Older material teaches "paired regions" as the standard answer. Many newer regions have [no pair](https://learn.microsoft.com/azure/reliability/regions-paired), Indonesia Central, Italy North and Poland Central among them. Sweden Central is paired with Sweden South, which has restricted access. Where there is no pair, geo-redundant storage may not be offered, and you choose the second region and the replication yourself.
+
+## Network: which door?
+
+| Need | Use |
+|---|---|
+| An app reaches a database privately | Private endpoint, **and** its private DNS zone |
+| Public web traffic | Front Door or Application Gateway, with a web firewall |
+| Office to Azure | VPN to begin with; ExpressRoute for steady, large traffic |
+| Many networks | Hub and spoke, or Virtual WAN when there are many sites |
+
+Private endpoints fail in one typical way. The endpoint exists, but the name still resolves to the public address. When "it works from the portal but not from the app", ask for the DNS answer first: `nslookup mydb.database.windows.net` must return a private address.
+
+## Identity is the real perimeter
+
+- **People:** Entra groups, never individual assignments. Administrator roles activated for an hour through Privileged Identity Management.
+- **Applications:** managed identities. If there is a password in a configuration file, the design isn't finished ([[azure-app-service]]).
+- **Emergency:** two break-glass accounts outside the normal sign-in rules, monitored, with their use tested twice a year.
+
+## Five pillars, one honest question each
+
+The Well-Architected Framework has **cost, reliability, operational excellence, performance and security**. The pillars conflict, and that is the point. A second region improves reliability and hurts cost. A strict network improves security and slows operations. A review is good when somebody can say **what we gave up, and why**.
+
+## Think like the exam
+
+*A finance application needs at most 15 minutes of data loss and one hour of recovery if a region fails. The team is small.* Which database design?
+
+Not backups alone: restoring in another region can take longer than an hour. Not an active-active design either, which a small team can't run. **A failover group** for Azure SQL fits. Replication is asynchronous with seconds of delay, there is one name for the application, and failover takes minutes. The words "small team" were the decisive hint. The exam, like real life, hides the answer in the constraints.
+
+::: remember CROPS
+**Cost, Reliability, Operations, Performance, Security.** Always name what you traded.
 :::
 
-## AZ-305 design areas
-
-1. **Identity, governance and monitoring**: Entra ID, RBAC, Policy, management groups, logging.
-2. **Data storage**: SQL options (Azure SQL DB, Managed Instance, SQL on VM), Cosmos DB, storage tiers and redundancy (LRS/ZRS/GRS).
-3. **Business continuity**: backup, Site Recovery, zone/region redundancy, RTO/RPO mapping.
-4. **Infrastructure**: compute choice, networking, migration (Azure Migrate), app architecture.
-
-## Infrastructure as code
-
-**Bicep** (Azure-native, compiles to ARM templates) and **Terraform** (multi-cloud). My CV lists both. Rule of thumb: Bicep for Azure-only shops, Terraform when the company is multi-cloud or already uses it.
-
 ```flashcards
-Five Well-Architected pillars? | Cost optimisation, reliability, operational excellence, performance efficiency, security.
-Availability zone vs region pair? | Zone: separate DC inside a region. Pair: two regions for geo-DR.
-What groups subscriptions for policy? | Management groups.
-Private endpoint? | A private IP in your VNet for a PaaS service, so traffic stays off the public internet.
-Storage redundancy options? | LRS, ZRS, GRS, GZRS (and read-access RA-GRS/RA-GZRS).
+Do availability zones protect from a regional failure? | No, only from the loss of a building or zone.
+99.99% × 99.95% × 99.99%? | About 99.93%, or 30 minutes a month.
+Does every Azure region have a pair? | No. Many newer ones, such as Indonesia Central, don't.
+Unit of cost, access and limits in a landing zone? | The subscription.
+Private endpoint exists but the app fails: first check? | Whether the name resolves to the private address.
+Azure SQL design for 15 min data loss and 1 h recovery across regions? | A failover group.
 ```
 
 ## References
 
-- Microsoft Azure Well-Architected Framework: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/well-architected/)
-- Cloud Adoption Framework, Azure landing zones: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/)
-- Exam AZ-305 study guide: [learn.microsoft.com](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305)
+- Microsoft, *Azure Well-Architected Framework*: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/well-architected/)
+- Microsoft, *What is an Azure landing zone?*: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/)
+- Microsoft, *Azure region pairs and nonpaired regions*: [learn.microsoft.com](https://learn.microsoft.com/azure/reliability/regions-paired)
+- Microsoft, *AZ-305 study guide*: [learn.microsoft.com](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305)
