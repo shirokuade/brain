@@ -4,8 +4,10 @@ group: cloud
 summary: Putting a TensorFlow model next to the cameras: the bandwidth arithmetic that justifies it, how frames become an alarm, why 99% accuracy can still be useless, and the privacy rules that apply in Europe.
 order: 9
 tags: edge ai, tensorflow, tflite, object detection, cctv, vss, rtsp, computer vision, inference
-links: era-service-delivery, ai-platform-architecture, education-its, kubernetes
+links: edge-ai-design, edge-ai-operations, era-service-delivery, ai-platform-architecture, education-its, kubernetes
 ---
+
+*This page is the overview. Two deep dives follow: [[edge-ai-design|from the camera to a decision]] and [[edge-ai-operations|proving it and running it]].*
 
 As service delivery lead I was responsible for video surveillance and **designed an edge-computing solution with TensorFlow for detecting security breaches in real time** ([[era-service-delivery]]). The rest of this page explains how such systems work in general, with invented numbers.
 

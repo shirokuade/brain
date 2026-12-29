@@ -4,8 +4,10 @@ group: infra
 summary: How a server request goes from a ticket to a finished machine. The moving parts, a blueprint you can read, where the time really goes, day-two actions and expiry, how these projects fail, and what the product is called today.
 order: 4
 tags: vrealize, aria automation, vcf automation, orchestrator, self-service, private cloud, blueprint, cloud template, lease, day 2, platform engineering, golden path
-links: project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, chargeback-finops, terraform-iac, sre-bridge, kubernetes, vmware-broadcom-changes, capacity-planning
+links: vcf-architecture, vcf-migration-path, project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, chargeback-finops, terraform-iac, sre-bridge, kubernetes, vmware-broadcom-changes, capacity-planning
 ---
+
+*Two deep dives cover what came after: [[vcf-architecture|how VCF 9 is built]] and [[vcf-migration-path|the way there, and whether to go]].*
 
 I introduced a **VMware vRealize** self-service portal at Pertamina. It cut the time to provision a server by **87%**, and it included an automated **disposal** process that returned unused resources ([[project-itsm-private-cloud]]). The rest of this page explains the technology and typical practice.
 

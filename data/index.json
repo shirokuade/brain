@@ -1033,6 +1033,64 @@
    "text": " Part 2 of the bcp dr fundamentals business continuity and DR chapter . Previous bia dr strategy impact analysis . Next dr patterns ransomware patterns, cloud and ransomware . evidence What is mine and what is typical My CV confirms that I led the business continuity plan for a secondary data center and a 17 hour recovery test with business users that met the recovery time target . The project included resilience and reliability tests and full interruption tests with written scenarios, and it identified weaknesses for improvement project bcp chargeback . The playbook below is general practice , not a record of that test. All times and figures are illustrative. gap Interview the copy of me Which scenario did the 17 hour test use, and which systems/tiers were in scope? What were the RTO targets, and how close did we come? The top three weaknesses found, and what changed afterwards? Did we fail back the same day? 1. Climb the ladder Test What it proves Risk How often typical Plan review The document is current None Every quarter Tabletop People know their roles and can decide None Twice a year Component One database or server group recovers Low Every month Parallel Systems start at the second site while production continues Low, if isolated Twice a year Full interruption The business can work without the first site Real Yearly, or less often Do not begin at the top. A team that has never recovered a single database will learn that on the most expensive day possible. And do not stop at the parallel test. It cannot reveal that an application still quietly reads a file from the old site, because the old site is still there. Isolation is the danger of the parallel test. If a copied system can reach the real network, it may send real orders or emails. Check the isolation before starting anything. 2. Permission and criteria, six to ten weeks before Approval in writing , from someone who can accept the business risk. It names the date, the window and the possible consequences. Success criteria that a stranger could check Key users can post an invoice at the second site within 8 hours of the declaration. No more than 15 minutes of data is lost. All 20 business test cases are completed. Stop criteria , equally precise If the ERP database is not open 5 hours after the declaration, or if data is found to be inconsistent, we return to the primary site. Work backwards to find the latest decision time. Suppose that the business needs production on Monday at 07 00, and returning takes 6 hours plus 2 hours of reserve. The last moment to decide is Sunday at 23 00 . Write the time on the wall. Late in a long test, everyone is tired and believes that success is ten minutes away. A change freeze for everything else, and a change record for the test itself itil incident problem change . 3. Scenarios \"The data center is gone\" is the classic scenario, and it is only one of several Scenario What it exercises that others do not Site lost without warning The decision, and work with incomplete information Storage fails, servers are fine Choosing between local repair and moving The network between sites is cut Two sites that both think they are in charge Ransomware Clean copies, sign in from zero dr patterns ransomware The key engineer is unavailable The quality of the runbook The last one costs nothing. Send the specialist for coffee, and let someone else follow the document. 4. Roles Role Does Does not Test director Keeps time, decides, may stop the test Type commands Workstream leads Network, storage, platforms, databases, applications Change the plan alone Timekeeper Writes down each step with start and end Judge Business users Do real work from the test cases Accept \"it should work\" Communicator Informs everybody at fixed times Speculate Suppliers on call Help within an agreed time For a test longer than about 12 hours, plan two shifts with an overlap of 30 minutes. Tired people make mistakes on the way back, when everyone relaxes. 5. The day In this i"
   },
   {
+   "slug": "edge-ai-design",
+   "title": "Edge AI deep dive 1: from the camera to a decision, designed on paper first",
+   "group": "cloud",
+   "summary": "One box for sixteen cameras. The time budget in milliseconds, why the video decoder is full before the AI chip is, choosing pixels before models, what the camera can do by itself, and what the box does when the line is down.",
+   "years": "",
+   "order": 9.1,
+   "tags": [
+    "edge ai",
+    "computer vision",
+    "rtsp",
+    "onvif",
+    "litert",
+    "tensorflow lite",
+    "npu",
+    "gpu",
+    "decoder",
+    "latency budget",
+    "sizing",
+    "tracking",
+    "pixels",
+    "store and forward",
+    "offline",
+    "quantisation",
+    "mqtt"
+   ],
+   "words": 1481,
+   "text": " Part 1 of the deep dive on edge ai vss edge AI for video . Next edge ai operations proving it, running it, and seven interview questions . My part in such a system is described in the edge ai vss overview . This page is a design exercise with an invented task and doesn't describe the system at my employer a warehouse with 16 cameras. Somebody should be told within five seconds if a person enters the yard at night. 1. Begin at the end The first question isn't which model. It's what a person does with the alarm . Five seconds, until what? The technology has a share of 1.5 seconds. Making the model twice as fast saves a tenth of a second. A picture with a frame around the person saves the guard several. Design the alarm before the model a clip of six seconds, a sharp picture, the place in words \"Yard, gate 3\" , and two buttons real and false . 2. Pixels before models No model finds what isn't in the picture. As a rough rule for planning, a person should be at least 40 to 60 pixels high for a detector, after the image has been made smaller for the model. That is where the trap is So before you buy a larger model, try these cut out the part that matters, move the camera, use a longer lens, put up a lamp. A lamp for €80 beats many weeks of training. Go to the site at night, when it rains. Take pictures from each camera and measure the smallest person that should count. This one evening decides about the project. 3. What fills up first? Everyone looks at the AI chip. Calculate it That works, with room for bad moments. But before the model there's something that hardly any data sheet mentions in large print the video has to be unpacked. And a camera sends 25 pictures a second, even if you only want 5. Because each picture builds on the one before, you can't simply leave out four of five. With a built in video decoder this is possible, on ordinary processor cores it's a heavy load. So the first question about any device is how many streams it decodes , and only the second one is how fast it calculates. Three ways out if it's too much The second stream. Most cameras deliver a small picture at the same time such as 640 × 360 at 5 a second . Use this one for the model and the large one only for the recorder and the clip. Look only when something moves. Cheap, but rain and trees move as well. Let the camera do it. See the next section. 4. Where does the calculation take place? In the camera In a box on site In the data centre Good for Simple things person, vehicle, line crossed Own models, several cameras together Search in old recordings, training Bandwidth Only events Only events Everything If the line fails Continues Continues Blind Weakness The manufacturer decides what it can do One more device in a dusty cupboard Cost, privacy Many newer cameras recognise people and vehicles by themselves. If that's enough, don't build anything . The interesting work is then the rule and the alarm. An own model is worth it if the thing is special \"person without a helmet beside the running crane\" . So that you aren't bound to one manufacturer, look for the common language, ONVIF . Its profiles say what a device can do T for video, M for the results of analysis. The old Profile S is being retired because its way of signing in no longer fits today's security https //www.onvif.org/?p=8621 . Since mid 2026 no new products can be declared conformant to it. Existing systems keep working, but a tender in 2027 shouldn't ask for S. 5. The model small, borrowed, retrained Nobody starts from zero. A finished detector knows \"person\" from millions of pictures. You add a few hundred or thousand from your cameras and train the last part. What counts isn't the number, it's the variety night, rain, snow, high visibility vests, umbrellas, a person carrying a large box, and many pictures with nobody in them that still look suspicious. Then it's made small and moved to the runtime of the device. For TensorFlow that was TensorFlow Lite, today LiteRT https //developers.g"
+  },
+  {
+   "slug": "edge-ai-operations",
+   "title": "Edge AI deep dive 2: proving that it works, and running forty boxes",
+   "group": "cloud",
+   "summary": "Why a test with 30 staged break-ins proves less than you think, what happens to a model at a camera it has never seen, updating forty sites without driving to them, the rules in Sweden and the EU, and seven interview questions.",
+   "years": "",
+   "order": 9.2,
+   "tags": [
+    "edge ai",
+    "evaluation",
+    "confidence interval",
+    "acceptance test",
+    "distribution shift",
+    "wilds",
+    "drift",
+    "fleet management",
+    "canary",
+    "rollback",
+    "shadow mode",
+    "gdpr",
+    "imy",
+    "camera surveillance",
+    "cyber resilience act",
+    "interview questions",
+    "computer vision"
+   ],
+   "words": 1771,
+   "text": " Part 2 of the deep dive on edge ai vss edge AI for video . Previous edge ai design from the camera to a decision . The demonstration works. It always does. This page is about the time after it, with typical practice and invented numbers. 1. Thirty staged break ins You walk through the yard 30 times at night. The system reports 27. \"90% detected!\" How sure is that? 95% range, Wilson's method. So a perfect test with 30 attempts can't distinguish a system that misses nothing from one that misses every ninth. If the contract says \"at least 95%\", you need several hundred attempts, or a more honest contract. And who walked? The same colleague, upright, at a normal pace, at 22 00? Somebody who really wants to get in crouches, runs, comes in the rain and wears dark clothes. Make a list and tick off combinations who × how × where × light × weather . Ten well chosen different attempts teach more than thirty equal ones. False alarms are measured in another way let it run quietly for two weeks , at all cameras, and count. In five hours of testing there's no fox, no storm and no delivery at 4 a.m. 2. The camera it has never seen A model gets excellent marks on your test pictures. Then you install it at the next site, and it's poor. Has somebody made a mistake? Usually only this the test pictures came from the same cameras as the training pictures. The model had learned the background too. A well known collection of research data shows how large the effect is. In photos from camera traps for wild animals, a model scored 47 on pictures from known cameras and 31 on new ones https //arxiv.org/pdf/2012.07421 macro F1, out of 100 . The same animals and the same model, just a different place. From this follow two rules 1. Divide by camera and not by picture. Whole cameras must be kept out of training. Only they show what will happen at the next site. 2. Each new site begins in shadow mode. The model runs and records, but alarms nobody. After two weeks you look at the results, set thresholds and zones, and only then switch the alarm on. My master's thesis was tested in the same way vera methods results . 3. Forty boxes One box is a project. Forty are an operation. A calculation that's sobering So on almost every fifth look, something is broken somewhere . That's normal. It must be visible, it mustn't disturb the others, and it must be repairable without a trip. Three things have a version the software, the model and the settings . Most faults come from the third, because somebody moved a zone on site \"just quickly\". Two places on the disk, A and B. The new version goes into the free one. If the box doesn't report healthy within ten minutes of restarting, it goes back by itself. Otherwise somebody has to drive 400 km. A spare box on the shelf, that needs only a name, and a page with pictures so that the caretaker can exchange it. 4. What to look at every day Signal Tells you Last sign of life from each box Alive? Pictures per second per camera One camera frozen among 16? Brightness and sharpness Spider web, dirt, turned camera, broken lamp Detections per day, compared with the usual Suddenly none is something wrong? Suddenly many what has changed? Share of \"false\" that the guards press The true quality, measured for free Temperature It'll be slower in summer The absence of alarms is the most dangerous state, because it looks like success. So send a test alarm once a week somebody walks through the picture, on purpose. If no message comes, you've found a fault before a burglar did. 5. The feedback that nobody gives The guards are supposed to press \"real\" or \"false\". After three weeks they no longer do. Why should they? Nothing ever happens as a result. Show them that it does. \"You marked 41 false alarms at gate 3. It was the flag. We've changed the zone, now there are two a week.\" This single message earns more training data than any instruction. And be careful with the material only what is marked by people and looked at again belongs in training."
+  },
+  {
    "slug": "edge-ai-vss",
    "title": "Edge AI for video surveillance (TensorFlow)",
    "group": "cloud",
@@ -1050,8 +1108,8 @@
     "computer vision",
     "inference"
    ],
-   "words": 877,
-   "text": " As service delivery lead I was responsible for video surveillance and designed an edge computing solution with TensorFlow for detecting security breaches in real time era service delivery . The rest of this page explains how such systems work in general, with invented numbers. Why compute at the edge? The film can stay on a recorder in the building. Only what matters travels. You also gain time, since the decision doesn't wait for a network, and privacy, because most video never leaves the site. The price is operations 200 cameras in one server room is one system, while small computers in eleven buildings are eleven systems. From frame to alarm The model only says \"person, 87%\". A breach is a rule, not an object a person, in this area, after 22 00, for more than three seconds. Keeping rules outside the model has a practical benefit. The security team can change a zone without anybody training anything. Tracking matters for the same reason. Requiring the same person in several frames removes most of the single frame mistakes made by rain, shadows and insects on the lens. The base rate trap A model is right 99% of the time. Is that good? Real breaches might be two a day. Nobody will look at the third thousand of false alarms, and the system is switched off in a week. When the event is rare, the false alarm rate decides everything . So agree on a number people can live with, for example five alarms per guard per shift, and tune backwards from it. Measure Question Who cares Precision Of the alarms, how many were real? The guard Recall Of the breaches, how many did we catch? The security manager Time to alarm Can someone still act? Both Raising the threshold improves the first and harms the second. There is no best setting, only a choice, and the owner of the risk should make it. Making the model small Edge devices have little memory, so models are quantised weights stored in 8 bits instead of 32. Google's documentation gives about 4 times smaller and more than 3 times faster for full integer conversion, which also runs on Edge TPU accelerators LiteRT https //developers.google.com/edge/litert/conversion/tensorflow/quantization/post training quantization . TensorFlow Lite is called LiteRT today. Always measure accuracy again after quantising, with night images included. Small and distant objects suffer first. Running it for years Version models like software , roll out to one office first, and keep the previous version on the device. Watch for silence. A device that sends no alarms is either in a quiet building or dead. Send a heartbeat with frame rate and temperature. Expect the world to move. A new fence, a tree in leaf or a turned camera changes the picture. Check samples every month. Privacy isn't a footnote In Europe, video of people is personal data. The data protection board's guidelines on video devices https //www.edpb.europa.eu/system/files/2026 04/summary edpb guidelines 201903 video devices en.pdf ask for a specific purpose \"property protection\" is too vague, \"preventing theft in the warehouse\" isn't , a clear sign before the monitored area, and short storage, where a few days are often enough. Recognising who someone is is a different legal category from detecting that someone is there . A design that detects persons without identifying them avoids the hardest questions, so make that choice first and write it down ai governance . remember Detect at the edge, decide by rule, send the event And ask how many false alarms per shift before you ask about accuracy. gap Interview the copy of me What exactly did it detect, on which hardware, for how many cameras/sites? Was it a pilot or rolled out? Before/after effect on response time or incidents? How were privacy and data retention handled? References Google, Post training quantization LiteRT developers.google.com https //developers.google.com/edge/litert/conversion/tensorflow/quantization/post training quantization European Data Protection Board, Guidelines 3/2019 on process"
+   "words": 898,
+   "text": " This page is the overview. Two deep dives follow edge ai design from the camera to a decision and edge ai operations proving it and running it . As service delivery lead I was responsible for video surveillance and designed an edge computing solution with TensorFlow for detecting security breaches in real time era service delivery . The rest of this page explains how such systems work in general, with invented numbers. Why compute at the edge? The film can stay on a recorder in the building. Only what matters travels. You also gain time, since the decision doesn't wait for a network, and privacy, because most video never leaves the site. The price is operations 200 cameras in one server room is one system, while small computers in eleven buildings are eleven systems. From frame to alarm The model only says \"person, 87%\". A breach is a rule, not an object a person, in this area, after 22 00, for more than three seconds. Keeping rules outside the model has a practical benefit. The security team can change a zone without anybody training anything. Tracking matters for the same reason. Requiring the same person in several frames removes most of the single frame mistakes made by rain, shadows and insects on the lens. The base rate trap A model is right 99% of the time. Is that good? Real breaches might be two a day. Nobody will look at the third thousand of false alarms, and the system is switched off in a week. When the event is rare, the false alarm rate decides everything . So agree on a number people can live with, for example five alarms per guard per shift, and tune backwards from it. Measure Question Who cares Precision Of the alarms, how many were real? The guard Recall Of the breaches, how many did we catch? The security manager Time to alarm Can someone still act? Both Raising the threshold improves the first and harms the second. There is no best setting, only a choice, and the owner of the risk should make it. Making the model small Edge devices have little memory, so models are quantised weights stored in 8 bits instead of 32. Google's documentation gives about 4 times smaller and more than 3 times faster for full integer conversion, which also runs on Edge TPU accelerators LiteRT https //developers.google.com/edge/litert/conversion/tensorflow/quantization/post training quantization . TensorFlow Lite is called LiteRT today. Always measure accuracy again after quantising, with night images included. Small and distant objects suffer first. Running it for years Version models like software , roll out to one office first, and keep the previous version on the device. Watch for silence. A device that sends no alarms is either in a quiet building or dead. Send a heartbeat with frame rate and temperature. Expect the world to move. A new fence, a tree in leaf or a turned camera changes the picture. Check samples every month. Privacy isn't a footnote In Europe, video of people is personal data. The data protection board's guidelines on video devices https //www.edpb.europa.eu/system/files/2026 04/summary edpb guidelines 201903 video devices en.pdf ask for a specific purpose \"property protection\" is too vague, \"preventing theft in the warehouse\" isn't , a clear sign before the monitored area, and short storage, where a few days are often enough. Recognising who someone is is a different legal category from detecting that someone is there . A design that detects persons without identifying them avoids the hardest questions, so make that choice first and write it down ai governance . remember Detect at the edge, decide by rule, send the event And ask how many false alarms per shift before you ask about accuracy. gap Interview the copy of me What exactly did it detect, on which hardware, for how many cameras/sites? Was it a pilot or rolled out? Before/after effect on response time or incidents? How were privacy and data retention handled? References Google, Post training quantization LiteRT developers.google.com https //developers."
   },
   {
    "slug": "education-its",
@@ -1532,6 +1590,61 @@
    ],
    "words": 998,
    "text": " This page is the overview. Three deep dives follow kubernetes networking the network , kubernetes operations running a cluster , and kubernetes security questions security and interview questions . Memory has kubernetes memory internals its own page . My practical depth in Kubernetes comes from research. At KTH I ran experiments on Google Kubernetes Engine and designed a memory recommender that did better than the standard one in our tests vera paper . Coming from VMware, I found one idea that explains the rest. You describe, it repairs In vCenter you do things create, start, move. In Kubernetes you write what should exist, and loops compare that with reality, for ever. So if you delete a pod to get rid of it, another appears. The system isn't disobeying. You changed reality, not the wish. From VMware helpful, and misleading VMware Kubernetes Where the comparison fails Virtual machine Pod A pod is never repaired or moved, only replaced, with a new address ESXi host Node You don't care which one DRS Scheduler It places once , and doesn't rebalance afterwards HA restart Controller No restart on shared storage a new pod is made Reservation Request The same idea, and just as often set wrongly Template Image and manifest Changes go through Git, not through a console The first line changes design. Anything written inside a pod is gone with it, so data belongs in a volume, a database or object storage. Requests and limits A request is what the scheduler sets aside. A limit is the ceiling the kernel enforces. A node with 16 GB available The scheduler counts promises, not usage . This is why clusters are expensive while the graphs show idle machines. Exceeding the limit has different results Above the limit CPU Slowed down. The application becomes slow, and no error appears Memory Killed at once, OOMKilled , exit code 137 If the node itself runs out of memory, pods using more than they requested are the first to go. A pod with requests equal to limits is the best protected. Use that for databases and other things that must stay. A frequent recommendation always set memory requests and limits, set CPU requests, and think twice before setting CPU limits. More in kubernetes memory internals . Three autoscalers Changes Reacts to Weakness HPA Number of pods Load now New pods need time to start VPA Size of pods Usage in the past Can't foresee a peak it has never seen Cluster autoscaler, Karpenter Number of nodes Pods that don't fit Minutes, not seconds Don't let HPA and VPA both act on the same measure, or they will fight. The weakness of VPA is exactly what I studied scientific jobs with a sudden peak on their first run. Resizing used to mean restarting. Since version 1.35 a running pod can be resized in place https //kubernetes.io/blog/2025/12/19/kubernetes v1 35 in place pod resize ga/ as a stable feature, which makes vertical scaling practical for long jobs. In 1.37, scaling to zero with HPA reached beta. A pod that won't start Read the status, because it already says which part to look at Status Meaning Look at Pending No node fits Requests, GPU, node taints, volume in another zone ImagePullBackOff Can't fetch the image Name, tag, registry access CrashLoopBackOff Starts and dies The log of the previous attempt Running , no traffic Not ready, or labels don't match Readiness probe, service endpoints And a classic a liveness probe that asks the database. The database is slow for a minute, every pod fails its probe, all restart together, and the database receives a storm of new connections. Liveness should ask \"am I stuck?\". Readiness may ask \"can I serve?\". Do you need it? Kubernetes brings standard operations to many services, and brings a platform that itself needs care, with a new version about every four months. For three web applications, azure app service is less work and just as good. For dozens of services, for GPUs shared between teams, or for running the same way on site and in a cloud, it earns its keep ai platform kubernetes ."
+  },
+  {
+   "slug": "leading-across-cultures",
+   "title": "Leadership deep dive 1: teams in several countries",
+   "group": "practice",
+   "summary": "What research says about national culture (less than most courses claim), six questions that replace stereotypes, the two shared hours between Stockholm and Jakarta, why your e-mail sounds different at the other end, and how a team learns to bring you bad news.",
+   "years": "",
+   "order": 16.1,
+   "tags": [
+    "leadership",
+    "culture",
+    "hofstede",
+    "culture map",
+    "distributed teams",
+    "time zones",
+    "written communication",
+    "psychological safety",
+    "feedback",
+    "trust",
+    "hierarchy",
+    "consensus",
+    "nordic",
+    "indonesia",
+    "handover",
+    "working agreement"
+   ],
+   "words": 1473,
+   "text": " Part 1 of the chapter on stakeholder management stakeholders and leadership . Next leading difficult conversations difficult conversations and seven interview questions . I've worked in Indonesia, with suppliers from several countries, and studied in Stockholm era kth . This page doesn't collect anecdotes about nations. It asks what is known, and which habits work anywhere. The examples are invented. 1. How much does a passport explain? Everybody knows the charts on which countries have points for hierarchy or individualism. They're useful for one thing noticing that your own normal isn't the normal. As a forecast about a person, they're weak. A team of researchers put together 558 studies from 32 countries https //news.ncsu.edu/2016/05/nationality as work value indicator . About 80% of the differences in work values lay within countries and only about 20% between them. For the attitude to hierarchy, occupation explained more than nationality. So a network engineer in Bandung may have more in common with one in Gothenburg than with a salesperson next door. In practice Use what you know about a country as a question , never as an answer. Expect differences between the professions in the room too. Finance and operations are two cultures in every country. If you hear yourself say \"they're like that\", you've stopped looking. 2. Six questions instead of a map Ask these about any new team, and answer them about yourself first Question One end The other end How is a \"no\" said? \"No, that won't work\" \"It may be a little difficult\" Who may contradict the boss? Anyone, in the meeting Nobody in the room, somebody afterwards When is something decided? When the boss has spoken When nobody has objections left What does silence mean? Agreement \"I have a concern, and nobody asked\" What is a date? A promise An intention, if nothing comes up Where does trust come from? You did what you said We've eaten together They're scales and not boxes, similar to those in Erin Meyer's The Culture Map . What matters is the distance between two people, and not where each of them is. A Dutch colleague may find a Swede indirect. An Indonesian may find the same Swede direct. The third line causes the most expensive misunderstandings. One side leaves the meeting thinking that it's been decided, while the other thinks that it's been discussed. The cure is a sentence at the end \"Is this a decision, or a proposal we'll come back to on Thursday?\" 3. Two shared hours Stockholm and Jakarta, both working from 9 to 17 A question that is asked at 11 05 in winter gets its answer the next day. If the answer contains a question in return, it's the day after. Three rounds are most of a week, for something that takes ten minutes at a table. So the shared hours are the most valuable thing the team has. Don't spend them on reading out status reports. Belongs in the shared hours Belongs in writing Disagreement, feelings, bad news Status A decision with several unknowns Decisions, once made, with the reason Getting to know each other Instructions, handovers A written question that needs no second round has four parts what I want to achieve, what I've tried, what happened, and what I'd do if I don't hear from you. The fourth is the best one. \"If nobody objects by tomorrow 10 00 your time, I'll restart the second node.\" It turns waiting into working. And share the discomfort. If a call must be at 20 00 for somebody, it should be for the others next time. Who always has the bad hour knows exactly who counts. 4. Your e mail doesn't sound like you In experiments, people were asked whether the receiver of their e mail would notice if they were being serious or sarcastic. They expected success in 78% of the cases. It was 56%, hardly better than guessing https //www.apa.org/monitor/feb06/egos . With the voice it was about 75%. And the receivers were convinced they had understood correctly in about 90%. Both sides were wrong, and both were sure. Now add that for most of us English is the "
+  },
+  {
+   "slug": "leading-difficult-conversations",
+   "title": "Leadership deep dive 2: difficult conversations, and how decisions are made in the Nordics",
+   "group": "practice",
+   "summary": "Feedback that changes something, leading people who don't report to you, delegating in steps, how a proposal is anchored in a Swedish company and when a union must be asked first, a conflict played through, and seven interview questions with answers.",
+   "years": "",
+   "order": 16.2,
+   "tags": [
+    "leadership",
+    "feedback",
+    "conflict",
+    "delegation",
+    "influence without authority",
+    "matrix organisation",
+    "förankring",
+    "mbl",
+    "union",
+    "consensus",
+    "disagreement",
+    "one to one",
+    "performance",
+    "interview questions",
+    "nordic"
+   ],
+   "words": 1840,
+   "text": " Part 2 of the chapter on stakeholder management stakeholders and leadership . Previous leading across cultures teams in several countries . A technical lead rarely has the power to order anything. Most of the people needed report to somebody else. What remains are conversations. These are typical ones, with invented people. 1. Feedback what I saw, what it did, a question \"You're unreliable\" is a judgement about a person. It can only be denied. Try three sentences instead What I saw \"The change on Tuesday started without the test being entered.\" What it did \"Operations searched for two hours, because they didn't know about it.\" A question \"What happened there?\" Then be quiet. The third sentence isn't politeness. Often you'll learn something that you didn't know that the tool was down, that somebody had pushed. Within two days, or not at all. Feedback about March, given in September, is a list of charges. Praise as precisely as you criticise. \"Good job\" teaches nothing. \"You called the network team before the change, and that saved us the night\" will be repeated. Criticism in private. That applies everywhere. In a setting where losing face weighs heavily, even praise for one person in front of the group can be uncomfortable. Ask how people like to have it. In a direct culture, wrapping it up too much is unfair as well \"there might perhaps be a small improvement\" can be missed completely. 2. Delegating in steps \"I've delegated it and it went wrong\" usually means that two people had two different steps in mind. Say which one you mean Step \"You...\" For example 1 look into it and tell me, I'll decide A new area, or a high risk 2 propose something, we'll decide together 3 decide, but tell me before you act 4 decide and act, tell me afterwards Most daily work 5 decide. I don't need to know Go up one step after each success and say it aloud \"From now on, changes to the test systems are step 4.\" It costs nothing, and hardly anything motivates more. If you never get beyond 2, you're the bottleneck, and you'll notice it on your holiday. 3. Leading without being the boss Why should the network team help you, when their boss has other goals? \"Because the project is important\" is your reason. Ways that work 1. Find out what they're measured by. If your work makes their number worse, no friendliness will help. Then the two bosses must talk, and it's your job to bring that about. 2. Give before you ask. Bring them the prepared list of ports, and not the question. 3. Make it visible. Thank them by name in the report that their boss reads. 4. Ask for something small and exact. \"Two hours on Thursday for these six rules\" gets a yes. \"Support for the project\" gets a nod. 5. Escalate together. \"We both want this, and we can't solve it at our level. Shall we write to them jointly?\" Then it isn't a complaint. It's a question about priorities. 4. How a proposal travels through a Nordic company The stakeholder management overview mentions förankring , anchoring. What does it look like in the calendar? An invented example, a new backup system The meeting in week 6 looks like a formality, and newcomers think that the decision was made there. It was made in the coffee breaks before. Three practical hints Show what has changed because of whom. \"Point 4 is new. Karin noticed that the lab has no line at night.\" It's the currency in which consent is paid. Nobody says no. You hear \"Interesting, have you thought about...?\" That's often a no with a way out. Write it down and come back with an answer. A consensus isn't unanimity. Ask at the end \"Can everyone live with this, even if it isn't your favourite?\" And if it doesn't go on, somebody must still decide. Say beforehand who and when. When must a union be asked? In Sweden this isn't only politeness. An employer that is bound by a collective agreement must negotiate with the union on its own initiative before it decides on significant changes https //ledarna.se/ledarna in english/labor law/obligation to negoti"
   },
   {
    "slug": "linux-boot-storage",
@@ -3473,8 +3586,8 @@
     "adkar",
     "consensus"
    ],
-   "words": 990,
-   "text": " A price list for infrastructure project bcp chargeback and a go live with about 300 engineers and more than 2,000 users project erp migration have something in common. The technical part can be planned. Whether people accept it has to be earned. Who can stop you? Lists of stakeholders tend to contain those who like the project. Ask the opposite who could stop this, or quietly not help? Typical forgotten answers are the security officer, the works council, the person who approves firewall changes, and the assistant who controls the director's calendar. The grid is a snapshot, and people move. A security officer sits quietly in the upper left until the week before go live, and then arrives in the upper right with a veto. Visit that corner early. Why a reasonable person says no Resistance usually has a good reason that nobody has said aloud. What you hear What it may mean What helps \"We have no time\" It isn't in my targets Speak to whoever sets the targets \"The old system is better\" I am the expert in the old one A visible role in the new one \"What about security?\" I heard of this last An apology, and involvement from now on \"Let's wait for the strategy\" I don't want to be the one who decides A smaller decision that can be reversed Before a difficult meeting, try to write the other side's argument so well that they would sign it. If you can't, you aren't ready to disagree. With chargeback the pattern is well known. A department hears \"you will pay\" while the project says \"transparency\". Both are true. Showing the bill for some months before charging it lets people find the errors, influence the rules and reduce their use before it costs them chargeback finops . One person accountable Activity Sponsor Project manager Infrastructure Application owner Vendor Budget A R C C Design I A R C C Go or no go A R C C I Acceptance test I C C A/R R does the work. A answers for it, and there is exactly one. C is asked before. I is told after. The value isn't in the finished table. It is in the argument while filling it in, when two people discover that each thought the other was accountable. A steering meeting that decides 1. Send one page two days before , with the decision as the first line. 2. Speak with the key members beforehand. A steering group is a poor place for a first reaction. 3. Present options with consequences \"A costs 40,000 and keeps the date. B costs nothing and moves it four weeks. I recommend A.\" 4. Read the decision aloud , with name and date, before anyone leaves. The status colour deserves honesty. Green means the plan will hold without help. Yellow means I have a problem and a plan. Red means I need you . Projects that go from green to red in one week were yellow for months, and someone knew. Bad news Say it early, in one sentence, with what you know, what you don't, and when you'll know more \"The storage arrives three weeks late. I don't yet know if it moves the go live. I'll tell you on Thursday at ten.\" Then call on Thursday at ten, even if you have nothing. Trust comes from the second call. Helping people change Prosci's ADKAR model https //www.prosci.com/methodology/adkar names five steps in order awareness, desire, knowledge, ability, reinforcement . Its best use is diagnosis. Find the first step that is missing, since work on later ones is wasted. More training won't help someone who doesn't see why the change is needed. Two ways to decide In a hierarchical organisation, the decision comes quickly from the top, and the discussion happens afterwards, during implementation. In consensus oriented cultures such as the Swedish, the discussion comes first. The word is förankring , anchoring. It feels slow to newcomers, and then implementation is fast, since objections were already handled. Neither is better. But using one method inside the other fails pushing for a quick decision in Stockholm, or waiting for open objections in a room where contradicting a director isn't done. In the second case, ask in private. rememb"
+   "words": 1011,
+   "text": " This page is the overview. Two deep dives follow leading across cultures teams in several countries and leading difficult conversations difficult conversations and decisions in the Nordics . A price list for infrastructure project bcp chargeback and a go live with about 300 engineers and more than 2,000 users project erp migration have something in common. The technical part can be planned. Whether people accept it has to be earned. Who can stop you? Lists of stakeholders tend to contain those who like the project. Ask the opposite who could stop this, or quietly not help? Typical forgotten answers are the security officer, the works council, the person who approves firewall changes, and the assistant who controls the director's calendar. The grid is a snapshot, and people move. A security officer sits quietly in the upper left until the week before go live, and then arrives in the upper right with a veto. Visit that corner early. Why a reasonable person says no Resistance usually has a good reason that nobody has said aloud. What you hear What it may mean What helps \"We have no time\" It isn't in my targets Speak to whoever sets the targets \"The old system is better\" I am the expert in the old one A visible role in the new one \"What about security?\" I heard of this last An apology, and involvement from now on \"Let's wait for the strategy\" I don't want to be the one who decides A smaller decision that can be reversed Before a difficult meeting, try to write the other side's argument so well that they would sign it. If you can't, you aren't ready to disagree. With chargeback the pattern is well known. A department hears \"you will pay\" while the project says \"transparency\". Both are true. Showing the bill for some months before charging it lets people find the errors, influence the rules and reduce their use before it costs them chargeback finops . One person accountable Activity Sponsor Project manager Infrastructure Application owner Vendor Budget A R C C Design I A R C C Go or no go A R C C I Acceptance test I C C A/R R does the work. A answers for it, and there is exactly one. C is asked before. I is told after. The value isn't in the finished table. It is in the argument while filling it in, when two people discover that each thought the other was accountable. A steering meeting that decides 1. Send one page two days before , with the decision as the first line. 2. Speak with the key members beforehand. A steering group is a poor place for a first reaction. 3. Present options with consequences \"A costs 40,000 and keeps the date. B costs nothing and moves it four weeks. I recommend A.\" 4. Read the decision aloud , with name and date, before anyone leaves. The status colour deserves honesty. Green means the plan will hold without help. Yellow means I have a problem and a plan. Red means I need you . Projects that go from green to red in one week were yellow for months, and someone knew. Bad news Say it early, in one sentence, with what you know, what you don't, and when you'll know more \"The storage arrives three weeks late. I don't yet know if it moves the go live. I'll tell you on Thursday at ten.\" Then call on Thursday at ten, even if you have nothing. Trust comes from the second call. Helping people change Prosci's ADKAR model https //www.prosci.com/methodology/adkar names five steps in order awareness, desire, knowledge, ability, reinforcement . Its best use is diagnosis. Find the first step that is missing, since work on later ones is wasted. More training won't help someone who doesn't see why the change is needed. Two ways to decide In a hierarchical organisation, the decision comes quickly from the top, and the discussion happens afterwards, during implementation. In consensus oriented cultures such as the Swedish, the discussion comes first. The word is förankring , anchoring. It feels slow to newcomers, and then implementation is fast, since objections were already handled. Neither is better. But using one method i"
   },
   {
    "slug": "storage-fundamentals",
@@ -3577,6 +3690,62 @@
    ],
    "words": 1567,
    "text": " Part 1 of the terraform iac automation chapter . Next automation self service what to automate, and with which tool . Every introduction begins on an empty field. Real companies have 300 resources that somebody created by hand, and that somebody left in March. This page starts there. It is typical practice with an invented company, and its commands follow the official documentation. My own hands on part is still an open question in the terraform iac overview . 1. Adopting what exists, in five calm steps First, choose. Not the production database. A test network or the DNS zones are a good beginning visible, useful, and not dangerous. Then say what belongs together , code name and real ID Let Terraform write the draft It creates the file with everything it finds. This function is still called experimental, and for complicated resources the result can contain settings that contradict each other documentation https //developer.hashicorp.com/terraform/language/import/generating configuration . It's a draft and not a result. Tidy up. Remove what is only a default value. Replace names with references. Then plan again, until you read the most beautiful sentence of the whole trade Before this sentence appears, apply is forbidden. A single difference may mean that Terraform \"corrects\" something that was done on purpose, by hand, two years ago. At the end, take away the right to change it by hand. Otherwise you'll have two truths within a week azure identity governance . How long does it take? In an invented but plausible calculation 300 resources, of which 40 kinds, half a day for each new kind and five minutes for each further one. That's 20 days plus 3 days. So it's a project of a month, and not of an afternoon. Do it by area , and each area is useful by itself. 2. A structure that lasts Three ideas are inside One state for each folder in live . A mistake in invoices test can't reach the network. Test and production use the same module , with different values. So the test is really a test. Production names a fixed version of the module. A change arrives there when somebody decides it, and not when somebody else saves a file. It's tempting to have one folder and to switch between environments with a variable. It works until the day when somebody forgets to switch. 3. A module that people want to use The number of variables decides. A module with 60 of them is only the provider in a more complicated form. A good one asks for what the user knows, and decides the rest Private access, logs, backup and tags aren't offered as options. They are simply there. This is the same thought as the small catalogue of a self service portal vrealize automation few choices, and good ones . When do you write a module? At the third use. With the first you don't yet know what changes, and with the second you're guessing. 4. Reading a plan like a contract A reviewer looks at the signs first, and only then at the text Sign Meaning Reaction + Create Name, region, size, cost ~ Change in place Which line? Does it restart something? Destroy Who asked for this? /+ Destroy, then create Stop. Find the line marked forces replacement A harmless looking line about sorting letters, and the invoices are gone. This is why a second person reads the plan, and why the last line should be the first thing they look at. Put it into the title of the change \"0 to destroy\" can be approved quickly. Anything else needs a conversation. Two locks help. They protect in different places The second is a lock in Azure itself CanNotDelete . It also holds when somebody uses the portal. And note a gap in the first one if you delete the whole block from the code, the prevent destroy inside is gone too, and Terraform will plan to destroy the resource. 5. The pipeline has the keys Nobody applies from a laptop. The pipeline signs in without a password, and the state is reached with an identity and not with an access key documentation https //developer.hashicorp.com/terraform/language/backend/a"
+  },
+  {
+   "slug": "vcf-architecture",
+   "title": "Private cloud today 1: how VMware Cloud Foundation 9 is built",
+   "group": "infra",
+   "summary": "If you know vSphere and vRealize, you know most of the parts. What is new is how they belong together. Fleet, instance and domain, what the management itself costs in memory, two kinds of customers in the self-service, and a licence that must report twice a year.",
+   "years": "",
+   "order": 4.1,
+   "tags": [
+    "vcf",
+    "vmware cloud foundation",
+    "vcf 9",
+    "fleet",
+    "instance",
+    "workload domain",
+    "management domain",
+    "nsx",
+    "vsan",
+    "sddc manager",
+    "vcf operations",
+    "vcf automation",
+    "supervisor",
+    "vpc",
+    "licensing",
+    "private cloud",
+    "aria"
+   ],
+   "words": 1407,
+   "text": " Part 1 of a deep dive that continues vrealize automation the page on vRealize Automation . Next vcf migration path the way there, and whether to go . I introduced a private cloud with vRealize project itsm private cloud . I haven't run VMware Cloud Foundation 9. This page is what I'd read before a first conversation about it taken from Broadcom's documentation for 9.0 and 9.1, as of December 2026, with invented calculations. 1. The old names and the new You know it as In VCF 9 vRealize / Aria Operations VCF Operations , now the central console vRealize / Aria Automation VCF Automation vRealize / Aria Operations for Logs VCF Operations for Logs vRealize / Aria Operations for Networks VCF Operations for Networks vRealize / Aria Suite Lifecycle Fleet management in VCF Operations vCenter, ESX, vSAN, NSX The same, but delivered and updated together The products were once bought, installed and updated one by one, by whoever needed them. VCF turns this round. You get one system that contains everything, in versions that fit together. It's like the difference between a kitchen built from single appliances and a fitted kitchen. The second one looks better and fits. But you no longer change the oven on your own. 2. Three levels From the documentation https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 1/overview of vmware cloud foundation 9/workload domains in vmware cloud foundation.html , in short Fleet everything that is managed by one VCF Operations and one VCF Automation. Instance a self contained unit with its own management domain. Often one for each site. Domain a vCenter with one or more clusters. The management domain carries the machinery of the platform. Workload domains carry your systems, each with a vCenter of its own. Why separate domains at all? Because each can be updated on its own. The ERP waits until after the year end, and the test environment moves tomorrow. A fault in one vCenter doesn't take the others with it. The price a further vCenter, further hosts as a reserve, more to look after. So divide by \"must be updated or fail separately\", and not by department. 3. What does the machinery itself need? This is where small companies are startled. The management needs resources before the first machine of yours is running. Broadcom's figures for version 9.1 https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 1/design/vmware cloud foundation concepts/vcf fleet sizing models 9 x.html , for the first instance Model vCPU Memory Disk Simple 76 251 GB 7.4 TB High availability, small 106 335 GB 8.4 TB High availability, medium 184 656 GB 11.4 TB High availability, large 298 949 GB 15.4 TB Calculate for two companies, each with hosts of 512 GB, one of them kept as a reserve And since licences are counted by core, the small company also pays licences for that fifth. VCF is built for large estates. For four hosts, this table alone is an argument for something smaller vmware broadcom changes . 4. The self service has two doors VCF Automation distinguishes two kinds of organisation https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 1/design/design library/vcf automation deployment models 9 x/multi tenancy design patterns/shared tenancy design.html , and this choice shapes everything after it VM Apps All Apps Resembles vRealize as you know it A public cloud You order Virtual machines from templates Machines, Kubernetes clusters, databases Network Your existing VLANs or NSX segments Virtual private clouds that a team creates itself Needs What you have A cluster with the Kubernetes \"Supervisor\" switched on For What is moving over from Aria Whatever is new Both can exist side by side, and that is the documented way for existing customers old workloads in the first, a pilot in the second, moving bit by bit. The All Apps door is the interesting one, because it changes who does what. In the classic portal the platform team builds templates . In the new one it sets limits so much"
+  },
+  {
+   "slug": "vcf-migration-path",
+   "title": "Private cloud today 2: from vSphere and vRealize to VCF 9, and whether to go",
+   "group": "infra",
+   "summary": "Two ways to bring an existing estate in, the list of small things that stop it, the order for the old vRealize products, a plan that ends before October 2027, a decision with numbers, and seven interview questions.",
+   "years": "",
+   "order": 4.2,
+   "tags": [
+    "vcf 9",
+    "converge",
+    "import",
+    "migration",
+    "vsphere 8",
+    "aria automation",
+    "enhanced linked mode",
+    "lifecycle manager images",
+    "nsx",
+    "distributed switch",
+    "end of support",
+    "upgrade order",
+    "decision",
+    "interview questions",
+    "private cloud"
+   ],
+   "words": 1783,
+   "text": " Part 2 of the deep dive on vrealize automation private cloud . Previous vcf architecture how VCF 9 is built . This too is preparation and not experience of mine Broadcom's documentation as of December 2026, and planning as in any large migration data center migration playbook . Versions change quickly. Check every condition before a real project. 1. Two dates that belong on one page 11 October 2027 general support for vSphere 8 ends vmware broadcom changes . 11 October 2027 the same for Aria Operations 8.18 https //knowledge.broadcom.com/external/article/422643/end of general support for vmware aria o.html . It's December 2026. That leaves a little over nine months. Take away a freeze at year end, a summer and the time for ordering, and about six months of working time remain. Not deciding is therefore a decision too, for running without support. 2. Nobody has to start from zero An existing vSphere estate can be taken over in place . The machines stay where they are. There are two ways https //blogs.vmware.com/cloud foundation/2026/04/16/converging vmware vsphere to vmware cloud foundation 9 0 the top 10 questions answered/ Converting has the stricter conditions. Importing also accepts vCenter and ESX from 8.0 U1, so the hosts needn't all be on version 9 beforehand. Each takes over the whole vCenter with all clusters. You can't bring in half of one. New beside it is the third way. It needs hardware, but it gives you a clean start and a real way back. If a third of the hosts is to be replaced anyway, it's often the calmest one. 3. What stops it usually small things From Broadcom's list of supported configurations https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 1/deployment/converging your existing vsphere infrastructure to a vcf or vvf platform /supported and not supported configurations.html and the questions above Check Condition Why it's often a surprise Virtual switch Distributed switch, 8.0 or later. Management interfaces on it Old clusters still have standard switches Addresses of the hosts Fixed, not by DHCP Network cards At least 10 Gbit/s A remote office with 1 Gbit/s vCenters linked with each other Enhanced Linked Mode isn't supported and must be removed Many estates have used it for years Updates of the hosts By image and no longer by baselines Someone has to build and test the images Hosts 2 with external storage, 3 with vSAN, 4 for high availability Storage Any vSphere type, shared by all hosts, with some room vVols still exist but are being phased out Hardware On the compatibility list for version 9 The most expensive line an old storage card can end the plan Around it Backup, disaster recovery, monitoring, drivers Each manufacturer has its own date for version 9 Make this table for your clusters in the first week, with green and red. It takes two days and decides about a year. The last two lines aren't in the documentation for the conversion, but they stop more projects than all the others. 4. The order for the old vRealize products For Operations and Automation, there's a path with a fixed order https //techdocs.broadcom.com/us/en/vmware cis/vcf/vcf 9 0 and later/9 0/deployment/upgrading cloud foundation/preparing your vcf 9 management components/upgrading management components.html 1. Bring Aria Suite Lifecycle to the required patch level. 2. Operations first. With it comes the new fleet management. 3. From there Automation from 8.18 and Operations for Networks. 4. Not upgradeable Operations for Logs and Workspace ONE Access . These are installed new. For the logs there's a way to take data along. The fourth point deserves attention. The sign in for the portal often depended on Workspace ONE Access. So groups, roles and logins have to be planned anew. Whoever only plans the software and not the sign in has a portal on Monday that nobody can get into. And three things to look at in Automation itself Own workflows in Orchestrator, with addresses and passwords written into them. Pipelines ,"
   },
   {
    "slug": "vdi-design-operations",
@@ -3883,8 +4052,8 @@
     "platform engineering",
     "golden path"
    ],
-   "words": 922,
-   "text": " I introduced a VMware vRealize self service portal at Pertamina. It cut the time to provision a server by 87% , and it included an automated disposal process that returned unused resources project itsm private cloud . The rest of this page explains the technology and typical practice. Where the time goes Building a VM takes minutes. Getting one took organisations days, because the work passed through several queues Step in a manual process Working time Waiting time Request read and clarified 10 min 1 day Approval 5 min 1 day VM cloned 15 min 4 hours IP address and DNS 10 min 1 day Domain join, access rights 10 min 4 hours Backup and monitoring 15 min 1 day Total about 1 hour about 4–5 days Illustrative figures, not measurements from my project. The lesson is general automation wins by removing the handovers, not by typing faster. A portal that still opens tickets to five teams saves an hour and changes nothing. The moving parts Events connect the two halves. The engine announces moments in a machine's life, such as \"address needed\" or \"about to be destroyed\", and Orchestrator workflows subscribe to them. That is how a company's own rules enter the product without changing it. A template you can read Newer versions describe the result in YAML Read it as a contract. The user chooses a size and a cost centre , nothing else. Image, network and placement are decided by the platform team. Few choices make the service quick to use, easy to patch and possible to price. Design decisions that matter Decision Good default Why Number of catalogue items Five to ten Every item is a promise to maintain Sizes Three or four fixed sizes Predictable capacity and price chargeback finops Approval Automatic below a limit, manual above Approving everything rebuilds the queue Lease 30–90 days for test, reviewed yearly for production Without expiry, nothing is ever returned Naming, address and directory entries Created and removed by the workflow Orphaned records cause strange faults years later Changes to templates In version control, tested The template is production code Retirement is the half that teams forget. Building without expiry just makes sprawl faster. A complete disposal warns the owner, powers off, waits, takes a last backup if policy says so, deletes, and then releases the address, DNS name, directory object, monitoring and CMDB entry. How these projects fail The portal goes around the old process rather than replacing it. Senior people still phone a friend. Close the side door once the portal works. Workflows without error handling. Step 6 of 9 fails and a half built machine is left behind. Every step needs an undo. One person understands Orchestrator. Treat the workflows as software, with reviews and documentation. Success is measured in number of VMs. Measure lead time, failure rate and capacity returned. What it is called today The product has had several names vRealize Automation, then VMware Aria Automation 2022 , and with VMware Cloud Foundation 9 VCF Automation . Broadcom documents an upgrade from Aria Automation 8.18.1 to VCF Automation 9.1 https //blogs.vmware.com/cloud foundation/2026/07/27/modernizing infrastructure vmware aria automation 8 18 1 to vmware cloud foundation automation 9 1 upgrade technical deep dive/ . Two consequences for an architect it now comes as part of the VCF bundle vmware broadcom changes , and the built in Pipelines component isn't available in version 9 https //knowledge.broadcom.com/external/article/378424/broadcom is announcing deprecation of vm.html . The idea outlived the product names. A catalogue with safe defaults, automatic policy and a full lifecycle is what platform teams now call a golden path , built with Terraform, Kubernetes operators and developer portals terraform iac , sre bridge . remember Request, build, change, return A private cloud has four verbs. Most projects automate the second and forget the fourth. References Broadcom 2026 , VMware Aria Automation 8.18.1 to VCF Automation"
+   "words": 942,
+   "text": " Two deep dives cover what came after vcf architecture how VCF 9 is built and vcf migration path the way there, and whether to go . I introduced a VMware vRealize self service portal at Pertamina. It cut the time to provision a server by 87% , and it included an automated disposal process that returned unused resources project itsm private cloud . The rest of this page explains the technology and typical practice. Where the time goes Building a VM takes minutes. Getting one took organisations days, because the work passed through several queues Step in a manual process Working time Waiting time Request read and clarified 10 min 1 day Approval 5 min 1 day VM cloned 15 min 4 hours IP address and DNS 10 min 1 day Domain join, access rights 10 min 4 hours Backup and monitoring 15 min 1 day Total about 1 hour about 4–5 days Illustrative figures, not measurements from my project. The lesson is general automation wins by removing the handovers, not by typing faster. A portal that still opens tickets to five teams saves an hour and changes nothing. The moving parts Events connect the two halves. The engine announces moments in a machine's life, such as \"address needed\" or \"about to be destroyed\", and Orchestrator workflows subscribe to them. That is how a company's own rules enter the product without changing it. A template you can read Newer versions describe the result in YAML Read it as a contract. The user chooses a size and a cost centre , nothing else. Image, network and placement are decided by the platform team. Few choices make the service quick to use, easy to patch and possible to price. Design decisions that matter Decision Good default Why Number of catalogue items Five to ten Every item is a promise to maintain Sizes Three or four fixed sizes Predictable capacity and price chargeback finops Approval Automatic below a limit, manual above Approving everything rebuilds the queue Lease 30–90 days for test, reviewed yearly for production Without expiry, nothing is ever returned Naming, address and directory entries Created and removed by the workflow Orphaned records cause strange faults years later Changes to templates In version control, tested The template is production code Retirement is the half that teams forget. Building without expiry just makes sprawl faster. A complete disposal warns the owner, powers off, waits, takes a last backup if policy says so, deletes, and then releases the address, DNS name, directory object, monitoring and CMDB entry. How these projects fail The portal goes around the old process rather than replacing it. Senior people still phone a friend. Close the side door once the portal works. Workflows without error handling. Step 6 of 9 fails and a half built machine is left behind. Every step needs an undo. One person understands Orchestrator. Treat the workflows as software, with reviews and documentation. Success is measured in number of VMs. Measure lead time, failure rate and capacity returned. What it is called today The product has had several names vRealize Automation, then VMware Aria Automation 2022 , and with VMware Cloud Foundation 9 VCF Automation . Broadcom documents an upgrade from Aria Automation 8.18.1 to VCF Automation 9.1 https //blogs.vmware.com/cloud foundation/2026/07/27/modernizing infrastructure vmware aria automation 8 18 1 to vmware cloud foundation automation 9 1 upgrade technical deep dive/ . Two consequences for an architect it now comes as part of the VCF bundle vmware broadcom changes , and the built in Pipelines component isn't available in version 9 https //knowledge.broadcom.com/external/article/378424/broadcom is announcing deprecation of vm.html . The idea outlived the product names. A catalogue with safe defaults, automatic policy and a full lifecycle is what platform teams now call a golden path , built with Terraform, Kubernetes operators and developer portals terraform iac , sre bridge . remember Request, build, change, return A private cloud has four verbs. "
   },
   {
    "slug": "vsphere-design-operations",
@@ -4126,6 +4295,10 @@
   },
   {
    "source": "ai-governance",
+   "target": "edge-ai-operations"
+  },
+  {
+   "source": "ai-governance",
    "target": "edge-ai-vss"
   },
   {
@@ -4187,6 +4360,10 @@
   {
    "source": "ai-intake-governance",
    "target": "contract-negotiation-exit"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "edge-ai-operations"
   },
   {
    "source": "ai-intake-governance",
@@ -4271,6 +4448,10 @@
   {
    "source": "ai-platform-architecture",
    "target": "career-journey"
+  },
+  {
+   "source": "ai-platform-architecture",
+   "target": "edge-ai-design"
   },
   {
    "source": "ai-platform-architecture",
@@ -4434,6 +4615,10 @@
   },
   {
    "source": "alerting-on-call",
+   "target": "leading-across-cultures"
+  },
+  {
+   "source": "alerting-on-call",
    "target": "observability-opentelemetry"
   },
   {
@@ -4471,6 +4656,10 @@
   {
    "source": "alerting-on-call",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "vcf-architecture"
   },
   {
    "source": "architecture-exercises",
@@ -4565,6 +4754,10 @@
    "target": "sre-failing-safely"
   },
   {
+   "source": "architecture-worked-case",
+   "target": "vcf-migration-path"
+  },
+  {
    "source": "automation-self-service",
    "target": "kubernetes-operations"
   },
@@ -4599,6 +4792,10 @@
   {
    "source": "automation-self-service",
    "target": "terraform-in-practice"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "vcf-architecture"
   },
   {
    "source": "automation-self-service",
@@ -5086,6 +5283,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "edge-ai-design"
+  },
+  {
+   "source": "capacity-planning",
    "target": "education-its"
   },
   {
@@ -5191,6 +5392,10 @@
   {
    "source": "capacity-planning",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "vcf-architecture"
   },
   {
    "source": "capacity-planning",
@@ -5474,6 +5679,10 @@
   },
   {
    "source": "cisco-networking-aci",
+   "target": "vcf-architecture"
+  },
+  {
+   "source": "cisco-networking-aci",
    "target": "zero-trust-security"
   },
   {
@@ -5583,6 +5792,10 @@
   {
    "source": "data-center-migration-playbook",
    "target": "srm-deep-dive"
+  },
+  {
+   "source": "data-center-migration-playbook",
+   "target": "vcf-migration-path"
   },
   {
    "source": "data-center-migration-playbook",
@@ -5825,6 +6038,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "dc-move-planning",
+   "target": "vcf-migration-path"
+  },
+  {
    "source": "dr-interview",
    "target": "dr-patterns-ransomware"
   },
@@ -5943,6 +6160,62 @@
   {
    "source": "dr-test-playbook",
    "target": "srm-deep-dive"
+  },
+  {
+   "source": "edge-ai-design",
+   "target": "edge-ai-operations"
+  },
+  {
+   "source": "edge-ai-design",
+   "target": "edge-ai-vss"
+  },
+  {
+   "source": "edge-ai-design",
+   "target": "era-service-delivery"
+  },
+  {
+   "source": "edge-ai-design",
+   "target": "llm-serving-vllm"
+  },
+  {
+   "source": "edge-ai-design",
+   "target": "object-storage-s3"
+  },
+  {
+   "source": "edge-ai-design",
+   "target": "segmentation-in-practice"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "edge-ai-vss"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "era-service-delivery"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "leading-difficult-conversations"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "llmops-evaluation"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "splunk-observability"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "edge-ai-operations",
+   "target": "vera-methods-results"
   },
   {
    "source": "edge-ai-vss",
@@ -6138,6 +6411,10 @@
   },
   {
    "source": "era-kth",
+   "target": "leading-across-cultures"
+  },
+  {
+   "source": "era-kth",
    "target": "llmops-evaluation"
   },
   {
@@ -6167,6 +6444,10 @@
   {
    "source": "era-service-delivery",
    "target": "itil4-service-management"
+  },
+  {
+   "source": "era-service-delivery",
+   "target": "leading-across-cultures"
   },
   {
    "source": "era-service-delivery",
@@ -6378,6 +6659,10 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "leading-difficult-conversations"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "linux-performance"
   },
   {
@@ -6526,6 +6811,10 @@
   },
   {
    "source": "kubernetes",
+   "target": "vcf-architecture"
+  },
+  {
+   "source": "kubernetes",
    "target": "vera-mdp-reward"
   },
   {
@@ -6639,6 +6928,46 @@
   {
    "source": "kubernetes-security-questions",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "leading-across-cultures",
+   "target": "leading-difficult-conversations"
+  },
+  {
+   "source": "leading-across-cultures",
+   "target": "pm-difficult-situations"
+  },
+  {
+   "source": "leading-across-cultures",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "leading-across-cultures",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "leading-across-cultures",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "leading-difficult-conversations",
+   "target": "pm-difficult-situations"
+  },
+  {
+   "source": "leading-difficult-conversations",
+   "target": "project-erp-migration"
+  },
+  {
+   "source": "leading-difficult-conversations",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "leading-difficult-conversations",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "leading-difficult-conversations",
+   "target": "stakeholder-management"
   },
   {
    "source": "linux-boot-storage",
@@ -7690,6 +8019,10 @@
   },
   {
    "source": "project-itsm-private-cloud",
+   "target": "vcf-architecture"
+  },
+  {
+   "source": "project-itsm-private-cloud",
    "target": "vdi-horizon"
   },
   {
@@ -8314,6 +8647,10 @@
   },
   {
    "source": "tender-rfp-evaluation",
+   "target": "vcf-migration-path"
+  },
+  {
+   "source": "tender-rfp-evaluation",
    "target": "vmware-broadcom-changes"
   },
   {
@@ -8327,6 +8664,46 @@
   {
    "source": "terraform-in-practice",
    "target": "vrealize-automation"
+  },
+  {
+   "source": "vcf-architecture",
+   "target": "vcf-migration-path"
+  },
+  {
+   "source": "vcf-architecture",
+   "target": "vmware-broadcom-changes"
+  },
+  {
+   "source": "vcf-architecture",
+   "target": "vmware-vsphere"
+  },
+  {
+   "source": "vcf-architecture",
+   "target": "vrealize-automation"
+  },
+  {
+   "source": "vcf-architecture",
+   "target": "vsphere-design-operations"
+  },
+  {
+   "source": "vcf-migration-path",
+   "target": "vmware-broadcom-changes"
+  },
+  {
+   "source": "vcf-migration-path",
+   "target": "vmware-interview"
+  },
+  {
+   "source": "vcf-migration-path",
+   "target": "vmware-srm"
+  },
+  {
+   "source": "vcf-migration-path",
+   "target": "vrealize-automation"
+  },
+  {
+   "source": "vcf-migration-path",
+   "target": "vsphere-design-operations"
   },
   {
    "source": "vdi-design-operations",
