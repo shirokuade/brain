@@ -199,6 +199,60 @@
    "text": " Part 2 of the splunk observability monitoring chapter . Previous splunk in practice Splunk in practice . A monitoring system is easy to judge. Go to the team at nine in the morning and ask what do you do when an alert comes in? If somebody laughs, you know enough. This page shows how it gets that far and how to come back. It describes typical practice, and the cases are invented. 1. The arithmetic of crying wolf You watch 1,000 servers, each checked every five minutes. The check is excellent it is wrong only once in 10,000 times. Of 30 alerts, one is real. After two weeks the team has learnt, quite correctly, that alerts mean nothing. This isn't carelessness. It is statistics, the same effect that spoils medical tests for rare diseases, and camera alarms edge ai vss . The cheapest cure alert only when two checks in a row fail. The price is five minutes. For almost every disk, fan or certificate that is a splendid trade. For the payment service it isn't, and there you measure more often instead. The calculation assumes that errors are independent. A busy network makes several checks fail together, so reality is a little worse. 2. Four questions for every alert Only the last box may ring at night. In a normal company that is perhaps a dozen kinds of alert, and not three hundred. \"And count it\" isn't a detail. A script that restarts a service every night hides a fault. If it runs more than three times a week, it becomes a problem ticket itil incident problem change . 3. Better than \"above 90%\" Weak alert Better Why Disk above 90% Full in less than 4 days at the present rate 10% of 20 TB is a lot; 10% of 50 GB isn't Processor above 95% Response time above the target A busy processor is what you paid for Service stopped The function fails a test login, a test order Services can run and do nothing Any error in the log More errors than usual at this hour One error is noise Backup failed No good backup for 26 hours Also catches the backup that never started The last line is the most valuable of all. \"Failed\" needs a program that is still able to report. Absence of success needs nothing from the broken side. The same idea protects certificates, replication and log collection splunk in practice . Against flickering let the alert begin at 90% and end only at 80%. Otherwise a value that moves between 89 and 91 produces forty messages in an hour. In Prometheus, the disk that will be full looks like this The second condition keeps it calm when a large disk, almost empty, happens to grow for six hours. 4. One failure, one message A core switch fails. 400 servers behind it can't be reached. The system sends 401 messages, and the important one is number 212. Dependencies. Tell the tool what stands behind what. If the switch is down, the servers behind it are unknown , and not down . SolarWinds, PRTG and SCOM can all do this. It must be maintained, and nobody likes doing it. Grouping. Combine messages from the same place within, for example, 30 seconds. Maintenance. Planned work silences its own alerts, with an end time . An alert that was silenced \"until later\" is one of the usual findings after a large incident. And add the most useful line of all what was changed in the last two hours? If your change calendar can be read by a program, attach it to every severe alert. Very often the cause is standing right there. 5. What it should say at three in the morning ~~CRITICAL SRV APP 0417 HTTP check failed code 2 ~~ Invoices can't be created all users, since 02 51 Test order fails with a database timeout. The database itself answers. Last change firewall rule set, 02 45, by Rahmat. First step runbook \"Invoice, database timeout\". If it isn't clear by 03 20, call the database on call. Who is affected, since when, what is known, what to do first, and when to ask for help. A half asleep person reads the first line only. So the first line belongs to the user's problem and not to the server's name. A runbook is useful if a colleague from another team can"
   },
   {
+   "slug": "architecture-exercises",
+   "title": "Architecture deep dive 2: five design exercises for an interview",
+   "group": "practice",
+   "summary": "One sentence, a whiteboard and 45 minutes on the clock. A way through the hour, five exercises from the infrastructure world with calculations and a solution, the typical traps, and what interviewers really write down.",
+   "years": "",
+   "order": 9.2,
+   "tags": [
+    "system design interview",
+    "solution architect",
+    "exercises",
+    "video surveillance",
+    "latency",
+    "chatty application",
+    "disaster recovery budget",
+    "rag",
+    "permissions",
+    "file exchange",
+    "sizing",
+    "trade-offs",
+    "whiteboard",
+    "interview questions"
+   ],
+   "words": 1649,
+   "text": " Part 2 of the enterprise architecture architecture chapter . Previous architecture worked case one case from wish to decision . In a design interview nobody expects the right solution. There isn't one. They want to see how you behave when information is missing. All figures here are invented for practice. Try each exercise on paper first, for ten minutes, before reading on. A way through 45 minutes Minutes Do Say 0–8 Ask. Who, how many, what's the worst that can happen? \"I'd like to understand two things first\" 8–13 Calculate roughly, aloud \"So that's about one a second. Then size isn't the problem\" 13–23 Draw the simplest thing that works \"I begin simply and look for where it breaks\" 23–38 Go deep in one place, let them choose \"The most dangerous part is this arrow. Shall we look there?\" 38–45 Criticise yourself \"With more time I'd check … What I don't like is …\" The most common mistake happens in the first minute drawing at once. The second most common is a product name in every box. A box is called \"queue\" first, and only later has a brand. Exercise 1 Video from 40 sites 2,000 cameras at 40 sites. Recordings are kept for 30 days. The security centre is at headquarters. Calculate. With 4 Mbit/s for each camera The core. Almost nobody ever looks at these recordings. Why carry 8 Gbit/s across the country? Keep them at the site , and send only what's needed live pictures on request, clips of events, and the state of each camera. The line then needs a few Mbit/s instead of 200. What you pay for it. Forty small storage systems, each with a power supply, a fan and a door. If one is stolen together with the burglar's picture, everything is gone. So the clips of events go to headquarters immediately , and critical sites get a second copy. The trap. Not storage but silence a camera that has recorded black for three weeks. Test every day whether yesterday can be played era service delivery . In Europe, also ask how long you're allowed to keep the pictures edge ai vss . Exercise 2 The application goes to the cloud, the ERP stays We're moving our order application to Azure. Since the test, every page takes three seconds. Ask. How many times does one page call the ERP system? They look 400 times. Calculate. Before, each trip took 0.3 ms, now it's 8 ms The core. A faster line doesn't help at all. It isn't width, it's distance. There are four ways, from cheap to expensive 1. Ask once and not 400 times. One request that returns the whole order 8 ms. 2. Keep a copy of what rarely changes, such as materials and cost centres. 3. Move the talkative part next to the ERP system, and only the web pages into the cloud. 4. Don't move the application. This is an answer too, and a brave one. The trap. Someone proposes a faster connection for €8,000 a month. It's the most expensive way to change nothing. Exercise 3 Disaster recovery for 30 applications with too little money All 30 applications are \"critical\". The budget is enough for about five. Ask. Not \"how critical is it?\", because then all are. Ask \"What do you do in the first four hours without it?\" If the answer is \"we use paper\", it isn't in the first class. \"And which of the 30 would you give up, if you could save only one more?\" The core. Three classes instead of one Class How many Method Back after 1 5 A second copy that runs along 1 hour 2 10 Data is copied, servers are built when needed 1 day 3 15 Restore from backup 1 week Then the line that's always missing what do the five need? Sign in, names, network, the queue. If the directory is in class 3, class 1 isn't either. In practice there's a class 0 that nobody has applied for bia dr strategy . The trap. Promising \"one hour\" and never having tried it. Put the yearly test in the same budget, otherwise it's cut first. Exercise 4 An assistant that knows our documents 200,000 documents. Employees ask questions and get an answer with its source. Calculate. Ten pieces for each document make 2 million pieces. With 1,024 numbers of 4 bytes each th"
+  },
+  {
+   "slug": "architecture-worked-case",
+   "title": "Architecture deep dive 1: one case from wish to decision",
+   "group": "practice",
+   "summary": "A supplier invoice portal, designed step by step. Why 40,000 invoices a month is a small number, how one queue turns five hours of failure a month into thirty minutes, what happens when each arrow breaks, and what the review found.",
+   "years": "",
+   "order": 9.1,
+   "tags": [
+    "solution architecture",
+    "worked example",
+    "non-functional requirements",
+    "sizing",
+    "availability",
+    "queue",
+    "asynchronous",
+    "integration",
+    "erp",
+    "idempotency",
+    "failure analysis",
+    "architecture review",
+    "atam",
+    "strangler fig",
+    "threat model",
+    "cost"
+   ],
+   "words": 1676,
+   "text": " Part 1 of the enterprise architecture architecture chapter . Next architecture exercises five design exercises . Most texts on architecture show the finished picture. The interesting part is how it came about, and what was thrown away. So here's a complete case. The company, the numbers and the people are invented. The subject, finance and procurement applications between Azure and an ERP system on our own servers, is close to my work era ai platform . \"Suppliers send us invoices as PDF by e mail. Somebody types them in. We need a modern portal. It must be scalable, secure and always available.\" The finance director 1. First, the numbers \"Scalable\" sounds like a hundred servers. Ask, and calculate One invoice every four or five seconds, at the worst moment . A telephone could do it. This isn't a scaling problem, and whoever proposes a cluster with twelve services now has misunderstood the task. What makes it difficult is something else the ERP system, money, and people outside the company. 2. Then the wishes, with a price Said Asked Result \"Always available\" What does a supplier do if it's down for an hour? \"Tries again later.\" 99.5% is enough \"Nothing may get lost\" What if an invoice disappears and nobody notices? \"A legal dispute.\" This is the hard requirement \"Secure\" What's the worst case? \"Someone changes a bank account number.\" Second person confirms, by another route \"Fast\" How soon must it be in the ERP system? \"The same day.\" Minutes are allowed! The last two lines decide everything that follows. The same day means that the portal doesn't have to wait for the ERP system. And the most dangerous attack isn't a hacker with a hood, but a polite e mail with a new bank account. 3. Three sketches, not one A Buy a finished service B Portal calls ERP directly C Portal, queue, worker Time to first supplier 6 weeks 3 months 4 months ERP is down Depends on the product Portal is down too Portal goes on, queue waits Our special rules Partly All All Who maintains it? Vendor We We, with one part more Always look for a serious version of \"buy\". For a common task such as this one, it's often the right answer, and an architect who never recommends it is really a hobbyist. In our story the rules for joint ventures are too special, and A is rejected, with this reason in writing . If the rules change, somebody may take it up again. Between B and C, let availability decide. The parts are the application 99.95% , the database 99.99% , sign in 99.99% , the line to the data centre 99.9% and the ERP system 99.5% B misses the target of 99.5%, and no amount of money for the portal can change it. C reaches it with the same parts. It's the most useful trick in this trade don't make the weak part stronger, take it out of the path . It costs something, though. The supplier no longer sees \"booked\", only \"received\". Finance has to agree to that. It's a question for people and not for technology. 4. Follow one invoice A picture with boxes always looks correct. So walk through it with one invoice in your hand, and ask at each step \"and if it breaks here ?\" Step If it breaks here Answer Upload Supplier clicks twice Each upload has a number. The second is recognised as the same Saved, but not yet in the queue Lies there forever, unseen Write both in one transaction, or search for forgotten ones every ten minutes Worker reads the message, then dies – The message appears again. So the work must be safe to do twice ERP has booked it, the answer gets lost Worker tries again paid twice! The ERP checks the supplier's invoice number before booking ERP says \"unknown cost centre\" Tries forever and blocks the others After three attempts to a separate list, with a person who looks at it daily Everything works, but one is missing Nobody notices Count every evening received = booked + waiting + rejected The last line is the most important in the whole design. It costs one day of work and is the real answer to \"nothing may get lost\". Without it you have a belief. With "
+  },
+  {
    "slug": "automation-self-service",
    "title": "Automation deep dive 2: what to automate, and how to keep it alive",
    "group": "cloud",
@@ -611,8 +665,8 @@
     "interview questions",
     "vendor management"
    ],
-   "words": 1984,
-   "text": " Part 2 of the procurement vendor management procurement chapter . Previous proof of concept a proof of concept that decides . Good negotiators in films talk quickly. In reality they've done their homework. This page is typical practice with invented figures. It isn't legal advice, and in public procurement stricter rules apply about what may be negotiated at all tender rfp evaluation . 1. Your strength is the other offer The support contract for a platform is up for renewal. The vendor asks for €500,000 a year for three years. Is that expensive? The only useful question is what do we do if we don't sign? This best alternative has a name in the literature, BATNA . Give it a price So €480,000 is the point at which you should rather leave . Not a wish and not a bluff, but a result. Now you know three things the offer is too high, a price of €450,000 would be good, and at €485,000 you can say goodbye politely and mean it. Then calculate theirs . What does the vendor lose if you go? Three years of income, a reference, perhaps a bonus on the 31st of December. Often you're more important to them than they show. If you have no alternative, this is the actual problem, and it can't be solved at the table. It must be solved a year earlier, with a small test of another product proof of concept . Its costs are your cheapest bargaining tool. 2. Time decides quietly Before the end Do 12 months Do we still need it? How much do we really use? 9 months Look at the market, prepare the alternative 6 months First offer. Tell the vendor that there's an alternative 3 months Decision 1 month Paper Whoever begins in the last month negotiates with a clock on their own side only. Look in the contract for the notice period and for automatic renewal. A forgotten letter can cost a whole year. 3. Interests instead of positions \"10% discount!\" \"Impossible!\" That's a wrestling match about one number. The classic of the field, Getting to Yes , advises asking why the other side wants something. The vendor's salesperson can't give a discount, because it lowers the price list for everyone. But what they need is a signature this quarter , and three years rather than one. What you need is a budget that doesn't jump. So \"We'll sign for three years, and before the 31st. In return the price stays fixed, training for four people is included, and we may give back up to 20% of the licences each year.\" Nobody has lost. You've exchanged things that are cheap for one side and valuable for the other . Make a list of them beforehand Cheap for you to give Valuable for you to get Date of signature Fixed price for later years Length The right to reduce Reference, a talk at their conference ask your management first Named engineer Payment in 15 days and not in 60 Help with the exit And one rule at the table never give, always exchange . \"If you…, then we…\". A concession without something in return only tells them that there was still room. 4. The small print with the large numbers \"The price is adjusted by 5% annually.\" It sounds like nothing. For €1,000,000 in the first year Increase Five years Extra 0% €5,000,000 – 3% €5,309,000 €309,000 5% €5,526,000 €526,000 You've fought for a week over a discount of €50,000, and nobody mentioned the clause for half a million. Ask for a ceiling, for example inflation, but at most 3%. \"Liability is limited to the fees of the last twelve months.\" For a service of €200,000 a year whose failure costs you €400,000 a day , you're insured for half a day. The limit won't disappear. But some things should be outside it or have a higher one loss of data, breach of confidentiality, gross negligence. \"5% credit if availability is missed.\" For a monthly fee of €20,000, that's €1,000 . Credits don't compensate. They're a thermometer. More valuable are the right to terminate after the third miss in six months, and the duty to explain the cause in writing. A yearly survey by the CCM Institute describes the same paradox liability, price and indemnification "
+   "words": 1986,
+   "text": " Part 2 of the procurement vendor management procurement chapter . Previous proof of concept a proof of concept that decides . Good negotiators in films talk quickly. In reality they've done their homework. This page is typical practice with invented figures. It isn't legal advice, and in public procurement stricter rules apply about what may be negotiated at all tender rfp evaluation . 1. Your strength is the other offer The support contract for a platform is up for renewal. The vendor asks for €500,000 a year for three years. Is that expensive? The only useful question is what do we do if we don't sign? This best alternative has a name in the literature, BATNA . Give it a price So €480,000 is the point at which you should rather leave . Not a wish and not a bluff, but a result. Now you know three things the offer is too high, a price of €450,000 would be good, and at €485,000 you can say goodbye politely and mean it. Then calculate theirs . What does the vendor lose if you go? Three years of income, a reference, perhaps a bonus on the 31st of December. Often you're more important to them than they show. If you have no alternative, this is the actual problem, and it can't be solved at the table. It must be solved a year earlier, with a small test of another product proof of concept . Its costs are your cheapest bargaining tool. 2. Time decides quietly Before the end Do 12 months Do we still need it? How much do we really use? 9 months Look at the market, prepare the alternative 6 months First offer. Tell the vendor that there's an alternative 3 months Decision 1 month Paper Whoever begins in the last month negotiates with a clock on their own side only. Look in the contract for the notice period and for automatic renewal. A forgotten letter can cost a whole year. 3. Interests instead of positions \"10% discount!\" \"Impossible!\" That's a wrestling match about one number. The classic of the field, Getting to Yes , advises asking why the other side wants something. The vendor's salesperson can't give a discount, because it lowers the price list for everyone. But what they need is a signature this quarter , and three years rather than one. What you need is a budget that doesn't jump. So \"We'll sign for three years, and before the 31st. In return the price stays fixed, training for four people is included, and we may give back up to 20% of the licences each year.\" Nobody has lost. You've exchanged things that are cheap for one side and valuable for the other . Make a list of them beforehand Cheap for you to give Valuable for you to get Date of signature Fixed price for later years Length The right to reduce Reference, a talk at their conference ask your management first Named engineer Payment in 15 days and not in 60 Help with the exit And one rule at the table never give, always exchange . \"If you…, then we…\". A concession without something in return only tells them that there was still room. 4. The small print with the large numbers \"The price is adjusted by 5% annually.\" It sounds like nothing. For €1,000,000 in the first year Increase Five years Extra 0% €5,000,000 – 3% €5,309,000 €309,000 5% €5,526,000 €526,000 You've fought for a week over a discount of €50,000, and nobody mentioned the clause for half a million. Ask for a ceiling, for example inflation, but at most 3%. \"Liability is limited to the fees of the last twelve months.\" For a service of €200,000 a year whose failure costs you €400,000 a day , you're insured for half a day. The limit won't disappear. But some things should be outside it or have a higher one loss of data, breach of confidentiality, gross negligence. \"5% credit if availability is missed.\" For a monthly fee of €20,000, that's €1,000 . Credits don't compensate. They're a thermometer. More valuable are the right to terminate after the third miss in six months, and the duty to explain the cause in writing. A survey by the CCM Institute from October 2026 describes the same paradox liability, price and indem"
   },
   {
    "slug": "cross-tenant-migration",
@@ -925,8 +979,8 @@
     "principles",
     "non-functional requirements"
    ],
-   "words": 931,
-   "text": " Part of my work is solution architecture across applications, infrastructure, Azure and on premises systems, including the reference architecture and early roadmap for the AI platform era ai platform . People expect architects to draw. Drawing is the visible part. The product is a set of decisions that are expensive to reverse, made on time, with reasons that survive the meeting . Two jobs with similar names Solution architect Enterprise architect Question How do we build this well? What should we build, share and stop? Horizon Months Years Success looks like It works in production Five projects reuse one identity service Typical failure A beautiful solution to one problem, the fifth of its kind Principles nobody has read Turn adjectives into numbers \"Fast, secure and highly available\" can't be designed, and nobody will disagree with it either. Ask until it hurts They say You ask It becomes \"Always available\" What happens if it's down for an hour on a Tuesday? 99.5% in office hours, recovery in 4 hours \"Fast\" Which screen, how many people, when? 95% of searches under 2 s with 300 users \"No data loss\" Could you re enter ten minutes of work? At most 5 minutes lost \"Secure\" Who must not see what? Suppliers see only their own invoices The cost sits in these answers. Going from 99.5% to 99.95% may double the price, and the business often chooses differently once it sees both numbers side by side. Compare options, honestly Illustrative. Internal document search with a language model Criterion Weight External service Own servers Data stays in house 5 2 5 Time to first users 3 5 2 Cost in year one 2 4 2 Skills we have 3 4 3 Freedom to change model 2 2 4 Weighted total 49 52 A difference of three points is not a result . It says that the options are close, and that the weight on data decides. Change that weight from 5 to 4 and the external option draws level. So show the sensitivity, not only the winner. And if one criterion is a legal requirement, it isn't a weight at all. It is a gate, and an option that fails it leaves the table. Write the decision down One page, stored next to the code, in the format Michael Nygard proposed in 2011 https //www.cognitect.com/blog/2011/11/15/documenting architecture decisions . Two lines are often forgotten and matter most what was rejected , and the consequences you don't like . In two years someone will ask why. This page answers, even if you have left. Roadmaps only states you can live in Few roadmaps reach the end. Priorities change after two years, always. So design every step as a place where you could stop and still be better off. A roadmap that pays only at the last step is a bet, and should be presented as one. TOGAF without drowning The TOGAF method moves from vision through business, data, application and technology to migration planning and governance, with requirements in the centre. As a checklist it is excellent, because it stops you from starting with servers. As a process followed literally, it produces documents. Take three things from it the four domains, the gap between today and target, and the idea that architecture needs a way to handle change. My own path ran through the domains backwards, from technology to business. That has a use it trains you to ask whether a target picture can be built, powered, licensed and operated. For drawings, the C4 model https //c4model.com/ solves the commonest problem, mixing levels. Context for managers, containers for teams, components for developers. One diagram, one level, one audience. remember Number, option, decision, state Make it a number . Compare two options . Record the decision . Move through states you could live in. References Nygard, M. 2011 . Documenting Architecture Decisions cognitect.com https //www.cognitect.com/blog/2011/11/15/documenting architecture decisions The Open Group, TOGAF Standard, 10th Edition opengroup.org https //www.opengroup.org/togaf Brown, S., The C4 model c4model.com https //c4model.com/ Bass, L., Clement"
+   "words": 953,
+   "text": " This page is the overview. Two deep dives follow architecture worked case one case from wish to decision and architecture exercises five design exercises for an interview . Part of my work is solution architecture across applications, infrastructure, Azure and on premises systems, including the reference architecture and early roadmap for the AI platform era ai platform . People expect architects to draw. Drawing is the visible part. The product is a set of decisions that are expensive to reverse, made on time, with reasons that survive the meeting . Two jobs with similar names Solution architect Enterprise architect Question How do we build this well? What should we build, share and stop? Horizon Months Years Success looks like It works in production Five projects reuse one identity service Typical failure A beautiful solution to one problem, the fifth of its kind Principles nobody has read Turn adjectives into numbers \"Fast, secure and highly available\" can't be designed, and nobody will disagree with it either. Ask until it hurts They say You ask It becomes \"Always available\" What happens if it's down for an hour on a Tuesday? 99.5% in office hours, recovery in 4 hours \"Fast\" Which screen, how many people, when? 95% of searches under 2 s with 300 users \"No data loss\" Could you re enter ten minutes of work? At most 5 minutes lost \"Secure\" Who must not see what? Suppliers see only their own invoices The cost sits in these answers. Going from 99.5% to 99.95% may double the price, and the business often chooses differently once it sees both numbers side by side. Compare options, honestly Illustrative. Internal document search with a language model Criterion Weight External service Own servers Data stays in house 5 2 5 Time to first users 3 5 2 Cost in year one 2 4 2 Skills we have 3 4 3 Freedom to change model 2 2 4 Weighted total 49 52 A difference of three points is not a result . It says that the options are close, and that the weight on data decides. Change that weight from 5 to 4 and the external option draws level. So show the sensitivity, not only the winner. And if one criterion is a legal requirement, it isn't a weight at all. It is a gate, and an option that fails it leaves the table. Write the decision down One page, stored next to the code, in the format Michael Nygard proposed in 2011 https //www.cognitect.com/blog/2011/11/15/documenting architecture decisions . Two lines are often forgotten and matter most what was rejected , and the consequences you don't like . In two years someone will ask why. This page answers, even if you have left. Roadmaps only states you can live in Few roadmaps reach the end. Priorities change after two years, always. So design every step as a place where you could stop and still be better off. A roadmap that pays only at the last step is a bet, and should be presented as one. TOGAF without drowning The TOGAF method moves from vision through business, data, application and technology to migration planning and governance, with requirements in the centre. As a checklist it is excellent, because it stops you from starting with servers. As a process followed literally, it produces documents. Take three things from it the four domains, the gap between today and target, and the idea that architecture needs a way to handle change. My own path ran through the domains backwards, from technology to business. That has a use it trains you to ask whether a target picture can be built, powered, licensed and operated. For drawings, the C4 model https //c4model.com/ solves the commonest problem, mixing levels. Context for managers, containers for teams, components for developers. One diagram, one level, one audience. remember Number, option, decision, state Make it a number . Compare two options . Record the decision . Move through states you could live in. References Nygard, M. 2011 . Documenting Architecture Decisions cognitect.com https //www.cognitect.com/blog/2011/11/15/documenting architecture de"
   },
   {
    "slug": "era-ai-platform",
@@ -4149,6 +4203,98 @@
   {
    "source": "alerting-on-call",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "architecture-worked-case"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "azure-network-deep-dive"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "bia-dr-strategy"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "capacity-planning"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "cross-tenant-migration"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "data-center-migration-playbook"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "edge-ai-vss"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "enterprise-architecture"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "era-service-delivery"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "llm-serving-vllm"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "rag-deep-dive"
+  },
+  {
+   "source": "architecture-exercises",
+   "target": "s3-operations-security"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "azure-app-service"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "azure-cost-design-questions"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "azure-network-deep-dive"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "capacity-planning"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "enterprise-architecture"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "era-ai-platform"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "risk-management"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "sap-infrastructure"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "software-delivery-flow"
+  },
+  {
+   "source": "architecture-worked-case",
+   "target": "sre-failing-safely"
   },
   {
    "source": "automation-self-service",

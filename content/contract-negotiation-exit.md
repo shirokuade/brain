@@ -75,7 +75,7 @@ You've fought for a week over a discount of €50,000, and nobody mentioned the 
 
 **"5% credit if availability is missed."** For a monthly fee of €20,000, that's **€1,000**. Credits don't compensate. They're a thermometer. More valuable are the *right to terminate* after the third miss in six months, and the duty to explain the cause in writing.
 
-A yearly survey by the CCM Institute describes the same paradox: [liability, price and indemnification](https://www.sirion.ai/press/contract-negotiators-right-terms-research/) have been the most negotiated terms for more than twenty years, and only **16%** of the 1,300 people asked believe that they are concentrating on the right ones. Disputes are more often about duller things: what's included, when it's accepted, who had to supply what. So give the afternoon to the **scope**.
+A survey by the CCM Institute from October 2026 describes the same paradox: [liability, price and indemnification](https://www.sirion.ai/press/contract-negotiators-right-terms-research/) have been the most negotiated terms for more than twenty years, and only **16%** of the 1,300 people asked believe that they are concentrating on the right ones. Disputes are more often about duller things: what's included, when it's accepted, who had to supply what. So give the afternoon to the **scope**.
 
 ## 5. The right to leave
 
