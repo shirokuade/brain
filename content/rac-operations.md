@@ -1,114 +1,17 @@
 ---
 title: RAC deep dive 2: building and running a RAC cluster
 group: erp
-summary: The practical side of RAC. Pre-install checks with cluvfy, the install sequence, the daily crsctl and srvctl commands, services for workload placement, rolling patching with opatchauto, and a method for investigating node evictions.
+summary: What the infrastructure team must deliver before RAC, the commands of a normal week, services as a steering wheel, patching without closing the shop, and how to find out why a node was expelled.
 order: 4.2
 tags: rac, cluvfy, grid install, crsctl, srvctl, olsnodes, ocrcheck, services, preferred, available, relocate, opatchauto, release update, rolling patch, node eviction, troubleshooting, tfa, ahf
 links: oracle-database-rac, rac-internals, rac-design-performance, rac-interview, oracle-data-guard, linux-rhel, oracle-sparc-solaris, itil-incident-problem-change
 ---
 
-*Part 2 of the [[oracle-database-rac|RAC chapter]]. Previous: [[rac-internals|internals]]. Next: [[rac-design-performance|design and performance]].*
+*Part 2 of the [[oracle-database-rac|RAC chapter]]. Previous: [[rac-internals|inside the cluster]]. Next: [[rac-design-performance|design and performance]].*
 
 ::: evidence What is mine and what is typical
-My CV lists **Oracle RAC, Enterprise Manager / Ops Center and database optimisation** at the infrastructure level, for the SAP ERP and ITSM platforms. The commands below are **standard Oracle procedure** written as a teaching example, not a copy of our runbooks.
+My CV lists **Oracle RAC, Enterprise Manager, Ops Center and database optimisation** among my skills, from infrastructure for the ERP and ITSM platforms. The commands below are standard Oracle procedure, written as a teaching example. They are not a copy of our documents.
 :::
-
-## 1. Before installing: what the infrastructure team provides
-
-RAC installs fail most often on prerequisites, not on Oracle software. The infrastructure lead's checklist:
-
-| Area | Requirement (typical) |
-|---|---|
-| **Servers** | Same OS release, patches, kernel parameters and time sync (NTP/chrony) on every node |
-| **Public network** | One IP per node, one **VIP** per node, **three SCAN IPs** in DNS (round-robin) |
-| **Private interconnect** | At least two dedicated NICs per node on non-routed subnets, redundant switches; jumbo frames only if the whole path supports them |
-| **Shared storage** | LUNs visible on all nodes with persistent names (udev rules or ASMLib v3 on Linux; ASM Filter Driver is desupported from 26ai), multipathing configured ([[san-fibre-channel]]) |
-| **Users and groups** | `grid` and `oracle` users with identical UID/GID on every node; SSH equivalence for the installer |
-
-Oracle's **Cluster Verification Utility** checks all of this before you start:
-
-```bash
-./runcluvfy.sh stage -pre crsinst -n node1,node2 -verbose
-```
-
-Fix every failure it reports. "Ignore all" at this stage is how clusters end up with evictions six months later.
-
-## 2. Install sequence
-
-1. Install **Grid Infrastructure** on all nodes (one installer run, executed from node 1); run `root.sh` node by node.
-2. Create the **ASM disk groups**: typically `+DATA`, `+RECO` (fast recovery area), and a small group for OCR and voting files.
-3. Install the **database software** (RAC option).
-4. Create the database with DBCA as a RAC database; register **services**.
-5. Apply the latest **Release Update** to GI and database homes before go-live.
-
-## 3. The commands you use every week
-
-```bash
-# Cluster health
-crsctl check cluster -all          # are CSS, CRS and EVM online on every node?
-crsctl stat res -t                 # every resource, its state and node, as a table
-olsnodes -n -s -t                  # node numbers and status
-crsctl query css votedisk          # where the voting files are
-ocrcheck                           # OCR integrity (run as root for full check)
-
-# Database and services
-srvctl status database -db PRD -verbose
-srvctl config database -db PRD
-srvctl stop instance  -db PRD -instance PRD2 -stopoption immediate
-srvctl start instance -db PRD -instance PRD2
-
-# Services: put workloads where you want them
-srvctl add service -db PRD -service PRD_DIALOG -preferred PRD1 -available PRD2
-srvctl add service -db PRD -service PRD_BATCH  -preferred PRD2 -available PRD1
-srvctl start service -db PRD -service PRD_DIALOG
-srvctl relocate service -db PRD -service PRD_BATCH -oldinst PRD2 -newinst PRD1   # before maintenance on node 2
-srvctl status service -db PRD
-```
-
-::: remember srvctl for Oracle things, crsctl for the cluster
-Use **srvctl** to manage databases, instances, services and listeners. Use **crsctl** for the cluster stack itself. Starting a RAC database with plain `sqlplus startup` bypasses Clusterware's view of the world.
-:::
-
-## 4. Services: the most underused RAC feature
-
-Services are how RAC turns "many servers" into "controlled placement":
-
-- **Separate workloads** (dialog vs batch, OLTP vs reporting) so they don't fight over the same blocks across instances, which reduces Cache Fusion traffic.
-- **Planned maintenance:** relocate services off a node, wait for sessions to drain, then patch it.
-- **Role-based services** with Data Guard: a service that only starts where the database is primary ([[oracle-data-guard]]).
-- **Resource Manager** plans can be tied to services to cap a noisy workload.
-
-## 5. Rolling patching
-
-Oracle ships quarterly **Release Updates** (RUs) for 19c (January, April, July, October). In RAC, GI and database homes are usually patched **one node at a time** while the other nodes serve users:
-
-```bash
-# On node 1, as root, after relocating services away from it
-opatchauto apply /stage/<RU_patch_dir> -analyze     # dry run: conflicts, space, prerequisites
-opatchauto apply /stage/<RU_patch_dir>              # stops node 1 stack, patches GI + DB homes, restarts
-# check crsctl stat res -t, then repeat on node 2
-# finally, once all nodes are patched, run datapatch (SQL changes) on one instance
-$ORACLE_HOME/OPatch/datapatch -verbose
-```
-
-Out-of-place patching (installing a fresh, already-patched home and switching to it) shortens the per-node downtime further and makes rollback simpler. Combine with **Data Guard standby-first patching** for the DR side.
-
-## 6. Investigating a node eviction (method)
-
-```mermaid
-flowchart TD
-  E[Node rebooted or stack restarted] --> T[Note exact timestamp]
-  T --> C[Clusterware alert log + ocssd trace<br/>on ALL nodes around that time]
-  C --> Q{Reason in CSS log?}
-  Q -- network heartbeat missed --> N[Interconnect: switch logs, NIC errors,<br/>packet drops, MTU mismatch]
-  Q -- disk heartbeat / voting file I/O --> D[Storage: multipath failures,<br/>array or SAN events]
-  Q -- node didn't respond in time --> R[OS: memory pressure, swapping,<br/>CPU starvation, OSWatcher data]
-  N --> RCA[Root cause + fix + problem record]
-  D --> RCA
-  R --> RCA
-```
-
-Tools that save hours: **Autonomous Health Framework** (AHF, which includes TFA for collecting logs from all nodes at once and ORAchk for best-practice checks) and **OSWatcher** for OS metrics before the event. Treat each eviction as a **problem** in ITIL terms, not just an incident ([[itil-incident-problem-change]]).
 
 ::: gap Interview the copy of me
 - How many RAC nodes did the SAP and ITSM databases run, and on which platform (SPARC LDoms, SuperCluster, x86)?
@@ -116,19 +19,137 @@ Tools that save hours: **Autonomous Health Framework** (AHF, which includes TFA 
 - Patching cadence for GI and database: quarterly RUs, or less often for SAP?
 :::
 
+## 1. Before the installer
+
+Most failed installations fail on the floor under them:
+
+| Area | Needed | Forgotten |
+|---|---|---|
+| **Servers** | Same system version, patches and settings | Time synchronisation |
+| **Public network** | For each node one address and one VIP, for the cluster three SCAN addresses | The SCAN name must be in DNS, not in a local file |
+| **Private network** | Two links on separate switches | Equal frame size on the whole path |
+| **Storage** | The same disks on all nodes, with fixed names and several paths | Names that change after a restart |
+| **Accounts** | `grid` and `oracle` with equal numbers on each node | Sign-in without password between nodes |
+
+Oracle's checker tests this:
+
+```bash
+./runcluvfy.sh stage -pre crsinst -n node1,node2 -verbose
+```
+
+"Failed" lines that somebody explains away usually return as an expelled node half a year later. If you accept one, write down who did and why.
+
+**On the naming of disks:** on Linux, use `udev` rules or ASMLib version 3. The older ASM Filter Driver is no longer supported in 26ai, so do not start with it.
+
+## 2. The order of installation
+
+Grid Infrastructure → disk groups → database software → database → services → current patches → **pull cables**.
+
+The last step belongs to the installation. Before users arrive, disconnect one private link, then both. Take away one storage path. Switch a node off. Restart a network switch. Write down what happened and how long it took. This afternoon teaches more than a year of operation, and it is the only time when it is allowed.
+
+## 3. The commands of a normal week
+
+```bash
+crsctl check cluster -all              # is every node healthy?
+crsctl stat res -t                     # what runs where?
+crsctl query css votedisk              # voting files
+olsnodes -n -s                         # nodes and state
+
+srvctl status database -d ERP -v       # instances and services
+srvctl stop instance  -d ERP -i ERP2 -stopoption immediate
+srvctl start instance -d ERP -i ERP2
+asmcmd lsdg                            # space in the disk groups
+```
+
+::: remember srvctl for what users need, crsctl for what the cluster needs
+Databases, services and listeners: **srvctl**. The cluster itself: **crsctl**. If you stop an instance in another way, the cluster believes that it has failed and may start it again behind you.
+:::
+
+## 4. Services: the steering wheel
+
+Without services, every session goes anywhere. With them, you decide:
+
+```bash
+srvctl add service -d ERP -s ERP_ONLINE -preferred ERP1 -available ERP2
+srvctl add service -d ERP -s ERP_BATCH  -preferred ERP2 -available ERP1
+srvctl start service -d ERP -s ERP_ONLINE
+srvctl relocate service -d ERP -s ERP_BATCH -oldinst ERP2 -newinst ERP1
+```
+
+- **Less ping-pong:** each workload keeps its blocks at home.
+- **Calm maintenance:** move the service, wait until sessions finish, and then stop the node.
+- **Clear measurement:** performance reports show each service separately, so "the database is slow" becomes "the batch service is slow".
+- **Right side after a switch:** with Data Guard, a service can start only where the database is primary ([[data-guard-operations]]).
+
+Applications must connect to a *service* and never to an instance name. Check this early. A connection text with an instance name ends all the advantages above.
+
+## 5. Patching one node at a time
+
+Oracle publishes Release Updates every quarter. For each node:
+
+```bash
+# 1. move services away, wait for sessions to finish
+srvctl stop instance -d ERP -i ERP1 -drain_timeout 600 -stopoption transactional
+# 2. test, then apply (as root)
+opatchauto apply /stage/patch -analyze
+opatchauto apply /stage/patch
+# 3. check
+crsctl stat res -t
+# After the last node, once per database:
+$ORACLE_HOME/OPatch/datapatch -verbose
+```
+
+**Time:** 4 nodes × (10 minutes to drain + 50 to patch) = **4 hours**. During each hour, the other three carry the whole load. If four nodes run at 70%, three run at 93%. Choose the hour accordingly.
+
+**Better still, prepare a new home.** Install the patched software beside the old one in the days before. In the window, you only switch, which is faster, and going back means switching again.
+
+**Read whether the patch is "rolling".** Some fixes must be active on all nodes at once. Oracle 26ai can handle certain ones in *two stages*: install them node by node while they are switched off, and then activate them together.
+
+And always: test on a cluster that is not production, then the standby, then production.
+
+## 6. Why was the node expelled?
+
+```mermaid
+flowchart TD
+  A[Exact time] --> B[Collect logs of all nodes<br/>for 15 minutes around it]
+  B --> C{What was missed?}
+  C -- network heartbeat --> N[Switch, cable, driver,<br/>frame size]
+  C -- voting files --> S[Array, paths, zoning]
+  C -- neither, node was silent --> O[Memory full, swapping,<br/>CPU blocked]
+  N --> P[Cause, correction,<br/>problem record]
+  S --> P
+  O --> P
+```
+
+1. **Look at the survivors first.** They tell what they stopped hearing. The victim's last lines may never have reached its disk.
+2. `tfactl diagcollect` gathers the logs from all nodes for a chosen time. It is part of the Autonomous Health Framework.
+3. Compare clocks. Two minutes of difference between node and switch logs can cost an afternoon.
+4. Ask the network and storage teams what they changed, with the time and without an accusing tone.
+
+**An invented case.** Every Sunday at 02:10, node 2 is expelled. The network is clean, and storage too. Records of the operating system show that free memory falls to zero at 02:09. A backup process with too many channels started at 02:00. The server was swapping, and the cluster process could not run for 30 seconds. The correction is a smaller backup, not a new switch.
+
+## 7. A small calendar
+
+| Rhythm | Work |
+|---|---|
+| Daily | Cluster state, space in disk groups, errors in the alert logs |
+| Weekly | Is each service on its preferred node? |
+| Quarterly | Release Update, health check with ORAchk |
+| Yearly | Take a node away on purpose, and measure |
+
 ```flashcards
-Tool to check RAC prerequisites before install? | Cluster Verification Utility (cluvfy / runcluvfy.sh).
-Command for a table of all cluster resources? | crsctl stat res -t.
-Command to move a service to another instance? | srvctl relocate service.
-How many SCAN IPs are typical? | Three, in DNS round-robin.
-Tool for rolling patching of GI and DB homes? | opatchauto.
-What finishes the SQL part of a patch? | datapatch, run once after all nodes are patched.
-First logs to read after an eviction? | Clusterware alert log and ocssd trace on all nodes at that time.
+What does cluvfy check? | Whether servers, networks, storage and accounts fulfil the requirements before installation.
+Why connect applications to a service and not an instance? | Only a service can move to another instance.
+Four nodes at 70% load: load on three during patching? | About 93%.
+What must be run once after all nodes are patched? | datapatch, for the changes inside the database.
+Whose logs do you read first after an expulsion? | Those of the surviving nodes.
+How can a backup cause an expulsion? | It can use up memory, so the cluster process doesn't run in time.
+Best time to pull cables? | Before go-live, as part of the installation.
 ```
 
 ## References
 
-- Oracle, *Grid Infrastructure Installation and Upgrade Guide 19c for Linux* ([library](https://docs.oracle.com/en/database/oracle/oracle-database/19/index.html)).
-- Oracle, *Clusterware Administration and Deployment Guide 19c* (crsctl, cluvfy, troubleshooting): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/index.html)
-- Oracle, *Real Application Clusters Administration and Deployment Guide 19c* (srvctl, services): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
-- Oracle, *Autonomous Health Framework User's Guide* (TFA, ORAchk) in the 19c library: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/index.html)
+- Oracle, *RAC Administration and Deployment Guide*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
+- Oracle, *Patching RAC with OPatchAuto*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbpor/opatchauto-rac.pdf)
+- Oracle, *Switching the Grid Infrastructure home after patching*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwlin/switching-oracle-grid-infrastructure-home-after-patching.html)
+- Oracle, *26ai high availability features* (two-stage updates): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/ha_general.html)

@@ -1,78 +1,15 @@
 ---
 title: RAC deep dive 3: design choices, performance and when not to use RAC
 group: erp
-summary: The architect's view of RAC. What RAC does and doesn't protect against, RAC vs RAC One Node vs Data Guard vs VMware HA, extended clusters, global cache contention and how to fix it, interconnect sizing, SAP on RAC, and licensing cost.
+summary: When RAC is the right answer and when it is an expensive misunderstanding. Five alternatives with recovery times and price, why a cluster can be slower than one server, how to cure hot blocks, and sizing the private network.
 order: 4.3
 tags: rac, design, performance, gc wait, hot block, sequence cache, application partitioning, rac one node, extended cluster, stretch cluster, maa, sap, licensing, ha comparison
 links: oracle-database-rac, rac-internals, rac-operations, rac-interview, oracle-data-guard, oracle-licensing, bcp-dr-fundamentals, vmware-vsphere, sap-infrastructure, capacity-planning
 ---
 
-*Part 3 of the [[oracle-database-rac|RAC chapter]]. Previous: [[rac-operations|building and running RAC]]. Next: [[rac-interview|interview questions]].*
+*Part 3 of the [[oracle-database-rac|RAC chapter]]. Previous: [[rac-operations|building and running]]. Next: [[rac-interview|questions and answers]].*
 
-RAC is powerful, expensive and frequently misunderstood. A senior infrastructure person should be able to say **when RAC is the right answer, when it is not, and what will go wrong if the application isn't ready for it**.
-
-## 1. What RAC buys you, and what it doesn't
-
-| Failure or need | RAC helps? | Notes |
-|---|---|---|
-| Server or instance crash | **Yes** | Other instances keep serving; sessions reconnect (or replay with Application Continuity) |
-| Rolling OS / GI / DB patching | **Yes** | One node at a time |
-| Scale beyond one server | **Sometimes** | Only if the workload doesn't fight over the same blocks |
-| Storage failure | **No** | All instances share one copy of the data |
-| Logical corruption, bad batch job | **No** | Needs backups, flashback ([[oracle-rman-backup]]) |
-| Site loss | **No** (except extended clusters) | Needs Data Guard ([[oracle-data-guard]]) |
-
-::: remember RAC protects the servers, not the data
-RAC = high availability for **compute**. Data Guard = protection for **data and site**. Oracle's MAA "Gold" tier uses both.
-:::
-
-## 2. Choosing an HA design
-
-| Option | RTO for a node failure | Cost | Complexity | Fit |
-|---|---|---|---|---|
-| **Single instance + VMware HA** | Minutes (VM restart + instance recovery) | Low (but Oracle licensing on VMware is soft-partitioned) | Low | Non-critical databases |
-| **Single instance + Clusterware cold failover** | Minutes | Low | Medium | Critical but small databases |
-| **RAC One Node** | Minutes on failure; **online relocation** for planned maintenance | Lower than full RAC | Medium | Planned-maintenance HA without active-active |
-| **RAC (active-active)** | Seconds | High (RAC option on every processor) | High | Mission-critical OLTP that can't wait minutes |
-| **Data Guard (with FSFO)** | Tens of seconds to minutes | EE included; ADG extra | Medium | DR, and HA if a second copy is wanted anyway |
-
-## 3. Extended (stretch) clusters
-
-A RAC cluster can span two sites a few tens of kilometres apart, with ASM **normal redundancy** mirroring data across the sites (one failure group per site) and a **third-site voting file** (often on NFS) to break ties. It gives near-zero RTO for a site failure, but:
-
-- every Cache Fusion transfer and every mirrored write pays the inter-site latency,
-- a network partition between sites is the hardest failure to reason about,
-- there is still only **one logical copy** of the database, so corruption is mirrored instantly.
-
-Most MAA designs therefore prefer **local RAC + Data Guard** to a second site.
-
-## 4. Performance: global cache contention
-
-RAC scales well when instances mostly work on **different** blocks. It scales badly when they keep passing the same blocks back and forth. Symptoms in AWR: high time in `gc buffer busy acquire/release`, `gc current block busy`, or rising `gc cr/current block 2-way/3-way` latency.
-
-| Cause | Example | Fix |
-|---|---|---|
-| **Right-growing index** | Primary key from a sequence: every insert hits the last leaf block, on all instances | Larger, non-ordered **sequence cache** per instance; reverse-key or hash-partitioned index |
-| **Small, hot tables** | A counter or status table updated by everyone | Redesign; partition by instance; cache in the application |
-| **Sequences with `ORDER` and small `CACHE`** | Every `NEXTVAL` needs cluster coordination | `CACHE 1000` or more, `NOORDER` unless order is truly needed |
-| **Workload mixed across nodes** | Same batch runs on all instances on the same rows | **Services** to keep a workload on one instance |
-| **Slow interconnect** | Shared 1 GbE, MTU mismatch, packet loss | Dedicated redundant 10/25 GbE+ or InfiniBand/RoCE; verify with interconnect statistics |
-
-::: tip The honest RAC sizing question
-"Will this application scale on RAC?" can't be answered from the infrastructure side alone. Test with production-like concurrency **before** promising scale-out. Many applications get RAC's availability benefit but little throughput benefit, which is fine if that's what was promised.
-:::
-
-## 5. Interconnect sizing (typical practice)
-
-Size from measured **global cache traffic** (AWR "Global Cache Load Profile", blocks received and served per second times block size), plus heartbeat and GES messages, with generous headroom. In practice teams deploy at least two dedicated 10 GbE (or faster) links per node; engineered systems use InfiniBand or RoCE. Latency matters as much as bandwidth: block transfer times in AWR should be a fraction of a millisecond.
-
-## 6. SAP on RAC
-
-SAP supports Oracle RAC for SAP systems on Oracle, with SAP-specific guidance (connection configuration via services, which instance hosts which SAP work processes, and installation with SAP tools). Common patterns: RAC for availability and rolling maintenance, with SAP dialog and batch work split by service; Data Guard for DR. Check the SAP notes for RAC support on your SAP and Oracle release before designing.
-
-## 7. Cost
-
-RAC is an **extra-cost option** on Oracle Enterprise Edition, licensed per processor on every node that runs it (RAC One Node is a cheaper option for active-passive use). On a 2-node cluster with 16 licensable processors per node, the RAC option roughly adds half again to the EE licence list price. That number is why architects must justify RAC against simpler HA options ([[oracle-licensing]]).
+RAC is often bought for a problem it does not solve. The skill of an architect is to ask first: *which failure do you want to survive, and in what time?*
 
 ::: gap Interview the copy of me
 - Was SAP on RAC or single instance with Data Guard? Why?
@@ -80,19 +17,98 @@ RAC is an **extra-cost option** on Oracle Enterprise Edition, licensed per proce
 - What drove the RAC decision for the ITSM database?
 :::
 
+## 1. Name the failure
+
+| Failure | RAC | What helps instead |
+|---|---|---|
+| A server dies | **Yes** | |
+| A server must be patched | **Yes** | |
+| The storage fails | No | Data Guard, or mirroring over two arrays |
+| Someone deletes data | No | Flashback, backup ([[oracle-rman-backup]]) |
+| The site is lost | No | Data Guard ([[oracle-data-guard]]) |
+| The application has an error | No | Tests |
+| "It is too slow" | **Perhaps** | Tuning first |
+
+In most companies, the last three happen more often than the first.
+
+## 2. Five designs
+
+| Design | After a server failure | Cost | Good for |
+|---|---|---|---|
+| One instance on a virtual machine, restarted by the platform | Minutes | Low, but check Oracle's rules for VMware | Departments |
+| One instance, restarted by Clusterware | Minutes | Low | Important, but patient |
+| **RAC One Node** | Minutes. Planned moves without interruption | Medium | Maintenance in working hours |
+| **RAC** | Seconds | High | Cannot wait minutes |
+| **Data Guard**, automatic failover | Often below a minute or two | Second server and licences, second *data* | Server *and* site |
+
+The last line deserves attention. If you need a second site anyway, Data Guard with automatic failover may give enough availability without RAC. Compare the *whole* cost, including the people who can operate it ([[data-guard-design]]).
+
+**A worked price.** Two servers with 16 cores, core factor 0.5: 16 processor licences. RAC at the list price of $23,000 for each: $368,000, and $81,000 of support every year. Over five years, that is about **$773,000** before discounts. What does it buy? Suppose that servers fail once a year and RAC saves 8 minutes each time. Then 40 minutes in five years cost $19,000 *per minute*. For a stock exchange, this is cheap. For most systems, planned maintenance is the better argument: twelve patch windows of two hours are 24 hours in three years.
+
+### A cluster over two sites
+
+Nodes can stand in two buildings some kilometres apart, with data mirrored between them and a voting file at a third place. A site failure then takes seconds. But each block transfer and each write now travels. Light in fibre needs about 1 ms for 100 km there and back, and equipment adds more. And there is still one logical database, so an error is mirrored at once. Local RAC with Data Guard to the second site is usually the calmer design.
+
+## 3. Why two can be slower than one
+
+Suppose that a transaction reads 200 blocks.
+
+- **One server:** all in memory at about 0.001 ms each: 0.2 ms.
+- **Two nodes, 10% of the blocks were last changed by the other:** 20 × 0.4 ms = **8 ms**, plus the rest.
+
+The transaction is forty times slower, and every graph of the hardware looks healthy. If the workloads are separated, so that only 1% must travel, it is 0.8 ms and nobody notices. **Placement matters more than bandwidth.**
+
+The signs in an AWR report: much time in events that begin with `gc`, especially `gc buffer busy`, and a long list of transfers for a few objects.
+
+| Cause | Why | Cure |
+|---|---|---|
+| **An index that grows at one end** | Each new order number goes to the same last block, wanted by all nodes | Larger sequence cache, *scalable sequences* (from 18c), hash partitions, reversed key |
+| **A sequence with small cache** | Nodes ask one another for numbers | `CACHE 1000 NOORDER`, or more |
+| **A small table changed by everybody** | Counters, status flags | Change the design |
+| **Mixed workloads** | Batch and online touch the same rows | Services on different nodes |
+| **Missing index** | Reads far too many blocks | Tune the statement first, because RAC multiplies bad SQL |
+
+Each cure has its price. A large cache leaves gaps in the numbers after a restart, so ask the business whether invoice numbers may have gaps. A reversed index can no longer be read as a range, such as "all orders of March". Hash partitions have a similar limit.
+
+::: remember RAC multiplies
+A good application becomes more available. A bad one becomes slow in more places at once. Oracle's own guide says that an application which does not scale on one large server will not scale on RAC.
+:::
+
+## 4. Sizing the private network
+
+From the AWR report: 30,000 blocks per second, received and sent together, of 8 KB each.
+
+30,000 × 8,192 bytes = 246 MB/s ≈ **2 Gbit/s**. With other messages and a reserve for peaks, plan 5. Two links with 10 Gbit/s each are enough, and either one alone must carry everything.
+
+Bandwidth is seldom the problem. **Delay** is. A transfer should take a fraction of a millisecond. If it takes several, look for a processor that is too busy to answer, lost packets, or a private network that somebody has shared with the backup.
+
+## 5. SAP on RAC
+
+SAP supports RAC under defined conditions, which are described in SAP's own notes. A typical arrangement gives each SAP application server its own service, so that its users work on one instance. Updates, batch and printing are placed deliberately. The lock service of SAP itself needs its own cluster, because RAC does not protect it ([[sap-ha-dr]]).
+
+## 6. Decide in five sentences
+
+1. The most likely failure for this system is ____.
+2. The business tolerates ____ minutes, and has signed that.
+3. The cheapest design that achieves this is ____.
+4. We tested the application on two nodes under real load, and ____.
+5. The people who will operate it at 03:00 are ____.
+
+If the fifth line stays empty, choose the simpler design.
+
 ```flashcards
-Does RAC protect against storage failure? | No, instances share one copy of data.
-What is RAC One Node? | Active-passive RAC with online relocation of the single instance; cheaper option.
-Classic cause of gc contention on inserts? | Right-growing index from a sequence-based primary key.
-Sequence settings for RAC? | Large CACHE, NOORDER unless ordering is required.
-What does an extended cluster need at a third site? | A tie-breaking voting file.
-Why prefer local RAC + Data Guard over a stretch cluster? | Avoid inter-site latency on every operation and keep a second, independent copy.
-Is RAC included in Enterprise Edition? | No, it is an extra-cost option per processor.
+Name three problems that RAC does not solve. | Loss of storage, deleted data and loss of the site.
+Two servers of 16 cores, factor 0.5, RAC at $23,000: list price? | $368,000.
+200 blocks, 10% from the other node at 0.4 ms: added time? | 8 ms.
+Why is an ever-growing order number bad for RAC? | All nodes insert into the same last index block.
+Price of a large sequence cache? | Gaps in the numbers.
+30,000 blocks of 8 KB per second: bandwidth? | About 2 Gbit/s.
+What does RAC One Node offer? | One active instance that can move to another node without interruption for planned work.
 ```
 
 ## References
 
-- Oracle, *Real Application Clusters Administration and Deployment Guide 19c* (scalability, services, RAC One Node, extended clusters): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
-- Oracle, *Maximum Availability Architecture* (Bronze, Silver, Gold, Platinum tiers): [oracle.com](https://www.oracle.com/database/technologies/high-availability/maa.html)
-- Oracle, *Database Licensing Information User Manual 19c*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/index.html)
-- Oracle, *Database Performance Tuning Guide 19c* (AWR, wait events): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/tgdba/index.html)
+- Oracle, *Design and deployment techniques for RAC*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/design-and-deployment-techniques.html)
+- Oracle, *Maximum Availability Architecture*: [oracle.com](https://www.oracle.com/database/technologies/high-availability/maa.html)
+- Red Gate Simple Talk, *Oracle sequences: RAC*: [red-gate.com](https://www.red-gate.com/simple-talk/databases/oracle-databases/oracle-sequences-rac)
+- Oracle, *Technology price list*: [oracle.com](https://www.oracle.com/corporate/pricing/)

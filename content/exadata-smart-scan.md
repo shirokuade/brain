@@ -1,7 +1,7 @@
 ---
 title: Exadata deep dive: Smart Scan, storage cells and what made SuperCluster fast
 group: erp
-summary: The Exadata storage software inside SuperCluster and every Exadata, explained. Storage cells, Smart Scan offload and when it happens, storage indexes, Hybrid Columnar Compression, Smart Flash Cache and Flash Log, IORM, the network fabric, and how to prove offload is working.
+summary: Why some database machines are so fast: storage that answers questions and does not only deliver blocks. With a calculated example, the conditions, the other features, how to prove the effect, and what to consider before leaving the platform.
 order: 3.1
 tags: exadata, smart scan, storage cell, cellcli, offload, storage index, hybrid columnar compression, hcc, smart flash cache, flash log, iorm, infiniband, roce, supercluster
 links: oracle-supercluster, oracle-database-rac, rac-interview, oracle-licensing, sparc-to-x86-migration, storage-fundamentals, capacity-planning
@@ -9,104 +9,106 @@ links: oracle-supercluster, oracle-database-rac, rac-interview, oracle-licensing
 
 *Deep dive for the [[oracle-supercluster|SuperCluster]] page. Related: [[oracle-database-rac|RAC chapter]].*
 
-Oracle SuperCluster, which I worked with, combined SPARC compute with **Exadata storage servers**. The storage software is the same idea that powers every Exadata, now on x86 and in Oracle's clouds. Understanding it explains why Oracle-heavy estates pay for engineered systems, and what you lose if you migrate off them ([[sparc-to-x86-migration]]).
-
-## 1. The core idea: storage that understands SQL
-
-On ordinary storage, a query that scans a 2 TB table reads 2 TB from disk, sends 2 TB across the SAN to the database server, and the database throws most of it away. Exadata **storage cells** run Oracle software that can apply part of the query themselves:
-
-- **Predicate filtering:** only rows matching the `WHERE` clause come back.
-- **Column projection:** only the columns the query needs come back.
-- **Join filtering** (Bloom filters), and some functions, evaluated in storage.
-
-That is **Smart Scan**. The database servers receive a small fraction of the data and do less work.
-
-```mermaid
-flowchart LR
-  subgraph DB["Database server"]
-    Q["SELECT region, SUM(amount)<br/>FROM sales WHERE year = 2025"]
-  end
-  subgraph CELLS["Exadata storage cells"]
-    C1["Cell 1: scan, filter year=2025,<br/>return 2 columns"]
-    C2[Cell 2: same, in parallel]
-    C3[Cell 3: same, in parallel]
-  end
-  Q -- predicate + column list --> C1 & C2 & C3
-  C1 -- few MB --> Q
-  C2 -- few MB --> Q
-  C3 -- few MB --> Q
-```
-
-## 2. When Smart Scan happens (and when it doesn't)
-
-Smart Scan only applies to **full scans** (table or fast full index scans) that use **direct path reads**, typically large scans and parallel queries. Single-block lookups by index, the bread and butter of OLTP and SAP dialog steps, go through the normal buffer cache and benefit instead from **flash** and the fast fabric. Important consequences:
-
-- An OLTP system on Exadata is fast mostly because of flash and network, not Smart Scan.
-- Reports, batch jobs and analytics see the dramatic gains.
-- Adding an index to "fix" a slow report on Exadata can make it slower by turning a Smart Scan into many single-block reads.
-
-## 3. The other cell features
-
-| Feature | What it does | Benefit |
-|---|---|---|
-| **Storage indexes** | Cells keep in-memory min/max values per region of each table | Skip whole regions that can't match the predicate: I/O avoided entirely |
-| **Hybrid Columnar Compression (HCC)** | Stores data column-wise within compression units ("Query" and "Archive" levels) | Often several-fold to 10×+ smaller for warehouse and archive data; Smart Scan can work on compressed data. Exadata/Oracle storage only |
-| **Smart Flash Cache** | Caches hot blocks on flash in the cells, write-back capable | OLTP read and write latency |
-| **Smart Flash Log** | Writes redo to disk and flash in parallel, acknowledges whichever finishes first | Smooths `log file sync` outliers |
-| **IORM** (I/O Resource Manager) | Prioritises I/O between databases and workloads sharing the cells | Consolidation without noisy neighbours |
-
-## 4. The fabric
-
-SuperCluster and earlier Exadata generations used **InfiniBand** between database servers and cells (and for the RAC interconnect). From the Exadata X8M generation (2019), Oracle moved to **RoCE** (RDMA over Converged Ethernet) with persistent memory in the storage tier, and later generations replaced that with DRAM-based memory tiers. The principle stays: **RDMA** lets the database read from storage memory in microseconds, bypassing much of the network stack.
-
-## 5. Proving offload is working
-
-Two families of statistics answer "is Smart Scan doing anything?":
-
-```sql
-SELECT name, ROUND(value/1024/1024/1024,1) AS gb
-FROM   v$sysstat
-WHERE  name IN ('cell physical IO bytes eligible for predicate offload',
-                'cell physical IO interconnect bytes returned by smart scan',
-                'cell physical IO bytes saved by storage index');
-```
-
-- *Eligible for predicate offload* vs *returned by smart scan* shows how much data the cells filtered out.
-- *Saved by storage index* shows I/O avoided entirely.
-- Per SQL statement, the execution plan shows `TABLE ACCESS STORAGE FULL`, and SQL Monitor reports the cell offload efficiency.
-
-On the cells themselves, administrators use **CellCLI** (`LIST CELL DETAIL`, `LIST METRICCURRENT`, `LIST FLASHCACHE DETAIL`), or `dcli` to run a command across all cells.
-
-## 6. The engineered-system decision, revisited
-
-| Keep / choose Exadata | Move to generic x86 + SAN |
-|---|---|
-| Large Oracle estate with heavy batch and reporting (Smart Scan, HCC) | Mostly OLTP that fits in memory and flash anyway |
-| Consolidating many databases with IORM | Few databases, or moving off Oracle (e.g. SAP to HANA) |
-| Want one vendor for the whole stack | Want vendor choice and commodity pricing |
-| Oracle licensing optimised around Exadata cores | Licence model built around VMware or cloud |
-
-::: remember Smart Scan in one sentence
-**"Exadata moves the WHERE clause to the disks."** Big scans get dramatically faster; single-row lookups get faster mainly because of flash and RDMA.
-:::
+Oracle SuperCluster, one of the platforms I worked with, combined SPARC servers with **Exadata storage servers**. SuperCluster is history, but its storage idea lives in every Exadata today, in data centers and in the cloud.
 
 ::: gap Interview the copy of me
 - Which databases on our SuperCluster benefited most from Smart Scan, and did we use HCC?
 - When SuperCluster reached end of life, what was the replacement plan: Exadata, x86, or HANA?
 :::
 
+## 1. Send the question, not the table
+
+Imagine a warehouse. In the usual system, you ask for all boxes, have them driven to your office, open each one and send most of them back. With **Smart Scan**, you tell the warehouse: "only 2025, and only region and amount". The staff open the boxes there and send you one envelope.
+
+A calculated example, with invented but realistic values. A table of 2 TB has 40 columns and ten years of data. The query needs one year and three columns.
+
+| | Ordinary storage | Smart Scan with 3 storage servers |
+|---|---|---|
+| Read | 2 TB | 2 TB, divided by three |
+| Speed | Two 8 Gbit links, 1.6 GB/s | 20 GB/s each, 60 GB/s |
+| Time to read | **21 minutes** | **33 seconds** |
+| Sent to the database | 2 TB | 2 TB × 1/10 × 3/40 = **15 GB** |
+
+There are two separate gains: many servers read in parallel close to the data, and little has to travel. The second also frees database processors, which carry the expensive licences.
+
+For scale, Oracle's data sheet for the present generation (X11M) states up to 100 GB/s of scanning from flash for *each* storage server. These are the vendor's figures under favourable conditions.
+
+## 2. When it works
+
+All three conditions must be true:
+
+1. **A full scan** of a table or index. A lookup by index needs one block, and there is nothing to filter.
+2. **Direct reading,** past the common cache. Oracle decides this itself, mostly for large tables and parallel queries.
+3. **Data on Exadata storage.**
+
+Three practical consequences:
+
+- **SAP dialog steps and order entry hardly use it.** They benefit from flash and the fast network.
+- **A helpful index can hurt.** It may replace one fast scan by a million single reads. When moving a reporting system to Exadata, test with some old indexes made *invisible*. This can be reversed at once, unlike dropping them.
+- **Functions may prevent filtering.** The storage knows many functions, but not all. `V$SQLFN_METADATA` shows which can be offloaded.
+
+## 3. The other ideas
+
+| Feature | Idea | Best for |
+|---|---|---|
+| **Storage index** | The server remembers the smallest and largest value for each region, and skips regions that cannot match | Data loaded in order of date |
+| **Columnar compression (HCC)** | Stores columns together, so that equal values stand side by side | History that no longer changes |
+| **Flash cache** | Hot blocks on flash, automatically | Everything |
+| **Flash log** | Writes redo to two places and accepts the first answer | Steady commits |
+| **Memory tier** | The database reads directly from the memory of the storage server | Single reads. The data sheet states about 14 microseconds |
+| **I/O manager** | Divides the speed between databases | Many databases on one machine |
+
+**The best I/O is none.** If sales are loaded day by day, the storage index lets the server skip nine of ten years without reading them. If the same data is loaded in random order, each region contains every year and nothing can be skipped. So the *order of loading* decides about performance, which surprises most people.
+
+**Columnar compression needs care.** It works well for data that is loaded once. Changing one row may lock a whole group of rows, and it may be stored less compactly afterwards. Use it for closed years and not for current orders.
+
+## 4. Prove it
+
+```sql
+SELECT name, ROUND(value/1024/1024/1024) AS gb
+FROM   v$sysstat
+WHERE  name IN (
+  'cell physical IO bytes eligible for predicate offload',
+  'cell physical IO bytes saved by storage index',
+  'cell physical IO interconnect bytes returned by smart scan');
+```
+
+Read the result as a story. For example: 2,000 GB were *eligible*, 1,500 GB were *skipped* thanks to storage indexes, and 15 GB were *returned*. If "eligible" is close to zero, you have an expensive machine that is used like an ordinary one.
+
+In an execution plan, `TABLE ACCESS STORAGE FULL` means that offloading is *possible*. Only the statistics show whether it *happened*.
+
+## 5. Staying or leaving
+
+| Reasons to stay on engineered systems | Reasons to leave |
+|---|---|
+| Large reports and batch runs that use Smart Scan | Mostly single reads that fit in flash and memory |
+| Many Oracle databases on few licensed cores | The applications are moving away from Oracle, for example to HANA |
+| One vendor responsible for the whole stack | Independence from one vendor |
+
+Before you leave, look for hidden dependencies:
+
+1. **Compressed data grows.** HCC is tied to Oracle's storage. 50 TB compressed five to one become 250 TB elsewhere. The new storage must be bought for the second number.
+2. **Reports become slow.** Measure the offload share of the twenty largest reports. They need new indexes, partitions or an in-memory option.
+3. **More processor work.** Filtering returns to the database servers, and so to the licences.
+
+I would present these as three numbers in the first meeting. They change more business cases than the price of the hardware ([[sparc-to-x86-migration]], [[oracle-licensing]]).
+
+::: remember Move the WHERE to the warehouse
+Smart Scan moves the **WHERE** to the storage. Big questions become fast. Small questions become fast for another reason: flash and memory.
+:::
+
 ```flashcards
-What does Smart Scan offload to storage? | Predicate filtering, column projection, some joins and functions.
-Which scans can use Smart Scan? | Full scans with direct path reads (large/parallel scans).
-What is a storage index? | In-memory min/max per region in each cell, used to skip I/O.
-What is HCC? | Hybrid Columnar Compression: column-wise compression units, Exadata/Oracle storage only.
-Smart Flash Log does what? | Writes redo to disk and flash in parallel; first completion acknowledges.
-Statistic showing data filtered by cells? | Compare 'eligible for predicate offload' with 'returned by smart scan'.
-Fabric in SuperCluster vs recent Exadata? | InfiniBand; RoCE from X8M onwards.
+What does Smart Scan send back to the database? | Only matching rows and the needed columns.
+A 2 TB table, 1 of 10 years, 3 of 40 columns: how much is returned? | About 15 GB.
+Which reads cannot use Smart Scan? | Single-block reads through an index.
+Why does the order of loading matter? | Storage indexes can skip regions only if each region holds a narrow range of values.
+When is columnar compression a bad idea? | For rows that still change often.
+What does "eligible" close to zero tell you? | The system hardly uses Smart Scan.
+50 TB compressed 5:1 with HCC: how much space elsewhere? | About 250 TB, unless another method compresses it.
 ```
 
 ## References
 
-- Oracle, *Exadata System Software documentation* (User's Guide: Smart Scan, storage indexes, IORM, CellCLI): [docs.oracle.com](https://docs.oracle.com/en/engineered-systems/exadata-database-machine/)
-- Oracle, *SuperCluster M7/M8 documentation library*: [docs.oracle.com](https://docs.oracle.com/cd/E58626_01/index.html)
-- Oracle, *Database Reference 19c* (V$SYSSTAT cell statistics): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/index.html)
+- Oracle, *Exadata X11M data sheet*: [oracle.com](https://www.oracle.com/bz/a/ocom/docs/engineered-systems/exadata/exadata-x11m-ds.pdf)
+- Oracle, *Exadata System Software documentation*: [docs.oracle.com](https://docs.oracle.com/en/engineered-systems/exadata-database-machine/)
+- Oracle, *Database Reference: V$SQLFN_METADATA*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/index.html)

@@ -1,7 +1,7 @@
 ---
 title: RAC deep dive 4: interview questions with full answers
 group: erp
-summary: Ten questions an interviewer might ask a senior infrastructure lead or architect about Oracle RAC and Exadata, with full model answers and the traps behind them.
+summary: Ten questions about Oracle RAC and Exadata, answered the way an infrastructure lead should answer them: short first, then the mechanism, then the limit. With a clear line between what I built and what I have studied.
 order: 4.4
 tags: rac, interview, questions, answers, cache fusion, split brain, node eviction, scan, services, exadata, smart scan, ha, dr
 links: oracle-database-rac, rac-internals, rac-operations, rac-design-performance, exadata-smart-scan, data-guard-interview
@@ -9,50 +9,77 @@ links: oracle-database-rac, rac-internals, rac-operations, rac-design-performanc
 
 *Part 4 of the [[oracle-database-rac|RAC chapter]]. Previous: [[rac-design-performance|design and performance]].*
 
-### 1. "What problem does RAC solve, and what doesn't it solve?"
+Speak your answer before you read on. ✏️ marks a personal detail to add.
 
-**Answer.** RAC lets several servers run one database at the same time, so a server or instance failure doesn't take the database down, and patching can be done node by node. It does **not** protect the data itself: storage failure, corruption or site loss need backups and Data Guard. That's why Oracle's MAA Gold tier combines RAC locally with Data Guard remotely.
+### 1. "What does RAC solve?"
 
-**Trap:** saying "RAC is our DR".
+**Short.** The loss or the maintenance of a *server*. It does not solve the loss of the data.
 
-### 2. "Explain Cache Fusion."
+**Full.** Several instances open one database on shared storage. If one server fails, the others continue in seconds, and patches can be installed node by node. Storage failure, deletion and loss of the site need Data Guard and backups.
 
-**Answer.** Each instance has its own buffer cache. When one instance needs a block another instance holds, the Global Cache Service ships the block across the private interconnect instead of forcing a write and re-read from disk. Each block has a master instance that tracks who holds it; a transfer is 2-way when the master holds it and 3-way when it has to forward the request. The interconnect effectively becomes part of the memory system, which is why it needs low latency and redundancy.
+**Trap:** "RAC is our disaster recovery."
 
-### 3. "What happens when the interconnect fails between two nodes?"
+### 2. "Explain Cache Fusion to someone who isn't a DBA."
 
-**Answer.** Both nodes stop receiving network heartbeats. After the CSS misscount (30 seconds by default on Linux) Clusterware has to decide which side survives so they can't both write to the database. The side with access to the majority of voting files survives (ties go to the lowest node number); the other node is evicted: Clusterware tries to restart its own stack without a reboot and reboots the node if it can't guarantee I/O has stopped. Applications on the evicted node reconnect to survivors via the VIP failover, FAN and services.
+Two clerks work on the same files. When one needs a page that the other has on the desk, it is passed over directly, without going back to the archive. A register shows who has which page. That is fast, but slower than having it on your own desk. So organise the work in such a way that pages rarely have to change desks.
 
-### 4. "Why are there three SCAN IPs, and what do node VIPs do?"
+### 3. "The private network fails. What happens?"
 
-**Answer.** SCAN gives clients a single name for the whole cluster; three IPs in DNS round-robin spread the listener load and keep SCAN available if a node fails. SCAN listeners redirect connections to the local listener of the best node for the requested service. Node VIPs exist so that when a node dies, its address moves to another node and immediately refuses connections, so clients fail over in seconds instead of hanging on a TCP timeout.
+**Short.** After 30 seconds, one side is expelled so that the database remains whole.
 
-### 5. "A RAC database got slower after we added a third node. Why?"
+**Full.** Both sides can still reach the voting files, so Clusterware follows a list. The larger group wins. If they are equal, it considers access to storage and the public network, then what you marked as critical, then the workload. The lowest node number comes only at the end. Many people know only the last rule, which was the only one in older versions ([[rac-internals]]).
 
-**Answer.** Most likely global cache contention: the workload is now spread over more instances that update the same blocks, so more blocks travel over the interconnect, and waits like `gc buffer busy` and 3-way transfers grow. Typical culprits are sequence-based primary keys with small caches, hot small tables and workloads not separated by service. I'd check AWR for gc waits and segment statistics, then use services to keep each workload on one instance and fix the hot objects. I'd also verify the interconnect wasn't saturated or misconfigured by the change.
+### 4. "Why three SCAN addresses, and what is the VIP for?"
 
-### 6. "How do you patch a RAC cluster without downtime?"
+SCAN is one name for the whole cluster. Three addresses keep it available and spread the work, independent of the number of nodes. The VIP of a dead node moves to a living one, only to refuse connections quickly. Without it, clients would wait for a network timeout.
 
-**Answer.** Relocate services off node 1, let sessions drain, run `opatchauto` on node 1 to patch the Grid and database homes, verify, then repeat for each node. Run `datapatch` once at the end. Out-of-place patching (switching to a pre-patched home) shortens per-node downtime and simplifies rollback. With Data Guard, patch the standby first. Not every patch is rolling-installable; the patch README says so.
+### 5. "We added a third node, and it became slower."
 
-### 7. "When would you not use RAC?"
+**Short.** The nodes probably work on the same blocks, which now travel more.
 
-**Answer.** When the cost isn't justified by the RTO, when the application doesn't scale across instances and the business expects it to, or when the real risk is site loss rather than server loss. For many databases, a single instance with Clusterware or VMware restart (minutes of RTO) plus Data Guard is cheaper and simpler. RAC One Node is a middle ground for planned-maintenance availability.
+**Full.** I look in the AWR report for `gc` events and for the objects behind them. Typical causes are an index that grows at one end, a sequence with a small cache and mixed workloads. The first step costs nothing: put each workload on its own node by a service. Then repair the few hot objects. I also check that the new node has the same network settings as the others.
 
-### 8. "What is Exadata Smart Scan and why does it matter?"
+### 6. "How do you patch without downtime?"
 
-**Answer.** On Exadata, the storage servers understand SQL. For eligible full scans, the database sends the predicate and column list to the storage cells, which filter rows and return only the needed columns. Much less data crosses the network to the database servers, so large scans and reports run dramatically faster. Storage indexes let cells skip regions that can't match, and Hybrid Columnar Compression shrinks data further. It helps analytics and batch most; OLTP gains more from flash and fast networking. See [[exadata-smart-scan]].
+Move services away from the first node, wait for the sessions to finish, patch, check, and continue with the next. At the end, run `datapatch` once. I prefer to prepare a new software home in advance and only switch in the window. Three conditions: the patch must be marked as rolling, the remaining nodes must carry the load, and applications must reconnect properly. If they don't, "without downtime" is only true for the database.
 
-### 9. "How do you investigate a node eviction?"
+### 7. "When would you advise against RAC?"
 
-**Answer.** Take the exact timestamp and collect logs from **all** nodes (TFA does this). Read the Clusterware alert log and the ocssd trace to see whether it was a missed network heartbeat, a voting-disk I/O problem or an unresponsive node. Then go to the layer it points at: switch and NIC logs for the interconnect, multipath and array events for storage, OSWatcher data for memory or CPU starvation. Close it as a problem record with a root cause, not just a restarted node.
+**Short.** When minutes are acceptable, when the application is not suited, or when nobody can operate it.
 
-### 10. "Tell me about RAC in your environment."
+**Full.** I calculate what one saved minute costs. If the company needs a second site anyway, Data Guard with automatic failover may be enough. Also, Standard Edition 2 no longer includes RAC since 19c, so the step to Enterprise Edition is part of the price ([[rac-design-performance]]).
 
-**Answer structure (STAR):** ✏️ which databases ran RAC (SAP? ITSM?), how many nodes, on which platform; a situation such as a patch, an eviction or a performance issue; what you decided or coordinated; the measurable result.
+### 8. "What is Smart Scan on Exadata?"
+
+The storage servers understand part of the query. They filter rows and columns, and send back only what is needed. Large reports profit very much. Single-row access profits from flash and the fast network instead ([[exadata-smart-scan]]).
+
+### 9. "How do you investigate an expelled node?"
+
+I take the exact time, collect the logs of all nodes, and read the *survivors* first. They say what they stopped hearing: network, voting files, or everything. Then I follow that trail to the switch, the array or the operating system. A server that swaps memory can be expelled although network and storage are healthy. The case is closed with a cause and a correction, not with "it is running again" ([[rac-operations]]).
+
+### 10. "What is your own experience with Oracle?"
+
+**A truthful frame.** "I designed and delivered the infrastructure for an SAP ERP on Oracle: a recovery site and a new primary site, with SPARC servers, storage, backup and network. I also managed the move of the BMC ITSM system to an Oracle database. My role was project manager and technical lead for infrastructure. I worked beside database administrators, and I can discuss design, risk and cost with them. I would not claim to be a full-time DBA."
+
+✏️ Add which databases ran on RAC, the number of nodes, and one decision that you influenced.
+
+This last sentence, saying what you are *not*, makes the rest more believable ([[project-erp-migration]]).
+
+::: remember Failure, minute, price
+For each cluster question, name the **failure**, the acceptable **minutes** and the **price**. This turns a technical answer into an architect's answer.
+:::
+
+```flashcards
+One sentence: what does RAC protect? | The service against loss or maintenance of a server, not the data.
+How long until a silent node is expelled on Linux by default? | 30 seconds.
+First free measure against block ping-pong? | Separate workloads by service.
+Condition for patching without interruption, besides a rolling patch? | Remaining capacity and applications that reconnect.
+Which edition lost RAC in 19c? | Standard Edition 2.
+Whose logs come first after an expulsion? | The survivors'.
+```
 
 ## References
 
-- Oracle, *Real Application Clusters Administration and Deployment Guide 19c*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
-- Oracle, *Clusterware Administration and Deployment Guide 19c*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/index.html)
-- Oracle, *Exadata System Software documentation*: [docs.oracle.com](https://docs.oracle.com/en/engineered-systems/exadata-database-machine/)
+- Oracle, *RAC Administration and Deployment Guide*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
+- Oracle, *Split-brain resolution*: [oracle.com](https://oracle.com/docs/tech/database/headache-free-sb-resolution.pdf)
+- Oracle, *Exadata documentation*: [docs.oracle.com](https://docs.oracle.com/en/engineered-systems/exadata-database-machine/)

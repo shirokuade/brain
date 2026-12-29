@@ -1,7 +1,7 @@
 ---
 title: RAC deep dive 1: Clusterware, Cache Fusion and ASM internals
 group: erp
-summary: How Oracle RAC actually keeps many instances working on one database. The Grid Infrastructure stack, heartbeats, voting disks and node eviction, Cache Fusion and the global cache, SCAN and VIPs, and how ASM stores and mirrors data.
+summary: How several servers can change one database without destroying it. Heartbeats and voting, which half of a broken cluster survives, how a block travels between memories, how clients find a living node, and what ASM does.
 order: 4.1
 tags: rac, grid infrastructure, clusterware, cssd, crsd, voting disk, ocr, misscount, node eviction, split brain, cache fusion, gcs, ges, lms, scan, vip, asm, failure group, rebalance
 links: oracle-database-rac, rac-operations, rac-design-performance, rac-interview, oracle-data-guard, san-fibre-channel, storage-fundamentals, oracle-supercluster
@@ -9,100 +9,124 @@ links: oracle-database-rac, rac-operations, rac-design-performance, rac-intervie
 
 *Part 1 of the [[oracle-database-rac|RAC chapter]]. Next: [[rac-operations|building and running RAC]].*
 
-RAC lets several servers open **the same database at the same time**. That is much harder than it sounds: every instance caches blocks in its own memory, and all of them can change the same rows. This page explains the three mechanisms that make it safe: **Clusterware** (who is in the cluster), **Cache Fusion** (who owns which block) and **ASM** (where the blocks live).
+Give two people the key to the same office, and let both change the same document at the same time. Everything in RAC is a solution to that problem. There are three questions, and one mechanism answers each: **who is still here?** (Clusterware), **who has the newest page?** (Cache Fusion), and **where is the paper?** (ASM).
 
-## 1. The Grid Infrastructure stack
+## 1. The software under the database
 
-**Oracle Grid Infrastructure** (GI) is installed before the database. It bundles **Clusterware** and **ASM**. On each node a small stack of daemons starts at boot:
+Oracle **Grid Infrastructure** is installed first. It starts a few processes on every node:
 
-| Daemon | Role |
+| Process | Task |
 |---|---|
-| **OHASD** | High-availability services daemon: starts everything else on the node |
-| **CSSD** (Cluster Synchronization Services) | **Membership**: sends heartbeats, decides who is in the cluster, evicts nodes |
-| **CRSD** (Cluster Ready Services) | **Resources**: starts, stops, monitors and fails over databases, listeners, VIPs, services |
-| **EVMD** | Event manager: publishes cluster events (used by FAN, see below) |
-| **ASM instance** | Manages disk groups for the cluster |
+| `ohasd` | Starts everything else |
+| `ocssd` | Decides who is a **member** |
+| `crsd` | Starts and moves **resources**: databases, addresses, services |
+| `evmd` | Announces events |
+| ASM instance | Manages the shared disks |
 
-Cluster configuration lives in the **OCR** (Oracle Cluster Registry). Membership arbitration uses **voting files**. Both are normally stored in an ASM disk group.
+Two small stores hold the truth: the **registry** (OCR) with the configuration, and the **voting files** for disputes.
 
-## 2. Heartbeats, voting and node eviction
+## 2. Are you still there?
 
-CSSD checks membership two ways:
+Each node proves in two ways that it is alive:
 
-- **Network heartbeat** over the private interconnect, every second. If a node misses heartbeats for the **CSS misscount** (30 seconds by default on Linux), it is considered gone.
-- **Disk heartbeat**: each node writes to the voting files regularly, with a much longer disk timeout.
+| Heartbeat | Path | Patience (Linux default) |
+|---|---|---|
+| Network | Private network, every second | **30 seconds** (`misscount`) |
+| Disk | Written to the voting files | **200 seconds** (`disktimeout`) |
 
-When the interconnect breaks, each side can still see the voting files but not each other. That is a **split-brain** risk: both halves might think they own the database and corrupt it. The rule is a **majority vote**: the sub-cluster that can access **more than half** of the voting files (and, between equal halves, the one with the lowest node number) survives. Nodes on the losing side are **evicted**: since 11.2.0.2 Clusterware first tries a "rebootless" restart of its own stack, and if that can't guarantee I/O has stopped, the node reboots itself. This is RAC's **fencing**.
+The two values have a practical consequence. If a storage array needs 45 seconds to move to its second controller, the cluster can wait. If a network switch restarts for 45 seconds, a node is expelled. Ask the network team how long their switch updates interrupt traffic, *before* they do one.
 
-```mermaid
-flowchart LR
-  subgraph A["Node 1 + Node 2"]
-    N1[Node 1] --- N2[Node 2]
-  end
-  subgraph B["Node 3"]
-    N3[Node 3]
-  end
-  N2 -. interconnect broken .- N3
-  A --> V[(Voting files 1, 2, 3)]
-  B --> V
-  V --> R{Majority?}
-  R -- "Nodes 1+2 survive" --> OK[Keep serving]
-  R -- "Node 3 evicted" --> EV[Restart stack or reboot]
+### When the private network breaks
+
+Both halves are alive, and each sees the other as dead. If both continued to write, the database would be destroyed. This is called **split brain**. Clusterware lets one half live and expels the other.
+
+A node must reach **more than half** of the voting files. If all nodes can, which is normal when only the private network fails, a list of rules decides. Older books say "the half with the lowest node number wins". Since version 12.2, that is only the last rule:
+
+1. The **larger** group survives.
+2. It must be able to reach ASM.
+3. It must have a working public network.
+4. The group with servers or services that you marked as **critical**.
+5. The group with more workload.
+6. The group with more single-instance databases.
+7. Only then: the lowest node number.
+
+So you can influence the result:
+
+```bash
+crsctl set server css_critical yes            # this server matters more
+srvctl modify service -db ERP -service ERP_OLTP -css_critical yes
 ```
 
-::: remember Odd numbers keep the peace
-Three (or five) voting files, so a majority always exists. ASM places one voting file per **failure group**: normal redundancy gives 3, high redundancy gives 5. Losing access to a majority means the node leaves the cluster.
+The expelled node first tries to restart only its cluster software. If it cannot be sure that all writes have stopped, it restarts the whole server. This looks brutal and is a kindness to the data. The general name is **fencing**.
+
+::: remember Better one dead node than two living truths
+A cluster kills a member to protect the database. After an unexpected restart, do not ask "why did the server crash?" Ask "**what did the cluster stop hearing?**"
 :::
 
-Most real evictions are not mysterious: an interconnect switch problem, a NIC driver issue, a storage path that froze long enough to miss disk heartbeats, or a node so overloaded (memory swapping) that CSSD couldn't run in time. The diagnosis lives in the CSSD log and the OS logs at the eviction timestamp ([[rac-operations]]).
+## 3. Cache Fusion: who has the newest version?
 
-## 3. Cache Fusion: one buffer cache across the cluster
+Every instance keeps blocks in its own memory. A directory, divided among all instances, records who holds which block. The instance that keeps the entry for a block is its **master**.
 
-Each instance has its own buffer cache, but together they behave like one. The **Global Cache Service (GCS)**, run by the **LMS** processes, tracks which instance holds each block and in which mode. The **Global Enqueue Service (GES)** coordinates locks other than buffers.
+```mermaid
+sequenceDiagram
+  participant A as Instance A wants the block
+  participant M as Instance M is the master
+  participant H as Instance H has the block
+  A->>M: Who has block 4711?
+  M->>H: Send it to A
+  H->>A: Here it is (from memory)
+  Note over A,H: No disk was read
+```
 
-When instance 2 needs a block that instance 1 has in memory, instance 1 **ships the block over the interconnect** rather than writing it to disk first. Every block has a **master** instance that tracks its state:
+This is a *three-way* transfer. If the master itself holds the block, it is *two-way*. More nodes do not add more steps, because three parties are the maximum. This is why RAC can grow beyond two nodes.
 
-- **2-way transfer:** the requester asks the master, which also holds the block and sends it.
-- **3-way transfer:** the master doesn't hold the block; it forwards the request to the holder, which sends the block. One extra network hop.
+A block that arrives over the network in about 0.3 to 0.5 ms is quicker than a disk, but **thousands of times slower than local memory**. An application that always finds its blocks at home is fast. One that plays ping-pong with the same block is slow, although no component is broken ([[rac-design-performance]]).
 
-These show up as wait events: `gc cr block 2-way`, `gc current block 3-way`, `gc buffer busy acquire`, and so on. When users say "RAC is slow", these events, their counts and their average latency are the first place to look ([[rac-design-performance]]).
+The private network therefore needs two separate links, no other traffic, and equal frame sizes on the whole path. If one switch in the path has a smaller size, small messages pass and large blocks disappear. That gives the confusing symptom of a cluster that is "healthy and frozen".
 
-::: tip Why the interconnect is sacred
-Cache Fusion turns the private network into part of the memory system. Block transfers should take well under a millisecond. A shared, congested or high-latency interconnect makes every cross-instance access slow, and dropped packets can lead to evictions. Use dedicated, redundant links (HAIP or bonding), and jumbo frames where the whole path supports them.
-:::
+## 4. How users find a living node
 
-## 4. How clients connect: SCAN, VIPs and FAN
+| Part | Task |
+|---|---|
+| **SCAN** | One name with three addresses. Clients never need to know the nodes |
+| **Node listener** | Accepts the session on the chosen node |
+| **Node VIP** | An address that moves when a node dies, *only to say no* |
+| **Service** | Names a workload and says where it may run |
+| **FAN** | Tells connection pools at once that a node has gone |
+| **Application Continuity** | Repeats an interrupted transaction on another instance |
 
-- **SCAN (Single Client Access Name):** one DNS name resolving (typically) to three IPs. SCAN listeners accept connections and redirect each one to the **local listener** on the least-loaded node offering the requested **service**. Adding or removing nodes needs no client change.
-- **Node VIP:** each node has a virtual IP. When a node dies, its VIP moves to a surviving node and answers immediately with "connection refused". Clients fail fast instead of waiting for a TCP timeout of minutes.
-- **Services:** logical names for workloads, each with **preferred** and **available** instances. This is how you keep, for example, SAP batch on node 2 and dialog work on node 1.
-- **FAN (Fast Application Notification):** Clusterware publishes up/down events so connection pools drop dead connections at once. **Application Continuity** (12c+) can even replay in-flight work transparently on a surviving instance.
+The VIP is the clever one. When a server loses power, nobody answers at its address, and a client may wait minutes for a timeout. Because the address moves to a living node that answers "no connection here", the client tries the next one at once. A quick refusal is better than silence.
 
-## 5. ASM: Oracle's volume manager
+## 5. ASM: the shared disks
 
-ASM presents shared LUNs as **disk groups** and spreads every file across all disks in the group in **allocation units** (AUs), so I/O is balanced without manual striping.
+**ASM** joins disks into groups and spreads each file over all of them.
 
-| Redundancy | Copies | Failure groups needed | Typical use |
-|---|---|---|---|
-| **External** | 1 (array does RAID) | – | Enterprise arrays such as NetApp |
-| **Normal** | 2 | at least 2 (3 for voting files) | Exadata, JBOD, or extended (stretch) clusters across two sites |
-| **High** | 3 | at least 3 (5 for voting files) | Critical data on JBOD/Exadata |
+| Redundancy | Copies | For |
+|---|---|---|
+| External | 1 | Storage arrays that already protect the data |
+| Normal | 2 | Two arrays, or two sites |
+| High | 3 | Servers with their own disks, Exadata |
 
-A **failure group** is a set of disks that can fail together (one storage controller, one Exadata cell, one site). ASM never puts two copies of an extent in the same failure group. When disks are added or dropped, ASM **rebalances** data online; `ASM_POWER_LIMIT` controls how aggressively.
+A **failure group** is a set of disks that can fail together, for example everything in one array. The two copies always go to different failure groups.
+
+**Free space trap.** In a normal-redundancy group with 3 failure groups of 10 TB, the raw space is 30 TB, and half of that is 15 TB. But after losing one group, there must be space to restore the copies. ASM shows this as `USABLE_FILE_MB`: (30 − 10) ÷ 2 = **10 TB**. A negative value there means that the database runs, but the next failure cannot be repaired.
+
+Add disks, and ASM moves data online to balance them. A higher rebalance power is faster and takes more from the users.
 
 ```flashcards
-Which GI daemon decides cluster membership? | CSSD (Cluster Synchronization Services).
-Which daemon manages resources like databases and VIPs? | CRSD (Cluster Ready Services).
-Default CSS misscount on Linux? | 30 seconds.
-How does RAC prevent split brain? | Majority access to voting files decides which nodes survive; others are evicted (fenced).
-Which processes run the Global Cache Service? | LMS.
-2-way vs 3-way block transfer? | 3-way needs an extra hop because the master doesn't hold the block.
-Why do node VIPs exist? | Clients get an immediate error on node failure instead of a long TCP timeout.
-ASM normal redundancy keeps how many copies? | Two, in different failure groups.
+Default patience for network and disk heartbeats on Linux? | 30 seconds and 200 seconds.
+Which rule comes first when a cluster splits? | The larger group survives. The lowest node number is only the last rule.
+How do you mark a server as more important in a split? | crsctl set server css_critical yes.
+Maximum number of parties in a block transfer? | Three: requester, master and holder.
+Why does a node VIP move to another node? | To refuse connections quickly, so clients don't wait for a timeout.
+3 failure groups of 10 TB, normal redundancy: safely usable? | 10 TB.
+What is fencing? | Making sure that an expelled node can no longer write to the shared data.
 ```
 
 ## References
 
-- Oracle, *Clusterware Administration and Deployment Guide 19c* (voting files, OCR, CSS, node eviction): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/index.html)
-- Oracle, *Real Application Clusters Administration and Deployment Guide 19c* (Cache Fusion, services, SCAN, FAN): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
-- Oracle, *Automatic Storage Management Administrator's Guide 19c* (disk groups, failure groups, rebalance): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/index.html)
+- Oracle, *Clusterware: split-brain resolution*: [oracle.com](https://oracle.com/docs/tech/database/headache-free-sb-resolution.pdf)
+- Oracle, *Clusterware Administration and Deployment Guide*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/index.html)
+- Oracle, *RAC Administration and Deployment Guide*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/index.html)
+- NetApp, *Oracle RAC timeouts* (misscount and disktimeout): [docs.netapp.com](https://docs.netapp.com/us-en/ontap-apps-dbs/oracle/oracle-app-config-rac.html)
+- Lahiri, T. et al. (2001), *Cache Fusion: Extending Shared-Disk Clusters with Shared Caches*, VLDB: [rmarcus.info](https://rmarcus.info/dbscholar/papers/8803)
