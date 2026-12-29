@@ -587,6 +587,34 @@
    "text": " Networking is where my career began, with Cisco support at Dimension Data and the CCNA Routing & Switching certificate in 2013 era dimension data . It returned later as one layer of a larger design the ERP data center migration used Cisco ACI alongside Oracle, Solaris, NetApp and Veritas project erp migration . gap Interview the copy of me Did we use ACI for both DC and DR sites, with Multi Site or Multi Pod? How was the cutover of the network handled during the ERP migration IP re addressing or stretched subnets ? One packet, start to finish An application server at 10.20.10.5 opens a connection to a database at 10.20.30.8. 1. Same network? With a /24 mask, 10.20.10.x and 10.20.30.x differ, so the server sends the packet to its default gateway. 2. Who is the gateway? ARP turns the gateway's IP address into a MAC address. 3. Switching. The switch looks up that MAC address and forwards within the VLAN. 4. Routing. The router picks the most specific matching route, replaces the MAC addresses and forwards the packet. The IP addresses stay the same. 5. Filtering. An access list or firewall allows or drops it. 6. The way back. The reply repeats all of this in the other direction, and a missing return route is a common fault. Protocol Job Fact worth keeping Spanning Tree Prevents loops between switches Does so by blocking links you paid for OSPF Finds paths inside an organisation Each router knows the whole map of its area BGP Exchanges routes between organisations, and inside large fabrics Chooses by policy, not by speed HSRP or VRRP Two routers share one gateway address Protects the first hop Why the tree became a fabric The older design was a tree with access, distribution and core layers. It suited traffic entering and leaving the building. Virtual machines and layered applications talk mostly to each other , and in a tree that traffic climbs up and down while Spanning Tree keeps half of the links idle. Every leaf connects to every spine. Servers on different leaves are always one spine apart, and all links carry traffic at once. More bandwidth means adding a spine; more ports means adding a leaf. Check the oversubscription. A leaf with 48 ports of 25 Gbit/s can receive 1,200 Gbit/s from servers. Six uplinks of 100 Gbit/s carry 600. The ratio is 2 1 , which is comfortable for general servers. If one of two spines fails, half of the uplinks go with it and the ratio becomes 4 1. Backup and storage traffic notice that first. VXLAN carries the old layer 2 networks across this routed fabric by wrapping frames in UDP. Its 24 bit identifier allows about 16 million segments, compared with 4,094 usable VLANs. The wrapping adds about 50 bytes, so links inside the fabric need a larger MTU. ACI describe who may talk, not which port In a traditional network, \"the application may reach the database\" becomes VLANs and access list lines on many devices. ACI stores the intention once in a controller cluster, the APIC , which programs every switch. Object Meaning Tenant Administrative container, for example \"SAP\" VRF A separate routing table Bridge domain A layer 2 domain, usually with a subnet and gateway Endpoint group EPG Servers that share a policy Contract Which EPG may use which service of another EPG Between two EPGs, traffic is denied until a contract allows it . One side provides the contract and the other consumes it. Inside the same EPG, traffic is allowed by default, which surprises people who expect complete isolation. Intra EPG isolation or an intra EPG contract closes that gap. remember Tenant, VRF, Bridge domain, EPG, Contract \"The Very Big Elephant Crosses.\" From the largest container down to the permission. If the controller fails, the fabric keeps forwarding traffic, because the switches already hold the policy. You lose the ability to change things, not the network. Two data centers Multi Pod Multi Site Controllers One APIC cluster for all pods One per site, with an orchestrator above Round trip limit 50 ms between pods Much "
   },
   {
+   "slug": "contract-negotiation-exit",
+   "title": "Procurement deep dive 2: negotiation, contracts and the way out",
+   "group": "practice",
+   "summary": "Preparation that is worth more than talent. How to calculate your walk-away price, what a harmless 5% a year costs, why credits don't compensate, the new European right to leave a cloud provider, the value that disappears after the signature, and seven interview questions.",
+   "years": "",
+   "order": 3.2,
+   "tags": [
+    "negotiation",
+    "batna",
+    "contract",
+    "renewal",
+    "price increase",
+    "liability cap",
+    "service credits",
+    "exit",
+    "lock-in",
+    "eu data act",
+    "cloud switching",
+    "egress",
+    "contract management",
+    "handover",
+    "interview questions",
+    "vendor management"
+   ],
+   "words": 1984,
+   "text": " Part 2 of the procurement vendor management procurement chapter . Previous proof of concept a proof of concept that decides . Good negotiators in films talk quickly. In reality they've done their homework. This page is typical practice with invented figures. It isn't legal advice, and in public procurement stricter rules apply about what may be negotiated at all tender rfp evaluation . 1. Your strength is the other offer The support contract for a platform is up for renewal. The vendor asks for €500,000 a year for three years. Is that expensive? The only useful question is what do we do if we don't sign? This best alternative has a name in the literature, BATNA . Give it a price So €480,000 is the point at which you should rather leave . Not a wish and not a bluff, but a result. Now you know three things the offer is too high, a price of €450,000 would be good, and at €485,000 you can say goodbye politely and mean it. Then calculate theirs . What does the vendor lose if you go? Three years of income, a reference, perhaps a bonus on the 31st of December. Often you're more important to them than they show. If you have no alternative, this is the actual problem, and it can't be solved at the table. It must be solved a year earlier, with a small test of another product proof of concept . Its costs are your cheapest bargaining tool. 2. Time decides quietly Before the end Do 12 months Do we still need it? How much do we really use? 9 months Look at the market, prepare the alternative 6 months First offer. Tell the vendor that there's an alternative 3 months Decision 1 month Paper Whoever begins in the last month negotiates with a clock on their own side only. Look in the contract for the notice period and for automatic renewal. A forgotten letter can cost a whole year. 3. Interests instead of positions \"10% discount!\" \"Impossible!\" That's a wrestling match about one number. The classic of the field, Getting to Yes , advises asking why the other side wants something. The vendor's salesperson can't give a discount, because it lowers the price list for everyone. But what they need is a signature this quarter , and three years rather than one. What you need is a budget that doesn't jump. So \"We'll sign for three years, and before the 31st. In return the price stays fixed, training for four people is included, and we may give back up to 20% of the licences each year.\" Nobody has lost. You've exchanged things that are cheap for one side and valuable for the other . Make a list of them beforehand Cheap for you to give Valuable for you to get Date of signature Fixed price for later years Length The right to reduce Reference, a talk at their conference ask your management first Named engineer Payment in 15 days and not in 60 Help with the exit And one rule at the table never give, always exchange . \"If you…, then we…\". A concession without something in return only tells them that there was still room. 4. The small print with the large numbers \"The price is adjusted by 5% annually.\" It sounds like nothing. For €1,000,000 in the first year Increase Five years Extra 0% €5,000,000 – 3% €5,309,000 €309,000 5% €5,526,000 €526,000 You've fought for a week over a discount of €50,000, and nobody mentioned the clause for half a million. Ask for a ceiling, for example inflation, but at most 3%. \"Liability is limited to the fees of the last twelve months.\" For a service of €200,000 a year whose failure costs you €400,000 a day , you're insured for half a day. The limit won't disappear. But some things should be outside it or have a higher one loss of data, breach of confidentiality, gross negligence. \"5% credit if availability is missed.\" For a monthly fee of €20,000, that's €1,000 . Credits don't compensate. They're a thermometer. More valuable are the right to terminate after the third miss in six months, and the duty to explain the cause in writing. A yearly survey by the CCM Institute describes the same paradox liability, price and indemnification "
+  },
+  {
    "slug": "cross-tenant-migration",
    "title": "Cross-tenant Azure migration",
    "group": "cloud",
@@ -2068,8 +2096,8 @@
     "supplier management",
     "lcc"
    ],
-   "words": 1073,
-   "text": " A purchase takes months, and the supplier relationship then lasts for years. Good procurement therefore has two halves choosing well, and managing what you chose. The second half usually gets less attention and causes most of the pain. I have worked on both. I ran formal market assessments on nearly all of my projects, and led proofs of concept for backup platforms, VDI and end user devices. My work covered technical documents, requests for proposal and quotation, budget forecasting and estimation, and the evaluation and selection of vendors. Later I drafted SOW and SLA terms, chaired supplier service reviews, escalated missed service levels until they were fixed, and gave procurement the performance data for renewals era service delivery . gap Interview the copy of me A tender where the cheapest bid did not win why, and how did I defend it? A PoC that changed the decision. One SLA I wrote and how it was measured. The whole life of a supplier remember Find, Prove, Bind, Mind Find the options, prove the claims, bind them in a contract, and mind the service afterwards. Find describe the need, not the product \"We need an all flash array\" already contains the answer. \"Month end batch must finish by 06 00, and it now ends at 09 00\" is a need, and it leaves room for a better solution. A market assessment should end with one page three to five realistic options, what separates them, a rough price range, and the questions that only a test can answer. Give every vendor the same questions in the same order. Prove a test that can fail A demonstration shows what the vendor prepared. A proof of concept tests your workload on their product. Agree on these points in writing before it starts Point Example for a backup platform The question Can we restore our largest database within 4 hours? The pass mark 4 hours or less, twice in a row, by our own staff The data A masked copy of a real system, not a synthetic file The failure test Remove one node during a backup The end A fixed date, and what happens to the equipment If the pass mark is written afterwards, every test succeeds. Also ask your own engineers to do the work. If only the vendor's specialist can make it run, you have learned something important. Bind compare the whole life, not the price tag An invented example, over five years with support from year two Cost Vendor A Vendor B Purchase $1,000,000 $1,250,000 Support, 4 years 4 × $150,000 = $600,000 4 × $80,000 = $320,000 Power and cooling, 5 years $200,000 $125,000 Migration $100,000 $100,000 Five year total $1,900,000 $1,795,000 A is $250,000 cheaper to buy and $105,000 more expensive to own. Ask for the support price of later years in the tender , because nobody can negotiate it once the equipment is installed. Per core software can outweigh everything in this table oracle licensing . Contract terms worth fighting for Term Why Scope with exclusions Disputes are about what was not written Acceptance test linked to payment It ties the money to a working result Service levels that can be measured \"Prompt response\" cannot be measured. \"Priority 1 answered within 15 minutes, all hours\" can Service credits They signal importance and rarely cover the damage, so keep the right to terminate for repeated failure Named roles The people in the presentation should be the people on the project Exit Data return, format, assistance and price, agreed while everyone is still friendly Response time and resolution time are different promises. Many contracts guarantee only the first. Mind service reviews that change something A review in which someone reads out last month's tickets is a waste of an hour. A better agenda takes four items 1. Actions from last time. Done or not done. 2. Results against the targets , including the worst incident and what users felt. 3. Causes. One recurring problem, examined properly. 4. What is coming end of support dates, capacity, staff changes, the renewal date. When a target is missed, escalate in agreed steps the se"
+   "words": 1095,
+   "text": " This page is the overview. Two deep dives follow proof of concept a proof of concept that decides and contract negotiation exit negotiation, contracts and the way out . A purchase takes months, and the supplier relationship then lasts for years. Good procurement therefore has two halves choosing well, and managing what you chose. The second half usually gets less attention and causes most of the pain. I have worked on both. I ran formal market assessments on nearly all of my projects, and led proofs of concept for backup platforms, VDI and end user devices. My work covered technical documents, requests for proposal and quotation, budget forecasting and estimation, and the evaluation and selection of vendors. Later I drafted SOW and SLA terms, chaired supplier service reviews, escalated missed service levels until they were fixed, and gave procurement the performance data for renewals era service delivery . gap Interview the copy of me A tender where the cheapest bid did not win why, and how did I defend it? A PoC that changed the decision. One SLA I wrote and how it was measured. The whole life of a supplier remember Find, Prove, Bind, Mind Find the options, prove the claims, bind them in a contract, and mind the service afterwards. Find describe the need, not the product \"We need an all flash array\" already contains the answer. \"Month end batch must finish by 06 00, and it now ends at 09 00\" is a need, and it leaves room for a better solution. A market assessment should end with one page three to five realistic options, what separates them, a rough price range, and the questions that only a test can answer. Give every vendor the same questions in the same order. Prove a test that can fail A demonstration shows what the vendor prepared. A proof of concept tests your workload on their product. Agree on these points in writing before it starts Point Example for a backup platform The question Can we restore our largest database within 4 hours? The pass mark 4 hours or less, twice in a row, by our own staff The data A masked copy of a real system, not a synthetic file The failure test Remove one node during a backup The end A fixed date, and what happens to the equipment If the pass mark is written afterwards, every test succeeds. Also ask your own engineers to do the work. If only the vendor's specialist can make it run, you have learned something important. Bind compare the whole life, not the price tag An invented example, over five years with support from year two Cost Vendor A Vendor B Purchase $1,000,000 $1,250,000 Support, 4 years 4 × $150,000 = $600,000 4 × $80,000 = $320,000 Power and cooling, 5 years $200,000 $125,000 Migration $100,000 $100,000 Five year total $1,900,000 $1,795,000 A is $250,000 cheaper to buy and $105,000 more expensive to own. Ask for the support price of later years in the tender , because nobody can negotiate it once the equipment is installed. Per core software can outweigh everything in this table oracle licensing . Contract terms worth fighting for Term Why Scope with exclusions Disputes are about what was not written Acceptance test linked to payment It ties the money to a working result Service levels that can be measured \"Prompt response\" cannot be measured. \"Priority 1 answered within 15 minutes, all hours\" can Service credits They signal importance and rarely cover the damage, so keep the right to terminate for repeated failure Named roles The people in the presentation should be the people on the project Exit Data return, format, assistance and price, agreed while everyone is still friendly Response time and resolution time are different promises. Many contracts guarantee only the first. Mind service reviews that change something A review in which someone reads out last month's tickets is a waste of an hour. A better agenda takes four items 1. Actions from last time. Done or not done. 2. Results against the targets , including the worst incident and what users felt. 3. Causes. One recurrin"
   },
   {
    "slug": "project-bcp-chargeback",
@@ -2185,6 +2213,33 @@
    ],
    "words": 820,
    "text": " This was the first large project I led. Pertamina needed one standard platform for its general purpose systems in two data centres. In 2016–2017 I was project manager and technical lead , and I designed and built the primary data centre and the recovery site. The architecture What I did Designed the platform and its two sites. Handled procurement terms of reference, technical specifications, requests for proposal and quotation, budget estimates and vendor evaluation procurement vendor management . Led delivery , from commissioning to operations. Launched a stable virtual desktop service vdi horizon . Brought the logs of infrastructure devices in both data centres into Splunk , with a real time dashboard splunk observability . Divide the numbers, and they start talking Calculation Result What it suggests 1,200 VMs ÷ 192 blades 6.25 per blade Low, and that is a question worth asking 2 PB ÷ 1,200 VMs 1.7 TB per VM Much more than operating systems files, databases, copies $6.7M ÷ 1,200 ÷ 60 months about $93 per VM a month Purchase cost only, over an assumed five years An interviewer who knows VMware will notice 6.25, since general purpose hosts often carry far more. The usual reasons are that two sites each need capacity, that clusters keep spare hosts, that some hosts serve databases or desktops, and that a platform is bought for its later years. I should answer with the real split and not with a general reason, which is why it's in the box below. How a platform like this is sized Typical practice, with invented inputs. Two lessons repeat in almost every design. Memory usually runs out before processor. And the spare capacity isn't waste it is what lets you patch hosts at noon and survive a failure at midnight. Then three decisions that a spreadsheet won't make for you 1. Failure domains. One c7000 enclosure holds up to 16 half height blades behind shared power and switches. Spread each cluster over several enclosures, or one midplane fault takes the entire cluster blade design operations . 2. Licence boundaries. Databases licensed by physical core belong in their own small cluster oracle licensing . 3. Recovery size. The second site needs capacity for what must run in a disaster, not for everything. Deciding what must run is a business conversation bcp dr fundamentals . remember Count, convert, spare, spread Count the workload, convert it into cores and memory, add a spare per cluster, then spread over enclosures. story In STAR form S General purpose systems needed one standard platform in two data centres. T As project manager and technical lead, design it, buy it and deliver it. A Designed both sites, wrote the specifications and ran the vendor evaluation, led commissioning, launched virtual desktops and brought monitoring into one place. R A $6.7M platform with 1,200 VMs on 192 blades and 2 PB of storage. gap Interview the copy of me Real consolidation ratio and number of clusters/hosts per cluster? Which vendors bid, and why did HPE and NetApp win? One problem during the build firmware, Virtual Connect, storage performance? and how I solved it. Was VMware SRM used here or only later? I worked with SRM; see vmware srm . References Broadcom, vSphere Availability techdocs.broadcom.com https //techdocs.broadcom.com/us/en/vmware cis/vsphere/vsphere/8 0/vsphere availability.html NetApp, SnapMirror asynchronous disaster recovery docs.netapp.com https //docs.netapp.com/us en/ontap/data protection/snapmirror disaster recovery concept.html HPE Support Center BladeSystem c7000 manuals support.hpe.com https //support.hpe.com/ "
+  },
+  {
+   "slug": "proof-of-concept",
+   "title": "Procurement deep dive 1: a proof of concept that decides",
+   "group": "practice",
+   "summary": "How to design a test that can fail. One question, a pass mark written before the start, the restore that succeeds today and fails next year, seven ways in which a test flatters the product, and a two-page report that a director can sign.",
+   "years": "",
+   "order": 3.1,
+   "tags": [
+    "proof of concept",
+    "poc",
+    "pilot",
+    "demo",
+    "benchmark",
+    "acceptance criteria",
+    "backup",
+    "vdi",
+    "ai platform",
+    "vendor evaluation",
+    "test design",
+    "reference call",
+    "growth",
+    "sizing",
+    "decision report"
+   ],
+   "words": 1400,
+   "text": " Part 1 of the procurement vendor management procurement chapter . Next contract negotiation exit negotiation, contracts and the way out . I have led proofs of concept for backup platforms, VDI and end user devices, and I run one now for an AI platform era ai platform . The method below is typical practice, and the figures are invented. 1. Four words that are often mixed up Question Who works? Ends with Demo What does it look like? The vendor Applause Proof of concept Can it do the one difficult thing here? You, with help Yes or no Pilot Do real people work with it? Real users, for some weeks A decision about the roll out Acceptance test Did we get what we bought? You, after the purchase A signature and a payment The most expensive mistake is a proof of concept that quietly becomes production. \"It's running so well, let's just leave it on.\" Now you have a system without backup, without a contract and without an owner, and no bargaining power at all. 2. One question, and a number before the start Bad \"We're testing product X.\" Every product passes this. Good \"Can our own team restore the 4 TB finance database within 4 hours, twice in a row?\" Calculate what the number demands, before anything is installed If the network between the backup and the server is 1 Gb/s, about 110 MB/s in practice, you've saved yourself the test. The product can't pass, and it isn't the product's fault. Then write one page, and let everybody sign it, the vendor too Point Our example The question Restore of 4 TB, by our people Pass 4 hours or less, twice Fail Everything else. \"Almost\" is fail Data Copy of the real database, made anonymous Disturbance One node is switched off during the second run Not tested Tape, cloud copy, reports End Friday in week 6. The equipment goes back, and the data on it is destroyed, with a certificate What follows Passed it's allowed into the tender. Not it's bought The row not tested protects you later. Somebody will say, \"but we did test it\". 3. The test that passes today and fails next year The first run takes 5 hours 10 minutes. A setting is wrong. The next two take 3 hours 36 minutes each. Passed! Champagne? One more line of arithmetic. The database grows by 20% a year, and restore time grows with it Restore time Today 3.6 hours ✔ In one year 4.3 hours ✘ In three years 6.2 hours ✘ You're buying for five years. So the honest result is \"Passed for today's size. From next summer we need the second network card or more parallel streams, and this belongs in the price.\" Test with the size of year three if you can. If not, measure at two sizes and draw a line through them capacity planning . And never throw away the first failed run. Those 5 hours and 10 minutes are what will happen at night, when the specialist isn't there. 4. Seven ways in which a test flatters Flattery Reality Counter Artificial data A file full of zeros shrinks 50 to 1 Your own data An empty system The first week is always fast Fill it to 70% first The cache The tenth run comes from memory Test cold, and with more data than memory One user Alone, everybody is quick As many at the same time as at 09 00 on Monday The vendor's best engineer They won't work for you Your people drive, theirs sit beside them Better equipment The demo machine has twice the memory Compare the parts list with the offer Only good weather Everything works when nothing breaks Pull out a cable Two examples from my kind of work VDI 50 test users with 300 later. The average load scales nicely. The Monday morning doesn't. Start 50 desktops within the same two minutes, and look at the storage vdi design operations . AI platform the answers are impressive with one user. Measure with twenty at the same time how long until the first word, how many words per second, and how good the answers are to your own forty questions, with the expected answers written down before llm serving vllm . 5. A telephone call that costs nothing The vendor names a reference customer. Of course it's a happy one. As"
   },
   {
    "slug": "rac-design-performance",
@@ -4673,6 +4728,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "capacity-planning",
    "target": "rac-design-performance"
   },
   {
@@ -4861,6 +4920,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "contract-negotiation-exit"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "era-ai-platform"
   },
   {
@@ -4974,6 +5037,46 @@
   {
    "source": "cisco-networking-aci",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "cross-tenant-migration"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "oracle-licensing"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "pm-money-change"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "procurement-vendor-management"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "tender-rfp-evaluation"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "vmware-broadcom-changes"
   },
   {
    "source": "cross-tenant-migration",
@@ -5410,6 +5513,10 @@
   {
    "source": "era-ai-platform",
    "target": "project-management-pmp"
+  },
+  {
+   "source": "era-ai-platform",
+   "target": "proof-of-concept"
   },
   {
    "source": "era-ai-platform",
@@ -6185,6 +6292,10 @@
   },
   {
    "source": "llm-serving-vllm",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "llm-serving-vllm",
    "target": "rag-and-agents"
   },
   {
@@ -6422,6 +6533,10 @@
   {
    "source": "netbackup-operations",
    "target": "oracle-rman-backup"
+  },
+  {
+   "source": "netbackup-operations",
+   "target": "proof-of-concept"
   },
   {
    "source": "netbackup-operations",
@@ -6821,6 +6936,10 @@
   },
   {
    "source": "pm-money-change",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "pm-money-change",
    "target": "risk-management"
   },
   {
@@ -6870,6 +6989,10 @@
   {
    "source": "procurement-vendor-management",
    "target": "project-nonerp-platform"
+  },
+  {
+   "source": "procurement-vendor-management",
+   "target": "proof-of-concept"
   },
   {
    "source": "procurement-vendor-management",
@@ -7053,6 +7176,10 @@
   },
   {
    "source": "project-nonerp-platform",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "project-nonerp-platform",
    "target": "san-fibre-channel"
   },
   {
@@ -7098,6 +7225,18 @@
   {
    "source": "project-nonerp-platform",
    "target": "vsphere-internals"
+  },
+  {
+   "source": "proof-of-concept",
+   "target": "risk-management"
+  },
+  {
+   "source": "proof-of-concept",
+   "target": "tender-rfp-evaluation"
+  },
+  {
+   "source": "proof-of-concept",
+   "target": "vdi-design-operations"
   },
   {
    "source": "rac-design-performance",

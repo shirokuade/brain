@@ -4,8 +4,10 @@ group: practice
 summary: Buying infrastructure and living with the supplier afterwards. Market assessment, fair proofs of concept, five-year cost, contract terms that work, and service reviews that change something.
 order: 3
 tags: procurement, vendor management, tor, rfp, rfq, rfi, evaluation, tco, poc, sow, sla, contract, supplier management, lcc
-links: project-nonerp-platform, project-erp-migration, era-service-delivery, project-management-pmp, itil4-service-management, oracle-licensing, hpe-blade-fujitsu
+links: proof-of-concept, contract-negotiation-exit, project-nonerp-platform, project-erp-migration, era-service-delivery, project-management-pmp, itil4-service-management, oracle-licensing, hpe-blade-fujitsu
 ---
+
+*This page is the overview. Two deep dives follow: [[proof-of-concept|a proof of concept that decides]] and [[contract-negotiation-exit|negotiation, contracts and the way out]].*
 
 A purchase takes months, and the supplier relationship then lasts for years. Good procurement therefore has two halves: choosing well, and managing what you chose. The second half usually gets less attention and causes most of the pain.
 
