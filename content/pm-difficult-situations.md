@@ -1,7 +1,7 @@
 ---
 title: Project management deep dive 3: difficult situations and interview questions
 group: practice
-summary: What to do when a project is late, when more people make it later, when nobody decides, when two teams fight, and when it should be stopped. With calculations, words you can use, and nine interview questions answered in full.
+summary: What to do when a project is late, when more people make it later, when nobody decides, when two teams fight, and when it should be stopped. With calculations, words you can use, and eight interview questions answered in full.
 order: 1.3
 tags: project recovery, brooks law, escalation, conflict, premortem, go no-go, sunk cost, stopping a project, handover, lessons learned, sponsor, interview, leadership, reporting bad news
 links: project-management-pmp, pm-schedule, pm-money-change, stakeholder-management, risk-management, sap-cutover-runbook, service-ownership-lifecycle, itil-incident-problem-change, interview-the-copy-of-me
@@ -153,9 +153,6 @@ A risk may happen, and an issue has happened. In practice the difference is what
 
 **8. A go-live is tomorrow, and one test is still red.**
 "I ask three things. What does the user see if it fails? Is there a workaround that somebody has tried? Can we still go back, and until when? Then I give a recommendation to the person who owns the decision. The rule was agreed weeks ago, because at midnight everybody is an optimist." ([[sap-cutover-runbook]])
-
-**9. How do Nordic teams change your style?**
-The honest frame, from a distance: decisions there are often described as consensus-based, with a flat hierarchy. "I would use the time before the decision to listen, and expect fewer surprises afterwards. I'd also ask my new colleagues in the first week how decisions really get made here, because a country isn't a team."
 
 ::: gap Interview the copy of me
 - ✏️ One project of mine that was late: what did I see first, which lever did I pull, and what did it cost?
