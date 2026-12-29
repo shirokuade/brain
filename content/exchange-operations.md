@@ -44,7 +44,7 @@ Get-Queue | Where-Object MessageCount -gt 20 |
 | `DELIVER` | It's **in the mailbox** | Rule, junk folder, telephone, or a second person with access |
 | `FAIL` | Refused, with a reason | The reason is in the entry |
 
-In more than half of the cases it says `DELIVER`. Then say so kindly, and with the time: "It was placed in your mailbox at 10:42. Let's look for a rule together." It's better than "everything is fine on our side".
+Very often it says `DELIVER`. Then say so kindly, and with the time: "It was placed in your mailbox at 10:42. Let's look for a rule together." It's better than "everything is fine on our side".
 
 ## 2. Why a full disk stops the mail
 
