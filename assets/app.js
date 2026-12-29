@@ -139,11 +139,11 @@ function renderMermaid(root) {
     mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict", fontFamily: "Inter, system-ui, sans-serif",
       flowchart: { useMaxWidth: false, htmlLabels: true }, sequence: { useMaxWidth: false }, timeline: { useMaxWidth: false } });
     mermaid.run({ querySelector: ".mermaid" }).then(() => {
-      // readable but not huge: fit to the column, allow up to 1.4× with horizontal scroll
+      // fit to the column, but never shrink the text below about 11px; scroll sideways if still too wide
       root.querySelectorAll(".mermaid svg").forEach(svg => {
         const box = svg.parentElement.clientWidth - 24;
         const natural = svg.viewBox?.baseVal?.width || svg.getBBox().width;
-        const w = Math.min(natural, Math.max(box, Math.min(natural, box * 1.4)));
+        const w = Math.min(natural, Math.max(box, natural * 0.72));
         svg.style.maxWidth = "none"; svg.setAttribute("width", w); svg.removeAttribute("height"); svg.style.height = "auto";
       });
     }).catch(() => {});
