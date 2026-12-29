@@ -4,8 +4,10 @@ group: erp
 summary: How Oracle database licences are counted, what they cost at list price, which partitioning Oracle accepts, how standby servers are treated, and why the server design decides the bill.
 order: 6
 tags: oracle licensing, core factor, processor license, named user plus, hard partitioning, ldoms, zones, vmware, cost
-links: oracle-sparc-solaris, oracle-database-rac, oracle-data-guard, project-erp-migration, vmware-vsphere, procurement-vendor-management, chargeback-finops
+links: oracle-licence-review, oracle-sparc-solaris, oracle-database-rac, oracle-data-guard, project-erp-migration, vmware-vsphere, procurement-vendor-management, chargeback-finops
 ---
+
+*This page is the overview. A deep dive follows: [[oracle-licence-review|the letter, the count, and saving without a surprise]].*
 
 For an Oracle database, the licence often costs more than the server it runs on. That makes licensing an **architecture** subject. The choice of processor, the number of cores and the way the server is divided are fixed on the design table, and they set the bill for years.
 

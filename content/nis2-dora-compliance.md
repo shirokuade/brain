@@ -4,8 +4,10 @@ group: practice
 summary: The two EU laws that turn infrastructure resilience into a legal duty. Who is covered, how the reporting clocks differ, where each Nordic country stands, and how ordinary infrastructure work becomes evidence.
 order: 13
 tags: nis2, dora, eu regulation, cybersecurity, incident reporting, supply chain, ict risk, resilience testing, energy, banking, compliance
-links: bcp-dr-fundamentals, procurement-vendor-management, ai-governance, itil-incident-problem-change, zero-trust-security
+links: nis2-dora-in-practice, bcp-dr-fundamentals, procurement-vendor-management, ai-governance, itil-incident-problem-change, zero-trust-security
 ---
+
+*This page is the overview. A deep dive follows: [[nis2-dora-in-practice|the first year, seen from the server room]].*
 
 Backup tests, patching and supplier reviews used to be good practice. For energy companies and banks in the EU they are now legal duties, and management is answerable for them. **NIS2** covers essential services in general. **DORA** covers finance.
 

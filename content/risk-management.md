@@ -4,8 +4,10 @@ group: practice
 summary: How to write a risk that someone can act on, put money on it, choose a response and set a trigger. Includes a worked reserve calculation and research on why IT projects overrun more than plans assume.
 order: 15
 tags: risk management, risk register, pmp, pmbok, iso 31000, probability impact, contingency, reserve, issue, assumption, migration risk
-links: project-management-pmp, data-center-migration-playbook, project-erp-migration, procurement-vendor-management, bcp-dr-fundamentals
+links: risk-in-numbers, project-management-pmp, data-center-migration-playbook, project-erp-migration, procurement-vendor-management, bcp-dr-fundamentals
 ---
+
+*This page is the overview. A deep dive follows: [[risk-in-numbers|how much reserve is enough, and who may say yes]].*
 
 A risk register that nobody opens between steering meetings is a list of worries. A useful one changes decisions: it moves money, dates and people *before* something happens.
 

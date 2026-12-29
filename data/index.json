@@ -828,8 +828,37 @@
     "backup",
     "dr"
    ],
-   "words": 880,
-   "text": " I designed a cross tenant Azure migration for a multi tenant document generation platform of 51 resources network, compute, data, storage, application and edge, with backup and recovery, downtime planning and validation after the cutover era ai platform . The facts below come from Microsoft's documentation. The reasoning is general. Two things called \"tenant\" An Entra tenant is the directory users, groups, applications. A subscription is a container for resources, and it trusts one directory. The platform here also has customers, which software people call tenants too. In a meeting, say \"directory\" for the first and \"customer\" for the last. It saves an hour. You can point a subscription to another directory. It takes minutes, and that is the danger. The resources stay. Everything that said who may touch them is gone. What happens at the moment of transfer From Microsoft's list https //learn.microsoft.com/en us/azure/role based access control/transfer subscription Resource Effect Repair Role assignments, custom roles Permanently deleted Export before, map people, create again System assigned managed identity Broken Switch off and on, assign roles again User assigned managed identity Broken Delete, create, attach, assign Key Vault Still bound to the old directory Change its tenant ID, replace access policies Storage, Data Lake Access lists lost Create again Policies Not moved Export, import, assign And some things can't be transferred at all Azure SQL databases while Entra authentication is enabled . The same applies to MySQL and PostgreSQL flexible servers. AKS clusters, Azure Databricks workspaces and Entra Domain Services. remember The trap If storage or a database is encrypted with your own key , and the Key Vault that holds it moves in the same transfer, Microsoft warns that the result can be unrecoverable . Return to platform managed keys first, or use another vault. Transfer or rebuild? Transfer Rebuild Data Stays where it is Must be copied Names and addresses Mostly kept New; names must be unique worldwide Practice beforehand Hard the move happens once Easy build it as often as you like Going back Transfer again, and repair again Point the names to the old one Afterwards Old habits move along Clean, and documented by the code With around 50 resources, rebuilding is usually attractive. That number is small enough to describe in Bicep or Terraform, and the result can be tested for weeks with no effect on customers. With 5,000 resources the balance changes. A plan that keeps a way back 1. List identities before resources. For each connection, ask who signs in, how, and in which directory. A table of 51 resources hides perhaps 80 such relations. 2. App registrations are created anew, so they get new client IDs and secrets. Customers who gave consent to the old one must consent again, and they need notice weeks ahead. 3. Copy blobs early, then only the changes. azcopy sync with short lived signatures works between directories. 4. Databases a copy across directories needs SQL logins, not Entra accounts, or an export for small ones. Measure the time with production sized data. 5. Names last. Custom domains and certificates are validated in the new environment beforehand, and then the record changes. 6. Backups don't follow. Old recovery points stay in the old vault. Keep that subscription until their retention has ended, and make sure that the new one has a tested restore on day one. Validate per customer, not per server A green dashboard says that the platform runs. It doesn't say that customer 7 can sign in and generate a document with their template and logo. Write one short test per customer sign in, create, download, compare. Automate it, run it before and after, and keep the old environment ready until every line is green. gap Interview the copy of me Which strategy did I choose, and why? Planned vs actual downtime, and what surprised us? References Microsoft, Transfer an Azure subscription to a different Microsoft Entra"
+   "words": 894,
+   "text": " This page is the overview. A deep dive follows cross tenant runbook the runbook, step by step . I designed a cross tenant Azure migration for a multi tenant document generation platform of 51 resources network, compute, data, storage, application and edge, with backup and recovery, downtime planning and validation after the cutover era ai platform . The facts below come from Microsoft's documentation. The reasoning is general. Two things called \"tenant\" An Entra tenant is the directory users, groups, applications. A subscription is a container for resources, and it trusts one directory. The platform here also has customers, which software people call tenants too. In a meeting, say \"directory\" for the first and \"customer\" for the last. It saves an hour. You can point a subscription to another directory. It takes minutes, and that is the danger. The resources stay. Everything that said who may touch them is gone. What happens at the moment of transfer From Microsoft's list https //learn.microsoft.com/en us/azure/role based access control/transfer subscription Resource Effect Repair Role assignments, custom roles Permanently deleted Export before, map people, create again System assigned managed identity Broken Switch off and on, assign roles again User assigned managed identity Broken Delete, create, attach, assign Key Vault Still bound to the old directory Change its tenant ID, replace access policies Storage, Data Lake Access lists lost Create again Policies Not moved Export, import, assign And some things can't be transferred at all Azure SQL databases while Entra authentication is enabled . The same applies to MySQL and PostgreSQL flexible servers. AKS clusters, Azure Databricks workspaces and Entra Domain Services. remember The trap If storage or a database is encrypted with your own key , and the Key Vault that holds it moves in the same transfer, Microsoft warns that the result can be unrecoverable . Return to platform managed keys first, or use another vault. Transfer or rebuild? Transfer Rebuild Data Stays where it is Must be copied Names and addresses Mostly kept New; names must be unique worldwide Practice beforehand Hard the move happens once Easy build it as often as you like Going back Transfer again, and repair again Point the names to the old one Afterwards Old habits move along Clean, and documented by the code With around 50 resources, rebuilding is usually attractive. That number is small enough to describe in Bicep or Terraform, and the result can be tested for weeks with no effect on customers. With 5,000 resources the balance changes. A plan that keeps a way back 1. List identities before resources. For each connection, ask who signs in, how, and in which directory. A table of 51 resources hides perhaps 80 such relations. 2. App registrations are created anew, so they get new client IDs and secrets. Customers who gave consent to the old one must consent again, and they need notice weeks ahead. 3. Copy blobs early, then only the changes. azcopy sync with short lived signatures works between directories. 4. Databases a copy across directories needs SQL logins, not Entra accounts, or an export for small ones. Measure the time with production sized data. 5. Names last. Custom domains and certificates are validated in the new environment beforehand, and then the record changes. 6. Backups don't follow. Old recovery points stay in the old vault. Keep that subscription until their retention has ended, and make sure that the new one has a tested restore on day one. Validate per customer, not per server A green dashboard says that the platform runs. It doesn't say that customer 7 can sign in and generate a document with their template and logo. Write one short test per customer sign in, create, download, compare. Automate it, run it before and after, and keep the old environment ready until every line is green. gap Interview the copy of me Which strategy did I choose, and why? Planned vs actual downtime, and what s"
+  },
+  {
+   "slug": "cross-tenant-runbook",
+   "title": "Cross-tenant deep dive: the runbook, from the first list to switching off the old",
+   "group": "cloud",
+   "summary": "Moving a platform with customers into another directory, step by step. Data that is there before the evening, names that can be prepared weeks ahead, the forty minutes that customers notice, what tends to go wrong, and seven interview questions.",
+   "years": "",
+   "order": 3.1,
+   "tags": [
+    "azure",
+    "cross-tenant",
+    "migration runbook",
+    "custom domain",
+    "asuid",
+    "ttl",
+    "geo-replication",
+    "object replication",
+    "storage mover",
+    "app registration",
+    "consent",
+    "managed identity",
+    "pilot",
+    "rollback",
+    "downtime",
+    "interview questions",
+    "saas"
+   ],
+   "words": 1845,
+   "text": " A deep dive that continues cross tenant migration cross tenant Azure migration . I designed such a migration for a document platform with 51 resources era ai platform . This page isn't that plan. It's a runbook as it could typically look, for an invented platform a web application, a database of 400 GB, 6 TB of files, 14 customers. The cross tenant migration overview explains why you would often rebuild in the new directory. That's what happens here. 1. What will customers notice? Work backwards from this question. There are three things 1. A pause. How long, and when? 2. Sign in. Does an administrator at the customer have to agree to something? 3. Addresses. Do they have rules in their firewall with our IP addresses? Do they send data to a fixed name? The first can be reduced by technology. The other two can only be reduced by time . A large customer needs four to eight weeks for a new consent and a changed firewall rule, because they have a process of their own. So the letter to the customers goes out before the first server is built. 2. Three speeds The secret is in the left hand box. What's done there takes weeks and disturbs nobody. In the evening, only whatever can't be done beforehand should be left. 3. Files 6 TB before anyone notices There are three ways of carrying blobs into another directory Way Good for Note AzCopy Simple, full control You start it yourself, several times Storage Mover https //learn.microsoft.com/en us/azure/storage mover/azure cross tenant blob migration Large quantities without a machine of your own Both sides must allow it. Archived files must be brought back first Object replication https //learn.microsoft.com/en us/azure/storage/blobs/object replication overview Keeps itself in step Needs versioning on both sides. For accounts created since December 2023, copying across directories is switched off by default With the third, the evening is short, since only the last seconds are missing. But look at two details. By default only new files are copied, and older ones only if you say so. And afterwards the switch that allows it across directories has to be set back. Check with numbers and not by feeling number of files, sum of the sizes, and for a random sample of 200 the checksum. 4. The database 2.3 hours or two minutes The simple way is to export and import. At 50 MB a second The better way is a copy that follows active geo replication . The new server receives every change, for days. In the evening it's made the main one within a minute or two. Microsoft's documentation https //learn.microsoft.com/en us/azure/azure sql/database/active geo replication overview?view=azuresql permits this across directories, with conditions that you have to know beforehand It has to be set up with SQL logins and T SQL commands. Sign in with Entra doesn't work here. If a server is set to \"Entra only\", that needs to be changed for the time of the move. It's a security decision, so with an approval and an end date. Setting it up through a private endpoint doesn't work. The public access has to be open for a moment, limited to one address, and closed again. And afterwards users in the database that came from the old directory are empty shells. Create the new ones by script, and test this script on the copy. 5. Names prepare them without anybody noticing The most frequent fear is \"We can only bind the name when it already points to us, and by then the customers will see an error.\" It's not so. For App Service there's a documented way https //learn.microsoft.com/en us/azure/app service/manage custom dns migrate domain 1. Weeks before place a TXT record asuid.www with the identifier of the new application. It proves ownership and changes nothing for visitors. 2. Bind the name to the new application. It's now waiting there, while everybody still arrives at the old one. 3. Certificate Microsoft's free one can only be issued after the name has moved. For a few minutes this would mean a warning in the browser. So bring your"
   },
   {
    "slug": "data-center-migration-playbook",
@@ -2190,8 +2219,35 @@
     "banking",
     "compliance"
    ],
-   "words": 1199,
-   "text": " Backup tests, patching and supplier reviews used to be good practice. For energy companies and banks in the EU they are now legal duties, and management is answerable for them. NIS2 covers essential services in general. DORA covers finance. None of my projects was run under these laws. The value of this page is translation which familiar infrastructure work answers which legal requirement. Side by side NIS2 DORA Legal form Directive EU 2022/2555 each country passes its own law Regulation EU 2022/2554 applies directly Applies Countries had until 17 October 2024; many were late Since 17 January 2025 Covers \"Essential\" and \"important\" entities in 18 sectors, including energy, transport, health and digital infrastructure Banks, insurers, investment firms and other financial entities Suppliers Reached through the customer's supply chain duty Same, plus direct EU oversight of designated critical ICT providers since November 2025 Size rule Generally 50 or more staff, or more than €10 million in turnover or balance sheet, with exceptions Nearly all financial entities, with lighter rules for the smallest For a bank, DORA takes the place of the overlapping NIS2 rules on ICT risk and incident reporting. Where the Nordic countries stand Because NIS2 is a directive, \"are we compliant with NIS2?\" really means \"are we compliant with the national law?\" Country Status in 2026 Sweden Cybersecurity Act 2025 1506 in force since 15 January 2026. Covered entities register, train management and report significant incidents Denmark Implemented. The general act has applied since 1 July 2025, and the energy sector has its own act and rules under the Danish Energy Agency Finland Cybersecurity Act in force since 8 April 2025 Norway Not an EU member. Its Digital Security Act, in force since 1 October 2025, implements the older NIS directive. NIS2 is expected later Two reporting clocks They look alike and are not the same. Step NIS2 DORA Delegated Regulation 2025/301 First warning Within 24 hours of becoming aware Within 4 hours of classifying the incident as major, and at most 24 hours after becoming aware Second report Within 72 hours of becoming aware Within 72 hours of the first notification Final report Within one month of the second report Within one month of the intermediate report The example starts on a Friday night on purpose. The warning is due on Saturday, so someone on call at the weekend must know who decides that an incident is significant and how to reach the authority. Put that in the major incident runbook itil incident problem change and practise it. remember 24, 72, one month NIS2 counts from awareness . DORA adds a faster clock 4 hours from classification . What the laws ask for, in infrastructure terms NIS2 Article 21 lists the minimum measures. Most of them are things infrastructure teams already do. What changes is that you must be able to show it. Legal requirement Work that answers it Evidence Business continuity, backup, recovery Disaster recovery test, restore test dr test playbook Signed report with measured times Supply chain security Requirements in tenders, supplier reviews procurement vendor management Supplier register, review minutes Incident handling Major incident process Timeline and review for each incident Vulnerability handling Patch cycle linux security patching Age of open critical patches Access control, multi factor sign in, encryption Identity design zero trust security Access reviews Checking that measures work Control tests Results and follow up Management approval and training Art. 20 Risk reports to management Minutes, attendance DORA goes further on three points. Firms keep a register of all ICT supplier contracts. Contracts must contain specific clauses, such as audit and exit rights. Selected firms must run threat led penetration tests on live systems at least every three years. Where my experience connects I led the business continuity plan for the secondary data center and a 17 hour disaster recovery "
+   "words": 1216,
+   "text": " This page is the overview. A deep dive follows nis2 dora in practice the first year, seen from the server room . Backup tests, patching and supplier reviews used to be good practice. For energy companies and banks in the EU they are now legal duties, and management is answerable for them. NIS2 covers essential services in general. DORA covers finance. None of my projects was run under these laws. The value of this page is translation which familiar infrastructure work answers which legal requirement. Side by side NIS2 DORA Legal form Directive EU 2022/2555 each country passes its own law Regulation EU 2022/2554 applies directly Applies Countries had until 17 October 2024; many were late Since 17 January 2025 Covers \"Essential\" and \"important\" entities in 18 sectors, including energy, transport, health and digital infrastructure Banks, insurers, investment firms and other financial entities Suppliers Reached through the customer's supply chain duty Same, plus direct EU oversight of designated critical ICT providers since November 2025 Size rule Generally 50 or more staff, or more than €10 million in turnover or balance sheet, with exceptions Nearly all financial entities, with lighter rules for the smallest For a bank, DORA takes the place of the overlapping NIS2 rules on ICT risk and incident reporting. Where the Nordic countries stand Because NIS2 is a directive, \"are we compliant with NIS2?\" really means \"are we compliant with the national law?\" Country Status in 2026 Sweden Cybersecurity Act 2025 1506 in force since 15 January 2026. Covered entities register, train management and report significant incidents Denmark Implemented. The general act has applied since 1 July 2025, and the energy sector has its own act and rules under the Danish Energy Agency Finland Cybersecurity Act in force since 8 April 2025 Norway Not an EU member. Its Digital Security Act, in force since 1 October 2025, implements the older NIS directive. NIS2 is expected later Two reporting clocks They look alike and are not the same. Step NIS2 DORA Delegated Regulation 2025/301 First warning Within 24 hours of becoming aware Within 4 hours of classifying the incident as major, and at most 24 hours after becoming aware Second report Within 72 hours of becoming aware Within 72 hours of the first notification Final report Within one month of the second report Within one month of the intermediate report The example starts on a Friday night on purpose. The warning is due on Saturday, so someone on call at the weekend must know who decides that an incident is significant and how to reach the authority. Put that in the major incident runbook itil incident problem change and practise it. remember 24, 72, one month NIS2 counts from awareness . DORA adds a faster clock 4 hours from classification . What the laws ask for, in infrastructure terms NIS2 Article 21 lists the minimum measures. Most of them are things infrastructure teams already do. What changes is that you must be able to show it. Legal requirement Work that answers it Evidence Business continuity, backup, recovery Disaster recovery test, restore test dr test playbook Signed report with measured times Supply chain security Requirements in tenders, supplier reviews procurement vendor management Supplier register, review minutes Incident handling Major incident process Timeline and review for each incident Vulnerability handling Patch cycle linux security patching Age of open critical patches Access control, multi factor sign in, encryption Identity design zero trust security Access reviews Checking that measures work Control tests Results and follow up Management approval and training Art. 20 Risk reports to management Minutes, attendance DORA goes further on three points. Firms keep a register of all ICT supplier contracts. Contracts must contain specific clauses, such as audit and exit rights. Selected firms must run threat led penetration tests on live systems at least every three years. Where my expe"
+  },
+  {
+   "slug": "nis2-dora-in-practice",
+   "title": "NIS2 and DORA deep dive: the first year, seen from the server room",
+   "group": "practice",
+   "summary": "From a text of law to a list for Monday. When is an incident \"significant\", a decision at 02:40, what supervisors have really found, supplier contracts, evidence that appears by itself, a plan for twelve months, and seven interview questions.",
+   "years": "",
+   "order": 13.1,
+   "tags": [
+    "nis2",
+    "dora",
+    "compliance",
+    "significant incident",
+    "incident classification",
+    "register of information",
+    "supplier contracts",
+    "exit plan",
+    "evidence",
+    "gap analysis",
+    "enisa",
+    "afm",
+    "tabletop exercise",
+    "interview questions",
+    "resilience"
+   ],
+   "words": 1895,
+   "text": " A deep dive that continues nis2 dora compliance NIS2 and DORA for infrastructure leaders . The nis2 dora compliance overview says who is covered, which deadlines apply and what the laws demand. This page asks what you do with them on a Monday morning. The company is invented an energy supplier with 900 employees. This isn't legal advice, and in each country the national law decides. 1. Begin with a list of services Many begin with the text of the law and write a table with 200 rows. Two months later everybody is tired, and nobody knows what matters. Begin at the other end 1. Which services would hurt society or our customers if they failed? For the supplier control of the grid, the emergency line, billing. That's perhaps eight, not 300. 2. What does each depend on? Servers, network, sign in, people, suppliers. 3. Only then the requirements of the law, one after the other, for these eight . The European agency ENISA has published guidance with examples of evidence https //enisa.europa.eu/publications/nis2 technical implementation guidance for each requirement. It's written for digital providers and isn't binding, but it's the best free answer to the question \"What would an auditor like to see?\" 2. When is an incident \"significant\"? The clock of 24 hours starts when you become aware of a significant incident. So what is that? For energy companies, the national rules say so. For digital providers such as data centres and cloud services there's an EU regulation with numbers https //advisera.com/cir 2024 2690/significant incidents/ . It's a good model for your own scale damage above €500,000 or 5% of last year's turnover, whichever is lower trade secrets have flowed out a person died, was seriously harmed, or could have been somebody broke in, probably with bad intent, and could cause a severe disruption plus limits for each kind of service Planned maintenance doesn't count. And note the word could in the fourth line. You may have to report although nothing has failed yet. Now turn this into something a tired person can use The 2 hours are this company's own limit, chosen with its lawyer. 3. 02 40 on a Sunday The monitoring reports sign ins with an administrator's account from abroad. The person is asleep at home. Time What Why it matters 02 40 Alarm 02 55 On call engineer calls the owner of the account \"Was that you?\" \"No.\" From now on you know. The clock may be running 03 05 Account blocked, sessions ended 03 15 Calls the duty decision maker A list with names, not \"the management\" 03 30 Decision treat it as significant. Noted with the reason The reason is evidence, also if you decide against 09 00 Lawyer and communication informed 14 00 Early warning sent what we know, and what we don't Ten lines are enough Wednesday 02 55 Notification at the latest 72 hours from awareness Two things don't work without practice. The engineer has to dare to wake somebody. And the access to the authority's portal must exist beforehand. Registering on a Sunday, with a code that's sent by post, is a bad moment. Report early rather than perfectly. An early warning can be withdrawn. In May 2026 the member states agreed on common forms https //digital strategy.ec.europa.eu/en/news/nis2 cooperation group adopts common templates incident reporting , which the Commission intends to make mandatory. Take their fields for your own template now. 4. What supervisors have really found DORA has been in force for longer, so there's experience. The Dutch market authority AFM reported https //www.afm.nl/~/profmedia/files/publicaties/2026/dora update 7 en.pdf on 2025 Fewer incidents than expected 65 reports of serious ones. The authority's conclusion wasn't \"well done\", but check whether you're recognising them at all. The register of suppliers was accepted for 40% of firms in the first year, and for 94% in the second. So it can be learned. Much of it was a matter of format. Detecting works better than preventing. Weaknesses were found above all in access rights and"
   },
   {
    "slug": "object-storage-s3",
@@ -2321,6 +2377,34 @@
    "text": " If one database server fails and the business cannot wait for a restart elsewhere, you need a second server that already has the same database open. That is Real Application Clusters RAC several servers, one database, shared storage. Oracle databases ran under the ERP platform that I designed on SPARC and Solaris project erp migration , and I managed the project that moved the BMC ITSM system to an Oracle backend project itsm private cloud . RAC, Oracle Enterprise Manager and database optimisation are in my skill set. gap Interview the copy of me ✏️ Which databases ran on RAC, with how many nodes, and which ran as single instances? ✏️ Did a node ever leave the cluster in production? What did users notice? This chapter Part Page What you get 1 rac internals Inside the cluster Heartbeats, voting, Cache Fusion, ASM 2 rac operations Building and running Installation, weekly commands, services, rolling patches 3 rac design performance Design and performance When not to use RAC, contention, interconnect sizing 4 rac interview Questions and answers Ten senior questions Related exadata smart scan Exadata Smart Scan Why engineered systems are fast Instance and database are different things The database is the files on disk. An instance is the memory and processes that open them. Normally there is one of each. In RAC, several instances open the same files at the same time. This creates a problem that a single server never has. If server A changed a block in memory, server B must not read the old version from disk. Cache Fusion solves it by sending the current block across the private network. That network is part of the database, and it needs the same care as the storage. Part Job If it fails Clusterware Decides which servers belong to the cluster The server leaves the cluster Voting files Settle disputes by majority A server that cannot reach most of them restarts ASM Spreads and mirrors database files over disks Mirrored copies take over SCAN One name for clients, normally with three addresses Another listener answers Service A named workload that can run on chosen instances It moves to another instance Why the number of voting files is odd A server must reach more than half of the voting files. With three files it can lose one. With four it can still lose only one, because two of four is not a majority. The fourth adds cost and no safety. What RAC protects against Event RAC Data Guard Backup One server fails ✔ in seconds ✔ with a failover Slow Planned patching of a server ✔ rolling ✔ by switching roles No Shared storage fails ✘ ✔ ✔ The building is lost ✘ ✔ ✔ if a copy is elsewhere Someone deletes a table ✘ ✘ unless flashback or a delay is used ✔ remember One database, one fate RAC has many servers and one database . Whatever destroys the database, destroys it for every server. That is why oracle data guard keeps a second database. Two calculations before you say yes Capacity after a failure. Two nodes at 70% cannot become one node at 140%. For N equal nodes, the highest safe load per node is N − 1 ÷ N of what one node can carry. If you want at most 90% after a failure, two nodes may run at 45% and four nodes at 67% . Licences. Two servers with 16 cores each at a core factor of 0.5 need 16 processor licences. At the list price of $23,000, the RAC option adds $368,000 , plus 22% support every year oracle licensing . Standard Edition 2 has not included RAC since version 19c. Do you need it? 1. How long may the database be away when a server fails? If two to ten minutes are acceptable, a single instance that restarts on another host is simpler and cheaper. 2. Can the application survive a lost connection? Without retry logic, users see an error even with RAC. 3. Do different nodes change the same blocks all the time? Then the blocks travel back and forth, and two nodes can be slower than one. 4. Is there a team that can run a cluster? Many outages of clusters come from the cluster. First commands Versions Oracle 19c has premier support "
   },
   {
+   "slug": "oracle-licence-review",
+   "title": "Oracle licensing deep dive: the letter, the count, and saving without a surprise",
+   "group": "erp",
+   "summary": "What happens when Oracle asks for a review, how to count your own licences before anybody else does, why dropping half of them may save nothing, how cores change when they move to the cloud, the quiet bill for Java, and seven interview questions.",
+   "years": "",
+   "order": 6.1,
+   "tags": [
+    "oracle licensing",
+    "licence audit",
+    "glas",
+    "lms",
+    "effective licence position",
+    "support repricing",
+    "matching service level",
+    "cloud licensing",
+    "vcpu",
+    "byol",
+    "ula",
+    "java se",
+    "employee metric",
+    "compliance",
+    "negotiation",
+    "interview questions"
+   ],
+   "words": 1973,
+   "text": " A deep dive that continues oracle licensing Oracle licensing for architects . How cores are counted, what partitioning is accepted and which traps there are is in the oracle licensing overview . This page is about the situations in which you need it. The company and the quantities are invented. The rules come from Oracle's public documents. Most of these say themselves that they aren't part of the contract. Your contract counts. 1. The letter One morning there's a friendly letter Oracle would like to check whether usage and contract fit together. According to Oracle's own description https //www.oracle.com/corporate/license management services/faq/ , the review has four phases kickoff, assessment, report, close. It uses its own tools and compares the result with the contracts. If something is missing, you buy it, possibly with support for the past, or remove it and pay for the time of use. What typically goes wrong isn't the licence. It's the first week Reflex Better The database administrator answers helpfully the same evening One contact person. Everyone else refers to them Scripts are run at once, everywhere First read the contract what must be delivered, by when, for which programs? Something is \"quickly switched off\" Change nothing without a record. It looks like hiding, and the history is stored anyway Panic or defiance It's a commercial process with a right to it. Be polite, exact and unhurried And one distinction a formal review under the contract isn't the same as a seller's mail with \"let's have a look at your Java use together\" . You must answer the first. The second you may decline politely. 2. Count before others do Once a year, take a day and make your own balance. For each product three columns what do we have , what do we use , what's the difference ? An invented example System Cores Factor Needed Note ERP production, 2 servers 32 0.5 16 Standby at the second site 16 0.5 8 Fully subject to licence Test, on shared VMware 6 hosts of 32 192 0.5 96 According to Oracle's reading Needed Enterprise Edition 120 Owned 30 The ERP isn't the problem. The test environment is, which somebody moved to the general cluster because there was room. At a list price of $47,500 that's an argument about 4.3 million dollars, over a machine with 8 GB. This is what it looks like in reality the expensive gap is hardly ever where the experts are looking. So ask three questions with it 1. Where's Oracle software installed , even if it isn't running? 2. Which options has somebody used, perhaps only once? Query in the oracle licensing overview . 3. What's changed since last year hosts, clusters, copies, new companies in the group? The remedy for the example costs little two small hosts of their own for the tests, or a recognised partition sparc ldoms . Before a letter comes, it's a normal change. Afterwards it's a negotiation. 3. Half the licences, the same bill You've moved to faster servers and need only 50 licences and no longer 100. So the support costs half as much? Look at Oracle's support policies https //www.oracle.com/assets/057419.pdf . Two rules work against you The set. All licences of one program form a set, and all must have the same level of support. \"Support for 50, the other 50 without\" isn't possible. What isn't to be supported has to be given back . The new price. If you give back a part, the support for the rest is calculated anew, at today's list price less the standard discount, and not with your special discount from then. It never becomes more than you paid before for everything. Simplified, with an unchanged list price and no standard discount. 50 licences gone, and not a cent saved. The larger your discount was, the stronger the effect. What you can do Look at which order the licences come from. The recalculation concerns the affected order, so giving back one complete order may be better than a part of each. Use the licences that become free for another system, before that one buys new ones. Negotiate it at the ti"
+  },
+  {
    "slug": "oracle-licensing",
    "title": "Oracle licensing for architects",
    "group": "erp",
@@ -2338,8 +2422,8 @@
     "vmware",
     "cost"
    ],
-   "words": 1174,
-   "text": " For an Oracle database, the licence often costs more than the server it runs on. That makes licensing an architecture subject. The choice of processor, the number of cores and the way the server is divided are fixed on the design table, and they set the bill for years. I worked with this platform on the ERP migration, which used Oracle databases on Solaris servers project erp migration . This page is about the rules and the reasoning. It is not legal advice, and a contract always overrides a web page. gap Interview the copy of me confirm before quoting Was there a measured licence saving? Before/after core counts? Which partitioning was used for the DB tier LDoms, zones, PPAR ? Did we go through an Oracle licence review or audit? The formula Processor licences = physical cores × core factor , rounded up. Processor Core factor table updated January 2026 Intel Xeon and AMD EPYC 0.5 SPARC M7, M8, T4, T5 and Fujitsu SPARC64 X, X+, XII 0.5 Ampere Arm server processors 0.25 IBM POWER6 to POWER10 1.0 The alternative metric, Named User Plus , counts people and devices. Enterprise Edition has a minimum of 25 named users per processor licence, so it suits small systems with few users. An ERP system reached by thousands of people is counted by processor. A worked bill at list price The Oracle price list of 15 September 2026 gives these prices per processor licence. Large customers negotiate discounts, so use the figures for comparison and not as a forecast. Product Licence Yearly support Enterprise Edition $47,500 $10,450 Real Application Clusters $23,000 $5,060 Active Data Guard $11,500 $2,530 Partitioning $11,500 $2,530 Diagnostics Pack $7,500 $1,650 Tuning Pack $5,000 $1,100 Take two database servers with 16 cores each, running RAC 32 cores × 0.5 = 16 processor licences Enterprise Edition and RAC 16 × $47,500 + $23,000 = $1,128,000 Support 22% of that, or $248,160 every year Suppose faster processors do the same work with half the cores. The licence falls to $564,000 and support to $124,080 a year. No other design decision has that effect, and it is why the speed of each core matters more here than total capacity. Partitioning where the arguments start Oracle's partitioning policy separates hard partitions, which limit the count, from soft ones, which do not. Technology Oracle's position Physical domains, Fujitsu PPAR Hard Solaris Zones Hard, only if capped Oracle VM Server for SPARC LDoms Hard, only if specific cores are assigned following Oracle's document sparc ldoms Oracle Linux KVM Hard, on the same condition IBM LPAR Hard; micro partitions only if capped VMware Soft The document says that it is for education and does not form part of the contract. Oracle's licence teams still work from it, and disputes about VMware usually concern this gap. The cautious design is a separate, small cluster that runs only Oracle and has its own storage. On a shared cluster of six 32 core hosts, Oracle's reading counts 192 cores, or 96 licences. On a dedicated pair of hosts it counts 64 cores, or 32 licences. remember Fewer, faster, fenced Fewer cores, faster cores, inside a fence that Oracle recognises. Standby servers are not free Situation Licence needed? Data Guard standby Yes, fully, because Oracle software is installed and running Options on the standby Must match production. RAC is an exception only if it is used there Data Guard itself Included in Enterprise Edition Standby open for reading while it applies changes Active Data Guard, on both sides Spare node in a cluster that shares one disk array Free for up to ten separate days a year, including maintenance Testing a restored backup on another server Allowed up to four times a year, two days each The ten day rule is widely misquoted. It applies to a failover node that shares storage in one data center . It never covers a Data Guard standby at another site. Traps found in audits Options switched on by accident. Diagnostics Pack views such as AWR can be queried without any warning that the"
+   "words": 1192,
+   "text": " This page is the overview. A deep dive follows oracle licence review the letter, the count, and saving without a surprise . For an Oracle database, the licence often costs more than the server it runs on. That makes licensing an architecture subject. The choice of processor, the number of cores and the way the server is divided are fixed on the design table, and they set the bill for years. I worked with this platform on the ERP migration, which used Oracle databases on Solaris servers project erp migration . This page is about the rules and the reasoning. It is not legal advice, and a contract always overrides a web page. gap Interview the copy of me confirm before quoting Was there a measured licence saving? Before/after core counts? Which partitioning was used for the DB tier LDoms, zones, PPAR ? Did we go through an Oracle licence review or audit? The formula Processor licences = physical cores × core factor , rounded up. Processor Core factor table updated January 2026 Intel Xeon and AMD EPYC 0.5 SPARC M7, M8, T4, T5 and Fujitsu SPARC64 X, X+, XII 0.5 Ampere Arm server processors 0.25 IBM POWER6 to POWER10 1.0 The alternative metric, Named User Plus , counts people and devices. Enterprise Edition has a minimum of 25 named users per processor licence, so it suits small systems with few users. An ERP system reached by thousands of people is counted by processor. A worked bill at list price The Oracle price list of 15 September 2026 gives these prices per processor licence. Large customers negotiate discounts, so use the figures for comparison and not as a forecast. Product Licence Yearly support Enterprise Edition $47,500 $10,450 Real Application Clusters $23,000 $5,060 Active Data Guard $11,500 $2,530 Partitioning $11,500 $2,530 Diagnostics Pack $7,500 $1,650 Tuning Pack $5,000 $1,100 Take two database servers with 16 cores each, running RAC 32 cores × 0.5 = 16 processor licences Enterprise Edition and RAC 16 × $47,500 + $23,000 = $1,128,000 Support 22% of that, or $248,160 every year Suppose faster processors do the same work with half the cores. The licence falls to $564,000 and support to $124,080 a year. No other design decision has that effect, and it is why the speed of each core matters more here than total capacity. Partitioning where the arguments start Oracle's partitioning policy separates hard partitions, which limit the count, from soft ones, which do not. Technology Oracle's position Physical domains, Fujitsu PPAR Hard Solaris Zones Hard, only if capped Oracle VM Server for SPARC LDoms Hard, only if specific cores are assigned following Oracle's document sparc ldoms Oracle Linux KVM Hard, on the same condition IBM LPAR Hard; micro partitions only if capped VMware Soft The document says that it is for education and does not form part of the contract. Oracle's licence teams still work from it, and disputes about VMware usually concern this gap. The cautious design is a separate, small cluster that runs only Oracle and has its own storage. On a shared cluster of six 32 core hosts, Oracle's reading counts 192 cores, or 96 licences. On a dedicated pair of hosts it counts 64 cores, or 32 licences. remember Fewer, faster, fenced Fewer cores, faster cores, inside a fence that Oracle recognises. Standby servers are not free Situation Licence needed? Data Guard standby Yes, fully, because Oracle software is installed and running Options on the standby Must match production. RAC is an exception only if it is used there Data Guard itself Included in Enterprise Edition Standby open for reading while it applies changes Active Data Guard, on both sides Spare node in a cluster that shares one disk array Free for up to ten separate days a year, including maintenance Testing a restored backup on another server Allowed up to four times a year, two days each The ten day rule is widely misquoted. It applies to a failover node that shares storage in one data center . It never covers a Data Guard standby at another site. Traps fou"
   },
   {
    "slug": "oracle-rman-backup",
@@ -2843,6 +2927,32 @@
    "text": " At KTH I used Q learning in simulations multi agent systems and PPO in my research on memory for Kubernetes vera paper . This page explains the ideas without assuming a background in machine learning. Three ways to teach Suppose a program should set the memory limit of a container. Rules a person writes \"add 15% to yesterday's peak\". This is clear, and blind to anything unexpected. Supervised learning show it thousands of examples with the right answer. But who knows the right answer for every second? Reinforcement learning let it try, and tell it afterwards how good the result was . You don't need the answer. You need a way to score it. Looking ahead An action now may pay off later. Raising memory costs a little at once and prevents a crash in a minute. So the agent maximises the sum of future rewards , with later ones counting less, by a factor γ per step. γ is an engineering decision in disguise. If the danger builds up over ten minutes and the horizon is three, the agent can't learn to care. Two families Learn the value of actions Learn the policy directly Question How good is each action here? What should I do here? Examples Q learning, DQN REINFORCE, PPO Good for A few separate choices Continuous choices, such as \"plus 3.7%\" Actor critic methods, including PPO, use both. The actor chooses. The critic estimates how good the situation was anyway. The difference is the advantage was this action better than usual here? Without a critic, an agent praises itself for a good result that would have happened regardless. Why PPO takes small steps Learning from experience has a dangerous loop. A bad update makes a worse policy, which collects worse experience, which leads to a worse update. In supervised learning the data stays good while you make mistakes. Here you spoil your own data. PPO limits how much one update can change behaviour. It compares how likely an action is now with how likely it was before, and clips the benefit beyond 20% Beyond 1.2 there is nothing more to gain, so the update has no reason to go further. Taking the smaller value makes the agent pessimistic about its own improvement, a healthy attitude when a crash is rare and expensive. Four lines carry the idea. Popularity came from this simplicity PPO isn't the most sample efficient method, but it is hard to break. It also became known for tuning language models with human feedback InstructGPT https //arxiv.org/abs/2203.02155 . The difficult part is the reward An agent does what you reward , not what you mean . Reward low memory use, and it will discover that a dead container uses none. In our work, a crash would have been worth it if the agent could go on collecting points afterwards. The remedy and the general lesson are in vera mdp reward . A useful habit before training, ask what the laziest or nastiest way to a high score would be. Two other lessons One picture shows no movement. Memory at 80% is fine if falling and alarming if rising. So the agent needs a sense of direction a trend value, or several recent observations frame stacking . In our work, the trend was enough, and stacking did not help consistently. Train where mistakes are free. We replayed recorded traces, so that crashes cost nothing. The price is a gap between simulator and reality, and only a live test can measure it. When not to use it Situation Better A simple rule gets 95% of the benefit The rule You have examples with correct answers Supervised learning Mistakes are dangerous and there is no simulator A rule plus a person You must explain each single decision Something you can read Reinforcement learning earns its complexity when decisions follow one another , the effect is delayed , and you can practise safely . Always compare it with the best simple rule. That comparison is where many published gains disappear. remember State, action, reward, and a short leash PPO's leash is 20%. Small safe steps beat brilliant leaps when falling is expensive. References Schulman, J. et al. 2017 . Pr"
   },
   {
+   "slug": "risk-in-numbers",
+   "title": "Risk deep dive: how much reserve is enough, and who may say yes",
+   "group": "practice",
+   "summary": "Why the average reserve is too small in more than half of all cases, how five safe tasks become one unsafe date, a scale that a management can decide on, signing for what remains, and seven interview questions.",
+   "years": "",
+   "order": 15.05,
+   "tags": [
+    "risk management",
+    "quantitative risk",
+    "monte carlo",
+    "expected value",
+    "contingency",
+    "merge bias",
+    "risk appetite",
+    "tolerance",
+    "risk acceptance",
+    "key risk indicator",
+    "risk report",
+    "bow tie",
+    "interview questions",
+    "reserve"
+   ],
+   "words": 1661,
+   "text": " A deep dive that continues risk management project and operational risk management . The risk management overview shows how to write a risk down and put money on it. This page goes one step further what does the number mean when you have to decide? All cases are invented and aren't taken from the register of my projects. 1. The average isn't a safe amount Three independent risks in a project Risk Probability Damage Expected value Storage arrives late 30% 200,000 60,000 Copying takes longer 40% 150,000 60,000 Specialist leaves 20% 100,000 20,000 Sum 140,000 So a reserve of 140,000? Three risks can happen in only eight combinations. You can calculate each one by hand The reserve of 140,000 is enough in only 42% of the cases. The average is an amount that never actually occurs. Whoever wants to be 80% certain needs about 250,000, and for 90% it's 350,000. That's the sentence for the steering group \"With 140,000 we'll have to come back to you in more than half of all cases. With 250,000, in about one of six. Which do you prefer?\" That isn't IT asking for money. It's a choice. With thirty risks nobody does this by hand. A program throws the dice 10,000 times and counts a Monte Carlo simulation . It's a dozen lines of Python, or a spreadsheet. But the idea is entirely in the table above. 2. Five safe tasks, one unsafe date Dates have a trap of their own. Five teams must all be ready by the Friday of the cutover. Each says \"80% certain.\" It sounds good. Two times out of three somebody isn't ready. Even with 90% each it's only 59%. And nobody has lied. Everyone looked at their own task, and only you see the place where they all meet. What helps fewer things that must be finished on the same day. Bring forward whatever can be tested early. And ask each one not for a date, but for two \"When do you expect to be ready? And when would you bet a month's salary on it?\" Plan the meeting point with the second pm schedule . 3. Appetite where does somebody have to decide? \"We don't accept any risks\" sounds responsible and is nonsense. Every running server is a risk. What a company needs is a line, set before the case arises Level For one event Who may accept it Green Under €50,000, no customers affected Service owner Yellow Up to €500,000, or an outage of up to a day Head of IT and the business, together Red Above, or a danger to people, or a breach of law Management, in writing Three things make such a table useful Amounts and hours, not \"medium\". In a workshop, ask six people what \"unlikely\" means in percent. You'll get answers from 1 to 40. A few lines that nobody may cross , not even for money danger to people, breaking the law. An end date for every yes. An acceptance is valid for twelve months at most. Otherwise the company is still living with the decisions of people who left long ago. 4. A picture that everyone understands For a single large risk, draw a bow tie . On the left what can lead to it, on the right what follows, and between them your barriers Then ask a single question for each barrier When did we last test it? The picture usually shows at once that all the money went into the left side, and that the barrier on the right hasn't been tried for three years security incident 48 hours . 5. Signs in place of feelings A risk rarely comes overnight. Find one number for each large one that moves early Risk Early sign Alarm at Loss of data Days since the last successful restore test 90 Attack through a known weakness Critical patches older than 14 days 5 A key person leaves Systems that only one person knows 3 Supplier in difficulty Answers later than promised, per month 4 Project late Assumptions past their date without proof 2 These numbers should come out of systems, and not out of a questionnaire. A dashboard that's always green means that the limits are wrong. 6. The yes with a signature An old laboratory system runs on Windows 2012. A replacement costs €180,000, and the department says no. The usual mistake IT is annoyed, writes"
+  },
+  {
    "slug": "risk-management",
    "title": "Project and operational risk management",
    "group": "practice",
@@ -2862,8 +2972,8 @@
     "assumption",
     "migration risk"
    ],
-   "words": 1299,
-   "text": " A risk register that nobody opens between steering meetings is a list of worries. A useful one changes decisions it moves money, dates and people before something happens. I managed large infrastructure projects, including the $13.6M multi vendor ERP data center migration project erp migration , and reported progress and risks to management. The examples and numbers below are invented for teaching. They are not from that project's register. gap Interview the copy of me What were the top three risks on the ERP migration, and which one actually happened? How was it handled? This is a ready made STAR story for story bank. Write the risk so that someone can act \"Hardware delay\" is a topic, not a risk. Use three parts because of a cause, something may happen , which would lead to an effect. Because the storage array has one factory source, delivery may slip by four weeks, which would push the cutover past the only long weekend this quarter. Now each part offers a handle. You can work on the cause order earlier , on the event a loan array or on the effect a second cutover date . Word Meaning Example Risk May happen Delivery may slip Issue Has happened The array is held in customs Assumption Treated as true without proof The new network link will be ready in week 10 Constraint A fixed limit Cutover is only possible on a long weekend Assumptions deserve more attention than they get. Each one is a risk that has not been written down yet, so give each an owner and a date by which it must be proven. The loop The arrow to the plan is the test of the whole process. If the register has never changed the schedule or the budget, it is decoration. To find risks, ask four questions of every part of the plan. What must be true for this to work? What depends on one person, one supplier or one link? What have we never done before? How did similar projects fail? A pre mortem works well tell the team that the cutover has failed, and ask each person to write down why. Put money on it A 5 × 5 grid sorts risks for discussion, but it cannot tell you how much reserve to hold. For the large ones, use expected monetary value probability × impact. Risk Probability Impact Expected value Storage delivery slips 30% $200,000 $60,000 Data copy takes longer than planned 40% $150,000 $60,000 Key supplier engineer leaves 20% $100,000 $20,000 Opportunity old hardware is sold 10% −$50,000 −$5,000 Total $135,000 That supports a contingency reserve of about $135,000. It is an average across many projects, not a safe amount for this one if the first two both happen, the cost is $350,000. State this openly when you ask for the money. The management reserve is separate. It covers what nobody foresaw, and management releases it, not the project manager. Why plans are too optimistic Flyvbjerg and Budzier studied 1,471 IT projects in 2011. The average cost overrun was 27%, which sounds manageable. But about one in six overran by 200% on average, with schedules almost 70% late. A larger study of 5,392 projects in 2022 found that overruns follow a power law small ones are common, and extreme ones are far more frequent than a bell curve predicts. The authors link this to dependencies between components, where one failure sets off the next. Two practical consequences follow. Compare your estimate with what similar projects really cost, not only with your own bottom up plan. And spend your effort on cutting dependencies, because the extreme cases come from chains. Choose a response Response Meaning Infrastructure example Avoid Change the plan so that it cannot happen Migrate first, upgrade the version later Transfer Move the cost to someone else Penalty clause, insurance Mitigate Lower the probability or the impact Measure the real copy speed in a rehearsal Accept Live with it, with or without a reserve A two hour reporting delay Escalate Above the project's authority A change in government import rules Opportunities have mirror images exploit, share, enhance, accept, escalate. "
+   "words": 1318,
+   "text": " This page is the overview. A deep dive follows risk in numbers how much reserve is enough, and who may say yes . A risk register that nobody opens between steering meetings is a list of worries. A useful one changes decisions it moves money, dates and people before something happens. I managed large infrastructure projects, including the $13.6M multi vendor ERP data center migration project erp migration , and reported progress and risks to management. The examples and numbers below are invented for teaching. They are not from that project's register. gap Interview the copy of me What were the top three risks on the ERP migration, and which one actually happened? How was it handled? This is a ready made STAR story for story bank. Write the risk so that someone can act \"Hardware delay\" is a topic, not a risk. Use three parts because of a cause, something may happen , which would lead to an effect. Because the storage array has one factory source, delivery may slip by four weeks, which would push the cutover past the only long weekend this quarter. Now each part offers a handle. You can work on the cause order earlier , on the event a loan array or on the effect a second cutover date . Word Meaning Example Risk May happen Delivery may slip Issue Has happened The array is held in customs Assumption Treated as true without proof The new network link will be ready in week 10 Constraint A fixed limit Cutover is only possible on a long weekend Assumptions deserve more attention than they get. Each one is a risk that has not been written down yet, so give each an owner and a date by which it must be proven. The loop The arrow to the plan is the test of the whole process. If the register has never changed the schedule or the budget, it is decoration. To find risks, ask four questions of every part of the plan. What must be true for this to work? What depends on one person, one supplier or one link? What have we never done before? How did similar projects fail? A pre mortem works well tell the team that the cutover has failed, and ask each person to write down why. Put money on it A 5 × 5 grid sorts risks for discussion, but it cannot tell you how much reserve to hold. For the large ones, use expected monetary value probability × impact. Risk Probability Impact Expected value Storage delivery slips 30% $200,000 $60,000 Data copy takes longer than planned 40% $150,000 $60,000 Key supplier engineer leaves 20% $100,000 $20,000 Opportunity old hardware is sold 10% −$50,000 −$5,000 Total $135,000 That supports a contingency reserve of about $135,000. It is an average across many projects, not a safe amount for this one if the first two both happen, the cost is $350,000. State this openly when you ask for the money. The management reserve is separate. It covers what nobody foresaw, and management releases it, not the project manager. Why plans are too optimistic Flyvbjerg and Budzier studied 1,471 IT projects in 2011. The average cost overrun was 27%, which sounds manageable. But about one in six overran by 200% on average, with schedules almost 70% late. A larger study of 5,392 projects in 2022 found that overruns follow a power law small ones are common, and extreme ones are far more frequent than a bell curve predicts. The authors link this to dependencies between components, where one failure sets off the next. Two practical consequences follow. Compare your estimate with what similar projects really cost, not only with your own bottom up plan. And spend your effort on cutting dependencies, because the extreme cases come from chains. Choose a response Response Meaning Infrastructure example Avoid Change the plan so that it cannot happen Migrate first, upgrade the version later Transfer Move the cost to someone else Penalty clause, insurance Mitigate Lower the probability or the impact Measure the real copy speed in a rehearsal Accept Live with it, with or without a reserve A two hour reporting delay Escalate Above the project's authority"
   },
   {
    "slug": "s3-internals",
@@ -5087,6 +5197,10 @@
   },
   {
    "source": "azure-app-service",
+   "target": "cross-tenant-runbook"
+  },
+  {
+   "source": "azure-app-service",
    "target": "era-ai-platform"
   },
   {
@@ -5239,11 +5353,19 @@
   },
   {
    "source": "azure-identity-governance",
+   "target": "cross-tenant-runbook"
+  },
+  {
+   "source": "azure-identity-governance",
    "target": "kubernetes-security-questions"
   },
   {
    "source": "azure-identity-governance",
    "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "azure-identity-governance",
+   "target": "nis2-dora-in-practice"
   },
   {
    "source": "azure-identity-governance",
@@ -5268,6 +5390,10 @@
   {
    "source": "azure-network-deep-dive",
    "target": "cisco-networking-aci"
+  },
+  {
+   "source": "azure-network-deep-dive",
+   "target": "cross-tenant-runbook"
   },
   {
    "source": "azure-network-deep-dive",
@@ -5396,6 +5522,10 @@
   {
    "source": "bcp-dr-fundamentals",
    "target": "rac-design-performance"
+  },
+  {
+   "source": "bcp-dr-fundamentals",
+   "target": "risk-in-numbers"
   },
   {
    "source": "bcp-dr-fundamentals",
@@ -5552,6 +5682,10 @@
   {
    "source": "capacity-forecast-practice",
    "target": "infrastructure-business-case"
+  },
+  {
+   "source": "capacity-forecast-practice",
+   "target": "oracle-licence-review"
   },
   {
    "source": "capacity-forecast-practice",
@@ -6015,6 +6149,14 @@
   },
   {
    "source": "contract-negotiation-exit",
+   "target": "nis2-dora-in-practice"
+  },
+  {
+   "source": "contract-negotiation-exit",
+   "target": "oracle-licence-review"
+  },
+  {
+   "source": "contract-negotiation-exit",
    "target": "oracle-licensing"
   },
   {
@@ -6047,6 +6189,10 @@
   },
   {
    "source": "cross-tenant-migration",
+   "target": "cross-tenant-runbook"
+  },
+  {
+   "source": "cross-tenant-migration",
    "target": "data-center-migration-playbook"
   },
   {
@@ -6063,6 +6209,30 @@
   },
   {
    "source": "cross-tenant-migration",
+   "target": "terraform-in-practice"
+  },
+  {
+   "source": "cross-tenant-runbook",
+   "target": "dc-move-execution"
+  },
+  {
+   "source": "cross-tenant-runbook",
+   "target": "era-ai-platform"
+  },
+  {
+   "source": "cross-tenant-runbook",
+   "target": "software-delivery-flow"
+  },
+  {
+   "source": "cross-tenant-runbook",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "cross-tenant-runbook",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "cross-tenant-runbook",
    "target": "terraform-in-practice"
   },
   {
@@ -6452,6 +6622,10 @@
   {
    "source": "dr-test-playbook",
    "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "dr-test-playbook",
+   "target": "nis2-dora-in-practice"
   },
   {
    "source": "dr-test-playbook",
@@ -6927,6 +7101,10 @@
   },
   {
    "source": "infrastructure-business-case",
+   "target": "oracle-licence-review"
+  },
+  {
+   "source": "infrastructure-business-case",
    "target": "pm-money-change"
   },
   {
@@ -7028,6 +7206,10 @@
   {
    "source": "itil-incident-problem-change",
    "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "nis2-dora-in-practice"
   },
   {
    "source": "itil-incident-problem-change",
@@ -7475,6 +7657,10 @@
   },
   {
    "source": "linux-security-patching",
+   "target": "nis2-dora-in-practice"
+  },
+  {
+   "source": "linux-security-patching",
    "target": "terraform-iac"
   },
   {
@@ -7811,6 +7997,10 @@
   },
   {
    "source": "nis2-dora-compliance",
+   "target": "nis2-dora-in-practice"
+  },
+  {
+   "source": "nis2-dora-compliance",
    "target": "procurement-vendor-management"
   },
   {
@@ -7832,6 +8022,18 @@
   {
    "source": "nis2-dora-compliance",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "nis2-dora-in-practice",
+   "target": "risk-in-numbers"
+  },
+  {
+   "source": "nis2-dora-in-practice",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "nis2-dora-in-practice",
+   "target": "service-owner-year"
   },
   {
    "source": "object-storage-s3",
@@ -7892,6 +8094,10 @@
   {
    "source": "oracle-data-guard",
    "target": "oracle-database-rac"
+  },
+  {
+   "source": "oracle-data-guard",
+   "target": "oracle-licence-review"
   },
   {
    "source": "oracle-data-guard",
@@ -8020,6 +8226,26 @@
   {
    "source": "oracle-database-rac",
    "target": "storage-fundamentals"
+  },
+  {
+   "source": "oracle-licence-review",
+   "target": "oracle-licensing"
+  },
+  {
+   "source": "oracle-licence-review",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "oracle-licence-review",
+   "target": "sparc-ldoms"
+  },
+  {
+   "source": "oracle-licence-review",
+   "target": "sparc-to-x86-migration"
+  },
+  {
+   "source": "oracle-licence-review",
+   "target": "vmware-broadcom-changes"
   },
   {
    "source": "oracle-licensing",
@@ -8207,6 +8433,10 @@
   },
   {
    "source": "pm-money-change",
+   "target": "risk-in-numbers"
+  },
+  {
+   "source": "pm-money-change",
    "target": "risk-management"
   },
   {
@@ -8232,6 +8462,10 @@
   {
    "source": "pm-schedule",
    "target": "project-management-pmp"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "risk-in-numbers"
   },
   {
    "source": "pm-schedule",
@@ -8344,6 +8578,10 @@
   {
    "source": "project-erp-migration",
    "target": "rac-interview"
+  },
+  {
+   "source": "project-erp-migration",
+   "target": "risk-in-numbers"
   },
   {
    "source": "project-erp-migration",
@@ -8596,6 +8834,22 @@
   {
    "source": "reinforcement-learning-ppo",
    "target": "vera-paper"
+  },
+  {
+   "source": "risk-in-numbers",
+   "target": "risk-management"
+  },
+  {
+   "source": "risk-in-numbers",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "risk-in-numbers",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "risk-in-numbers",
+   "target": "stakeholder-management"
   },
   {
    "source": "risk-management",

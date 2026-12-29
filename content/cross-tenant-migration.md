@@ -4,8 +4,10 @@ group: cloud
 summary: Moving an Azure platform from one Entra tenant to another: what is deleted the moment a subscription moves, what cannot move at all, a trap that can lock data forever, and how to choose between transferring and rebuilding.
 order: 3
 tags: azure, cross-tenant, tenant migration, entra id, subscription transfer, managed identity, key vault, dns, cutover, backup, dr
-links: era-ai-platform, azure-architecture, azure-app-service, data-center-migration-playbook, bcp-dr-fundamentals
+links: cross-tenant-runbook, era-ai-platform, azure-architecture, azure-app-service, data-center-migration-playbook, bcp-dr-fundamentals
 ---
+
+*This page is the overview. A deep dive follows: [[cross-tenant-runbook|the runbook, step by step]].*
 
 I **designed a cross-tenant Azure migration** for a multi-tenant document-generation platform of **51 resources**: network, compute, data, storage, application and edge, with backup and recovery, downtime planning and validation after the cutover ([[era-ai-platform]]). The facts below come from Microsoft's documentation. The reasoning is general.
 
