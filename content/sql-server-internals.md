@@ -91,7 +91,7 @@ RESTORE DATABASE Finance_Copy FROM DISK = N'\\backup\sql\Finance_diff.bak' WITH 
 
 -- 4. EVERY log since 01:00 in order: 01:15, 01:30 ... 10:30
 RESTORE LOG Finance_Copy FROM DISK = N'\\backup\sql\Finance_log_0115.trn' WITH NORECOVERY;
--- ... 36 more files ...
+-- ... 37 more files ...
 
 -- 5. The log that contains 10:42, stop one second earlier
 RESTORE LOG Finance_Copy FROM DISK = N'\\backup\sql\Finance_log_1045.trn'

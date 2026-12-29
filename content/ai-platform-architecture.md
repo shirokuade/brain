@@ -1,76 +1,92 @@
 ---
 title: Enterprise AI platform architecture (on-prem, data-sovereign)
 group: cloud
-summary: Chapter hub and quick recall. A layered reference architecture for an in-house LLM platform: users, gateway, identity, model serving, knowledge, agents, observability and governance. Plus build-vs-buy.
+summary: Chapter hub. An AI platform inside the company as five layers, one request followed through all of them, what the gateway really decides, make or buy with an honest table, and the order in which to build.
 order: 5
 tags: ai platform, llm, on-prem, data sovereignty, reference architecture, gateway, vllm, litellm, keycloak, rag, mcp, langfuse, gpu, build vs buy
 links: vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, ai-use-cases-interview, era-ai-platform, llm-serving-vllm, rag-and-agents, ai-governance, kubernetes, splunk-observability, enterprise-architecture, azure-architecture, linux-rhel, object-storage-s3
 ---
 
-I design and run the proof of concept for Pertamina's **on-prem AI platform**: developer coding assistants and business chatbots, keeping company data in-house ([[era-ai-platform]]). This page explains such a layered stack in public, generic terms.
+I design and run the proof of concept for an **on-premises AI platform**, with coding assistants for developers and chatbots for the business ([[era-ai-platform]]). This chapter explains such a platform in general terms. Numbers and configurations are examples, and not those of my employer.
 
 ## This chapter
 
 | Part | Page | What you get |
 |---|---|---|
-| 1 | [[vllm-internals-tuning|vLLM internals, sizing and tuning]] | Prefill vs decode, KV-cache arithmetic, PagedAttention, flags, benchmarking |
-| 2 | [[llm-gateway-observability|Gateway, SSO and observability]] | LiteLLM config, virtual keys, Keycloak OIDC, Langfuse, Grafana, logging policy |
-| 3 | [[ai-platform-kubernetes|Running inference on Kubernetes]] | GPU scheduling, probes, autoscaling, model rollout, security, DR |
-| 4 | [[rag-deep-dive|RAG that answers correctly]] | Ingestion, chunking, HNSW, hybrid search, re-ranking, ACLs, evaluation |
-| 5 | [[ai-use-cases-interview|Use cases, platform evaluation, interview]] | Classification framework, build vs buy, TCO, ticket classification, Q&A |
+| 1 | [[vllm-internals-tuning|Inside vLLM]] | Memory calculation, one large or two small servers, tuning, measuring |
+| 2 | [[llm-gateway-observability|Gateway, sign-on, observation]] | Keys, limits, fallbacks, what to log and what not |
+| 3 | [[ai-platform-kubernetes|Inference on Kubernetes]] | Slow starts, scaling, updates without spare GPUs |
+| 4 | [[rag-deep-dive|Answers from documents]] | Finding the right passage, permissions, testing |
+| 5 | [[ai-use-cases-interview|Use cases and interview]] | Choosing what to build, business case, questions |
 
-## The reference stack
+## Five layers
 
 ```mermaid
 flowchart TB
-  L1["1 · Experience<br/>chat UI, IDE assistant, app integrations"]
-  L2["2 · Access & identity<br/>SSO (Keycloak / Entra ID), RBAC, API keys"]
-  L3["3 · Gateway<br/>LiteLLM: routing, quotas, budgets, fallbacks, logging"]
-  L4["4 · Orchestration<br/>agents & workflows (LangGraph), tools via MCP"]
-  L5["5 · Knowledge<br/>RAG: ingestion, chunking, embeddings, vector store"]
-  L6["6 · Model serving<br/>vLLM on GPUs: Qwen, embedding & rerank models"]
-  L7["7 · Infrastructure & ops<br/>GPU servers, Kubernetes, storage, Langfuse + Grafana"]
-  L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
-  G[[Governance across all layers:<br/>policy, risk, evaluation, audit]] -.- L3 & L4 & L5 & L6
+  U[People and applications] --> G[Gateway<br/>who, how much, which model]
+  I[Identity<br/>single sign-on] --- G
+  G --> M[Models<br/>vLLM on GPUs]
+  G --> K[Knowledge<br/>documents, search]
+  K --> M
+  G --> O[Observation<br/>traces and metrics]
 ```
 
-| Layer | Purpose | Example components | Deep dive |
-|---|---|---|---|
-| Experience | Where users meet AI | Open WebUI-style chat, IDE plugins | — |
-| Identity | Who may use what | **Keycloak** (OIDC/SAML), Entra ID | [[windows-server-ad]] |
-| Gateway | One door to every model | **LiteLLM** (OpenAI-compatible proxy) | [[llm-serving-vllm]] |
-| Orchestration | Multi-step reasoning, tool use | LangGraph, MCP servers | [[rag-and-agents]] |
-| Knowledge | Ground answers in company documents | Ingestion pipelines, pgvector or a vector DB | [[rag-and-agents]] |
-| Serving | Run open-weight models efficiently | **vLLM** serving **Qwen** | [[llm-serving-vllm]] |
-| Infra & ops | Run, measure, pay | GPUs, [[kubernetes]], **Langfuse**, **Grafana** | [[splunk-observability]] |
+| Layer | Question that it answers | Example |
+|---|---|---|
+| **Identity** | Who are you? | Keycloak, Entra ID |
+| **Gateway** | What may you use, and how much? | LiteLLM |
+| **Models** | What is the next word? | vLLM with Qwen |
+| **Knowledge** | What does *our company* say about it? | Search in documents |
+| **Observation** | Was it good, fast and allowed? | Langfuse, Grafana |
 
-::: remember Five words for five core layers
-**Who (identity) → Door (gateway) → Brain (model) → Memory (knowledge) → Eyes (observability).**
+::: remember Who, door, brain, memory, eyes
+**Who** (identity), **door** (gateway), **brain** (model), **memory** (knowledge), **eyes** (observation). A demonstration needs only the brain. A service needs all five.
 :::
 
-## Why a gateway is the most important box
+## One question on its way
 
-Without a gateway every app integrates with every model separately. With one, you get **one place for authentication, per-team budgets, rate limits, model routing and fallback, prompt/response logging and cost reporting**, and you can swap models without touching apps. It is the AI equivalent of an API gateway, and it is where governance controls attach.
+An employee asks: *"How many days in advance must I request travel?"*
 
-## Build vs buy (how I evaluated options)
+1. The chat page sends the person to the **sign-on**, which returns name and groups.
+2. The page asks the **gateway** with a key. The gateway checks limits and chooses a model.
+3. The **search** finds five passages from the travel policy, *only from documents that this person may open*.
+4. The **model** receives question and passages, and writes an answer with a source.
+5. The **trace** records who asked what, which passages were used, and how long each step took.
 
-My CV lists an evaluation of **Azure AI, AWS Bedrock, Databricks and Dataiku**. A neutral framing:
+If the answer is wrong, step 5 shows whether the search or the model failed. Without the trace, people argue about "the AI".
 
-| Criterion | Cloud AI services (Azure AI, Bedrock) | Data/AI platforms (Databricks, Dataiku) | Self-hosted open models (vLLM) |
+## Why the gateway decides so much
+
+Without it, twenty applications know the address of the model. If you replace the model, twenty teams must change something. With it, they ask for a name such as `chat-default`, and you decide what stands behind it.
+
+It is also the only place where rules can be *enforced*. A document that says "please do not send personal data to external models" is a hope. A gateway that does not offer the external model to this team is a control.
+
+## Make or buy?
+
+I evaluated Azure AI, AWS Bedrock, Databricks and Dataiku as alternatives. The table is a general comparison and not the result of that evaluation.
+
+| | Cloud models | Data platforms | Own servers |
 |---|---|---|---|
-| Data residency / sovereignty | Region choice, contractual | Depends on deployment | **Full control** |
-| Model quality (frontier) | **Highest** | Via integrations | Strong open-weight models, slightly behind frontier |
-| Cost model | Per token | Platform licence + compute | **Capex GPUs**, low marginal cost |
-| Time to value | **Fast** | Medium | Slower (you run it) |
-| Skills needed | App + cloud | Data engineering | **Platform, GPU, MLOps** |
+| Quality | The best available | Through connections | Open models, good for many tasks |
+| Data | Leaves the building, under contract | Depends | Stays |
+| Cost | Per use | Licence and use | Mostly fixed |
+| First result | Days | Weeks | Months |
+| You must be able to | Integrate | Manage data | Operate GPUs |
 
-Many enterprises end up **hybrid**: sensitive workloads on-prem, frontier tasks via a governed cloud endpoint, all behind the same gateway.
+Often the honest answer is *both, behind one gateway*: own models for confidential and frequent work, and cloud models for difficult tasks with harmless data. The calculation of when own servers pay off is in [[era-ai-platform]], and often surprises people.
 
-## Capacity planning for LLM serving (typical practice)
+## The order in which to build
 
-- GPU memory must hold **model weights + KV cache**. A model's weights take about *parameters × bytes per parameter* (e.g. a 32B model in FP16 ≈ 64 GB; in 4-bit ≈ 16–20 GB).
-- The **KV cache** grows with concurrent users × context length; it often limits concurrency more than compute does.
-- Measure **time to first token (TTFT)**, **tokens per second**, concurrency at target latency, and GPU utilisation.
+A typical mistake is to begin with the largest model. A better order:
+
+1. **One use case** with an owner who can say what a good answer is.
+2. **Sign-on and gateway,** even for ten users. Adding them later means changing every client.
+3. **A model** that is good enough, not the best.
+4. **A test set** of 50 real questions, before the first improvement ([[llmops-evaluation]]).
+5. **Knowledge,** if the use case needs it.
+6. **A second server,** before anybody depends on the first.
+
+Step 6 is familiar from infrastructure. People get used to a tool in weeks. The day when a "pilot" stops and forty people complain is the day when you learn that it was in production.
 
 ::: gap Interview the copy of me
 - Which use cases went first (coding assistant, HR/policy chatbot, procurement)?
@@ -79,14 +95,16 @@ Many enterprises end up **hybrid**: sensitive workloads on-prem, frontier tasks 
 :::
 
 ```flashcards
-Why put a gateway in front of LLMs? | One place for auth, quotas, budgets, routing/fallback, logging and cost.
-What fills GPU memory besides weights? | The KV cache, which grows with concurrency × context length.
-Weights size for a 32B model in FP16? | About 64 GB (2 bytes per parameter).
-Main reason for self-hosting here? | Data sovereignty: prompts and documents stay in-house.
+Five layers of the platform? | Identity, gateway, models, knowledge, observation.
+Why do applications ask for a name and not for a model? | The platform team can replace the model without changing them.
+Where can rules be enforced? | In the gateway, because every request passes it.
+Which layer shows if search or model failed? | Observation, through the trace.
+What is needed before the first improvement? | A test set of real questions.
 ```
 
 ## References
 
-- Kwon, W. et al. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention.* SOSP '23. [arXiv:2309.06180](https://arxiv.org/abs/2309.06180)
-- LiteLLM proxy documentation: [docs.litellm.ai](https://docs.litellm.ai/docs/simple_proxy)
-- NIST AI 600-1, *Generative AI Profile* of the AI RMF (2024): [nist.gov](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)
+- Kwon, W. et al. (2023), *Efficient Memory Management for LLM Serving with PagedAttention*, SOSP: [arXiv:2309.06180](https://arxiv.org/abs/2309.06180)
+- LiteLLM, *Proxy documentation*: [docs.litellm.ai](https://docs.litellm.ai/docs/simple_proxy)
+- Keycloak, *Documentation*: [keycloak.org](https://www.keycloak.org/documentation)
+- NIST AI 600-1 (2024), *Generative AI Profile*: [nist.gov](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)

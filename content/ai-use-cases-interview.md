@@ -1,67 +1,15 @@
 ---
 title: AI platform deep dive 5: use-case framework, platform evaluation and interview questions
 group: cloud
-summary: How to decide which AI use cases to build and on which platform. A use-case classification framework, evaluating Azure AI, AWS Bedrock, Databricks and Dataiku against on-prem, the business case and TCO arithmetic, a worked example of ticket classification, and senior interview questions with full answers.
+summary: Five questions that sort ideas for AI, how to compare platforms fairly, a business case with numbers and its weak point, sorting service tickets as a worked example, and interview questions with answers.
 order: 6.5
 tags: ai use cases, classification framework, prioritisation, azure ai, aws bedrock, databricks, dataiku, build vs buy, tco, token cost, ticket classification, interview, ai platform, eu ai act
 links: ai-platform-architecture, vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, era-ai-platform, ai-governance, enterprise-architecture, tender-rfp-evaluation
 ---
 
-*Part 5 of the [[ai-platform-architecture|AI platform chapter]]. Previous: [[rag-deep-dive|RAG deep dive]].*
+*Part 5 of the [[ai-platform-architecture|AI platform chapter]]. Previous: [[rag-deep-dive|answers from documents]].*
 
-From my CV: I **evaluated enterprise AI platforms (Azure AI, AWS Bedrock, Databricks, Dataiku)**, **defined a use-case classification framework**, and **applied Azure AI to incident ticket classification** ([[era-ai-platform]]). This page turns that into a reusable method, with the framework labelled as typical practice where my own details aren't public.
-
-## 1. A use-case classification framework
-
-Before choosing technology, classify each use case on a few axes. The combination decides the platform, the controls and the priority.
-
-| Axis | Options | Why it matters |
-|---|---|---|
-| **Pattern** | Generate/assist · Retrieve and answer (RAG) · Classify/extract · Agent with actions · Predict (classic ML) | Different architectures and evaluation |
-| **Data sensitivity** | Public · Internal · Confidential · Restricted/personal | Decides on-prem vs cloud and logging rules |
-| **Risk to people / decisions** | Low (drafting help) → high (affects employment, safety, credit) | EU AI Act category, human oversight needed ([[ai-governance]]) |
-| **Value** | Hours saved × users, error reduction, revenue | Business case |
-| **Feasibility** | Data available and clean? Clear success metric? | Avoids pilots that never finish |
-
-A simple 2×2 of **value vs feasibility** picks the first wave; sensitivity and risk then decide **where** it runs and **which controls** apply.
-
-::: remember PDRVF
-**Pattern, Data, Risk, Value, Feasibility.** Classify first, choose tools second.
-:::
-
-## 2. Evaluating platforms
-
-| Option | Strengths | Watch-outs |
-|---|---|---|
-| **Azure AI Foundry / Azure OpenAI** | Frontier models, Entra ID integration, enterprise agreements, EU data zones | Data leaves the premises; token costs scale with use |
-| **AWS Bedrock** | Many model vendors behind one API, guardrails, AWS-native | Same as above; second cloud skill set if the company is Azure-first |
-| **Databricks** | Data + ML + model serving on the lakehouse, strong for data-heavy use cases | Platform cost; best when the data is already there |
-| **Dataiku** | Low-code for analysts, governance workflows | Less suited to high-volume LLM serving |
-| **On-prem open models** (vLLM + gateway) | Data stays in-house; fixed cost at high volume; full control | GPU capex, skills, model quality below frontier for some tasks ([[vllm-internals-tuning]]) |
-
-The common result in regulated industries is **hybrid**: on-prem open models for confidential, high-volume work (coding assistants, internal document chat), cloud frontier models for low-sensitivity tasks that need top quality, both behind **one gateway** so applications don't care ([[llm-gateway-observability]]). The evaluation itself follows the same weighted-scoring discipline as any tender ([[tender-rfp-evaluation]]).
-
-## 3. The cost arithmetic (illustrative numbers)
-
-```text
-Cloud:   tokens per month × price per token
-         e.g. 500 developers × 200 requests/day × 3,000 tokens × 22 days
-              = 6.6 billion tokens/month → cost scales linearly with adoption
-On-prem: (GPU servers + power + support) / depreciation period + platform team time
-         → roughly fixed; cost per token falls as adoption grows
-```
-
-The crossover point depends entirely on current prices, utilisation and model size, so compute it with real quotes. The non-financial factor, **data sovereignty**, often decides before the numbers do.
-
-## 4. Worked example: incident ticket classification
-
-Problem (typical of large IT organisations): service desk tickets are routed by hand to resolver groups; mis-routing adds hours to resolution.
-
-1. **Data**: historical tickets with their final resolver group as labels; clean duplicates and garbage categories.
-2. **Approach options**: a classic text classifier trained on history, or an LLM with the category list and examples in the prompt, or both (LLM for the long tail).
-3. **Metric**: accuracy and **per-class precision/recall** against held-out tickets, plus business metrics: reassignment rate and mean time to resolve ([[itil-incident-problem-change]]).
-4. **Rollout**: suggest-only first (agent sees the suggestion), measure agreement, then auto-route high-confidence cases.
-5. **Controls**: personal data in ticket text, human override, monitoring for drift when new services appear.
+From my CV: I **evaluated enterprise AI platforms** (Azure AI, AWS Bedrock, Databricks, Dataiku), **defined a framework to classify use cases**, and **applied Azure AI to sort incident tickets**. The framework below is a general one for learning, and not the document from my work.
 
 ::: gap Interview the copy of me
 - Which approach did we use for ticket classification in Azure AI, and what accuracy or reassignment improvement did we see?
@@ -69,36 +17,98 @@ Problem (typical of large IT organisations): service desk tickets are routed by 
 - Which use cases made the first wave?
 :::
 
-## 5. Senior interview questions, with full answers
+## 1. Five questions for every idea
 
-**Q1. "How would you build an AI platform for a company that can't send data to the cloud?"**
-Start from use cases and data classes, not models. Architecture: open-weight models served with vLLM on in-house GPUs, sized from KV-cache arithmetic and benchmarked with real prompts; a gateway (LiteLLM) for one API, team keys, budgets, routing and logging; SSO with OIDC; RAG with permission-aware retrieval for documents; Langfuse traces and Grafana metrics against SLOs such as time to first token; governance controls mapped to the EU AI Act and ISO/IEC 42001. I ran a proof of concept on exactly this pattern.
+After the first presentation about AI, a company has 60 ideas. Five questions make a list of six:
 
-**Q2. "How do you know an LLM application is good enough for production?"**
-A golden evaluation set agreed with the business, measured on every change: task accuracy or faithfulness for RAG, plus safety tests. Latency and cost within SLO. A pilot group with feedback capture. Clear human oversight for risky outputs. Production is a quality threshold and an operating model, not a demo.
+| Question | Why |
+|---|---|
+| **Pattern:** what does it do? Write, find, sort, act, predict | Each needs another technology |
+| **Data:** how confidential is it? | Decides where it may run |
+| **Risk:** what happens if it is wrong, and who notices? | Decides on controls and legal duties |
+| **Value:** who saves what, how often? | Decides if it is worth it |
+| **Feasibility:** do we have the data, and can we say what is *right*? | Decides if it will ever end |
 
-**Q3. "Build or buy?"**
-Classify by sensitivity and volume. High-volume, confidential work favours on-prem open models with predictable cost; low-volume or top-quality needs favour cloud APIs. A gateway lets you mix them and switch later, which reduces lock-in risk. I evaluated Azure AI, Bedrock, Databricks and Dataiku with that lens.
+::: remember PDRVF: "Please Do Read Various Files"
+**Pattern, Data, Risk, Value, Feasibility.** First classify, then choose tools. In reality it is often the other way round: somebody buys a tool and looks for a use.
+:::
 
-**Q4. "How do you stop a chatbot leaking confidential documents?"**
-Enforce access control in retrieval, filtering chunks by the user's groups from the identity token before the model sees them; no internet egress for model servers; logging policy approved by privacy; red-team tests for prompt injection. Instructions in the prompt are not a control.
+The last question removes most ideas. If two experts do not agree on the correct answer, you cannot test the system. Then the first project is to agree, and this has nothing to do with AI.
 
-**Q5. "What's the hardest part of an enterprise AI platform?"**
-Not the GPUs. It's adoption with control: onboarding teams, evaluation discipline, data quality for RAG, and the governance that lets legal and security say yes. That's the same service-ownership job I did for infrastructure, applied to a new kind of service ([[service-ownership-lifecycle]]).
+**Risk and the law.** Under the EU AI Act, systems for choosing job applicants or judging employees belong to the high-risk class. A chatbot must say that it is one. Classify early, since some ideas become expensive because of their duties and not because of technology ([[ai-governance]]).
+
+## 2. Comparing platforms fairly
+
+| | Strong when | Look carefully at |
+|---|---|---|
+| **Microsoft Foundry** (formerly Azure AI Foundry) | The company already uses Microsoft and Entra ID | Which region processes the data, costs with growth |
+| **AWS Bedrock** | Many models through one interface, AWS in use | A second cloud to operate |
+| **Databricks** | The data is already there | Price if you only need a chat |
+| **Dataiku** | Analysts work without much code | Large numbers of requests |
+| **Own servers** | Confidential data, steady high use | People who can operate it |
+
+These are different kinds of product. A table with points from 1 to 5 hides this. Better: take **three real use cases** and let each platform solve them, with your data and your test questions. Two weeks of this teach more than two months of presentations. The rest follows the normal rules: weights before the offers, and price separate from quality ([[tender-rfp-evaluation]]).
+
+Names and functions change every few months. Check the date of every comparison, including this one.
+
+## 3. A business case, and its weak point
+
+An invented example: sorting tickets.
+
+```text
+10,000 tickets a month, 20% go to the wrong team first   = 2,000
+Each costs 30 minutes of work                            = 1,000 hours
+The tool halves the errors                               =   500 hours saved
+At 25 per hour                                           = 12,500 a month
+Cost of the solution, operation included                 =  5,000 a month
+```
+
+A gain of 7,500 a month. Now the weak point: *do 500 hours disappear?* They are spread over 80 people, about 6 hours each. Nobody leaves, and no money comes back. The honest benefit is **speed**: 1,000 tickets each month reach the right team hours earlier. Say this yourself. The finance manager will find it anyway, and will then doubt all other numbers.
+
+## 4. The same example, built
+
+1. **Data.** Old tickets with the team that *solved* them, and not the first one. Remove teams that no longer exist.
+2. **A simple beginning.** A classical text classifier is quick, cheap and runs anywhere. A language model with the list of teams and examples needs no training, and understands rare cases better. Test both. The simple one wins more often than its reputation suggests.
+3. **Measure per team.** 85% correct in total can mean 95% for the password team and 10% for the network team, which has few but urgent tickets.
+4. **First only suggest.** The person at the desk sees the suggestion. After a month, you know how often it is right.
+5. **Then automatic, only when sure.** If the system is sure in 60% of cases and right in 97% of those, sort these automatically. A person does the rest.
+6. **Watch.** A new service appears, and the system does not know it. The number of reassignments must be visible every week.
+
+Tickets contain names, telephone numbers and sometimes passwords. Mask them first.
+
+## 5. Interview questions, with answers
+
+**"Build an AI platform for a company that cannot use the cloud."**
+*Short:* begin with one use case and its data class, then five layers: sign-on, gateway, models, knowledge, observation. *Full:* open models with vLLM on own GPUs, sized by simultaneous conversations. A gateway with keys and limits. Search that respects permissions. A test set before the first release. I run a proof of concept with this pattern. *Trap:* beginning with the GPU model. *Next question:* what did you learn from it? ✏️ *Prepare one honest example.*
+
+**"How do you know that it is good enough?"**
+*Short:* the owner decides with a test set, before launch. *Full:* 100 real questions, a limit agreed in advance, separate for search and answer. Compare with *today's* quality: people also make mistakes, and usually nobody has measured how many. Then a pilot, and a rule for stopping. *Trap:* "users like it".
+
+**"Make or buy?"**
+*Short:* by confidentiality and volume, and both behind one gateway. *Full:* for small use, a cloud service is nearly always cheaper. Own servers need steady use, or a reason that is not money, such as control over data. *Next question:* where is the limit? Calculate it live: fixed costs divided by the price per million tokens ([[era-ai-platform]]).
+
+**"How do you prevent the chatbot from revealing confidential documents?"**
+*Short:* the search returns only what this person may open. *Full:* permissions in the index, tests with accounts that have few rights, no way to the internet for the model, and logs. *Trap:* "we wrote it into the prompt".
+
+**"What is the hardest part?"**
+*Short:* the people who own the content. *Full:* technology can be bought. Somebody must decide which of three contradicting policies is valid, and nobody has time for this. A platform needs content owners like any service ([[service-ownership-lifecycle]]).
+
+**"You come from infrastructure. Why should you lead AI?"**
+*Full:* most AI projects do not fail because of the model. They fail on data, permissions, operation, cost and missing owners. I have worked on these subjects for years, for systems on which a company depends. For training of models, I would bring in a specialist, and I say so. *Trap:* claiming to be a data scientist.
 
 ```flashcards
-Five axes of the use-case framework? | Pattern, Data sensitivity, Risk, Value, Feasibility (PDRVF).
-Typical regulated-industry platform outcome? | Hybrid: on-prem open models for confidential/high-volume, cloud for low-sensitivity top quality, one gateway.
-How does on-prem cost behave vs cloud? | Roughly fixed, cost per token falls with adoption; cloud scales linearly with tokens.
-Safe rollout for ticket classification? | Suggest-only first, measure agreement, then auto-route high-confidence cases.
-Key metric beyond accuracy for routing? | Reassignment rate and mean time to resolve.
+Five questions for an AI idea? | Pattern, data, risk, value, feasibility.
+Which question removes most ideas? | Feasibility: can we say what the right answer is?
+Fair way to compare AI platforms? | Three real use cases with your own data and test questions.
+Weak point of "500 hours saved"? | Spread over 80 people, no money comes back. The real benefit is speed.
+Which label is right for training a ticket sorter? | The team that solved the ticket, not the first team.
+Safe order of introduction? | Suggest first, then automatic only when the system is sure.
 ```
 
 ## References
 
 - European Union, *Regulation (EU) 2024/1689 (AI Act)*: [eur-lex.europa.eu](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
-- ISO/IEC 42001:2023, *AI management systems*: [iso.org](https://www.iso.org/standard/81230.html)
-- NIST, *AI Risk Management Framework 1.0* (AI 100-1): [nist.gov](https://www.nist.gov/itl/ai-risk-management-framework)
-- Microsoft Learn, *Azure AI Foundry documentation*: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/ai-foundry/)
+- Microsoft, *What is Microsoft Foundry?*: [learn.microsoft.com](https://learn.microsoft.com/azure/foundry/what-is-foundry)
 - AWS, *Amazon Bedrock documentation*: [docs.aws.amazon.com](https://docs.aws.amazon.com/bedrock/)
-- Sculley, D. et al. (2015). *Hidden Technical Debt in Machine Learning Systems.* NeurIPS 2015. [papers.nips.cc](https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems)
+- NIST, *AI Risk Management Framework*: [nist.gov](https://www.nist.gov/itl/ai-risk-management-framework)
+- Sculley, D. et al. (2015), *Hidden Technical Debt in Machine Learning Systems*, NeurIPS: [papers.nips.cc](https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems)
