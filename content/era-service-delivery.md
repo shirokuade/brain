@@ -81,7 +81,7 @@ A projector lamp fails. Replacing it is an **incident**. Seeing that the same mo
 :::
 
 ::: gap Interview the copy of me
-- Team size: ~20 in the delivery team; the full CV also mentions 41 people across 11 offices. Which is which?
+- How many people were in the delivery team, and how were they spread over the offices?
 - A real vendor escalation: who, what SLA, what result?
 - The edge-AI detector: what did it detect, on what hardware, how many cameras?
 - One improvement metric I introduced (MTTR, backlog, camera uptime?).

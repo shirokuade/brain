@@ -45,7 +45,7 @@ A single picture is ambiguous. Memory use near zero can mean "the job has not st
 
 All memory values are **divided by the original limit**. Then a job with 4 GB and one with 56 GB look alike, and one agent can handle both.
 
-**An experiment that did not help.** We also gave the agent the last 4, 6 or 10 pictures instead of one (*frame stacking*). It did not do better consistently. The trend and the highest value apparently contained the useful part of the past already. I like this result, because it saves complexity.
+**An experiment that did not help.** We also gave the agent the last 4, 6 or 10 pictures instead of one (*frame stacking*). It did not do better consistently. The trend and the highest value apparently contained the useful part of the past already. This also keeps the system simpler.
 
 ## 4. Six rules for points
 

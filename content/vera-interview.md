@@ -62,7 +62,7 @@ Slide 5 is the one that people remember. Give it time.
 ✏️ *Prepare four sentences: the idea, the recordings, the simulator and rewards, the tests and the writing. Name what the co-authors contributed.*
 
 **"What surprised you?"**
-*Full:* that a crash can be the best strategy. The agent did what the points said, not what we meant. Since then I read targets for people and suppliers differently, too.
+✏️ *Choose your own example.* A strong candidate from the paper: without a rule that ends the game, a crash could be the best strategy, because an agent follows the points and not the intention.
 
 **"Why did you do this after ten years in infrastructure?"**
 ✏️ *Prepare in your own words.* A fact that helps: sizing was part of the job for years, with rules such as "peak plus 30%" ([[capacity-planning]]).

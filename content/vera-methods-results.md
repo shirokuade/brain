@@ -70,7 +70,7 @@ The four versions differ in one value, the penalty for shrinking during the star
 | −0.50 | 19.3% | 0 |
 | −0.75 | 9.6% | 0 |
 
-For me this table is the most useful result. An operator can *choose* a position. A hospital and a test laboratory would choose differently.
+This table shows a trade that can be controlled. An operator can *choose* a position. A hospital and a test laboratory would choose differently.
 
 ### The two failures
 
