@@ -1,13 +1,13 @@
 ---
 title: Certifications, 2013 → 2026
 group: growth
-summary: Every certification, what it proves, how it maps to the jobs I want, and what to add next.
+summary: Every certification, what it proves, how it maps to my work, and which certifications complement it.
 order: 4
 tags: certifications, pmp, itil, az-305, az-104, vmware, ceh, ccna, netbackup, credentials, training
 links: zero-trust-security, windows-server-ad, vdi-horizon, sap-infrastructure, stakeholder-management, project-management-pmp, itil4-service-management, azure-architecture, vmware-vsphere, cisco-networking-aci, netbackup-backup
 ---
 
-Certifications don't replace experience, but in European hiring they are a quick, verifiable signal, especially for someone relocating. Mine cover every layer of my career: network, virtualisation, security, data, service management, project management and cloud architecture.
+Certifications don't replace experience, but they are a quick, verifiable signal. Mine cover every layer of my career: network, virtualisation, security, data, service management, project management and cloud architecture.
 
 ```mermaid
 timeline
@@ -33,7 +33,7 @@ timeline
 
 Dates and issuers come from the certificate files. Each certificate can be verified with its issuer (Microsoft Learn, PMI's certification registry, PeopleCert, EC-Council, Cisco); credential numbers are on request, not on this public site.
 
-## Training that matters for the roles I target
+## Training that supports the work
 
 | Year | Training | Provider | Links to |
 |---|---|---|---|
@@ -56,16 +56,16 @@ Dates and issuers come from the certificate files. Each certificate can be verif
 - **CEH**: valid three years subject to EC-Council continuing education; list it with the year earned unless renewed.
 - **CCNA (2013)**: lapsed in 2016; list it with the year earned as evidence of the networking foundation.
 
-## What to add next (by target role)
+## Complementary certifications by field
 
-| Target | Certification | Why |
+| Field | Certification | Why |
 |---|---|---|
 | Platform / SRE / Kubernetes | **CKA** (Certified Kubernetes Administrator) | Hands-on proof of Kubernetes operations |
-| Cloud (multi-cloud employers) | AWS Solutions Architect Associate | Many Nordic firms run AWS |
+| Multi-cloud | AWS Solutions Architect Associate | Second major public cloud |
 | IaC | HashiCorp Terraform Associate | Standard in platform teams |
-| AI platforms | **Azure AI App and Agent Developer Associate (AI-103)**, which replaced AI-102 (retired 30 June 2026), or the new **MLOps Engineer Associate (AI-300)** | Formalise the AI-platform work |
-| Architecture | TOGAF Enterprise Architecture Foundation | For EA roles in large enterprises |
-| Agile delivery | PMI-ACP or PSM I | For Scrum-heavy Nordic teams |
+| AI platforms | **Azure AI App and Agent Developer Associate (AI-103)**, which replaced AI-102 (retired 30 June 2026), or the new **MLOps Engineer Associate (AI-300)** | Covers AI application and platform work |
+| Architecture | TOGAF Enterprise Architecture Foundation | Common enterprise-architecture framework |
+| Agile delivery | PMI-ACP or PSM I | For Scrum-based delivery |
 
 ```flashcards
 Latest two certifications? | Azure Solutions Architect Expert (AZ-305, Mar 2026) and Azure Administrator (AZ-104, Feb 2026).

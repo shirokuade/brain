@@ -7,7 +7,7 @@ tags: procurement, vendor management, tor, rfp, rfq, rfi, evaluation, tco, poc, 
 links: project-nonerp-platform, project-erp-migration, era-service-delivery, project-management-pmp, itil4-service-management, oracle-licensing, hpe-blade-fujitsu
 ---
 
-My CVs say I **ran formal vendor market assessments on nearly all projects**, **led proofs of concept** (backup platforms, VDI, end-user devices), wrote **terms of reference and technical specifications**, ran **RFP/RFQ** processes, **budget estimates, vendor evaluation and selection**, and later **drafted SOW/SLA terms and chaired service reviews**. In a state-owned company this is a formal, audited process, much like public procurement in the EU.
+I **ran formal vendor market assessments on nearly all projects**, **led proofs of concept** (backup platforms, VDI, end-user devices), wrote **terms of reference and technical specifications**, ran **RFP/RFQ** processes, **budget estimates, vendor evaluation and selection**, and later **drafted SOW/SLA terms and chaired service reviews**. In a state-owned company this is a formal, audited process, much like public procurement in the EU.
 
 ## The end-to-end flow
 

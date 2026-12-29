@@ -12,7 +12,7 @@ links: oracle-data-guard, data-guard-internals, data-guard-design, data-guard-op
 This is the build a DBA team performs when it creates a DR standby, or when it builds the **target** of a data-centre migration, as on the ERP move ([[project-erp-migration]]). The example uses Oracle 19c on Linux with file-system storage, one instance per site, and the Broker. Notes in each step explain what changes for RAC, ASM or SAP.
 
 ::: evidence What is mine and what is typical
-My CV confirms I **designed the SAP ERP DR and primary sites** and worked with Oracle Data Guard / ADG; the exact migration method is still an open question. The commands below are the **standard procedure from Oracle's documentation**, written as a teaching example. They are not a copy of our runbook, which the DBA team executed.
+My CV confirms I **designed the SAP ERP DR and primary sites** and worked with Oracle Data Guard / ADG. The commands below are the **standard procedure from Oracle's documentation**, written as a teaching example. They are not a copy of our runbook, which the DBA team executed.
 :::
 
 ## The example

@@ -1,7 +1,7 @@
 ---
 title: VERA deep dive 4: defending the research in interviews and talks
 group: research
-summary: How to present VERA to different audiences. A 30-second, 2-minute and 10-minute version, a slide outline, the hard questions a reviewer or hiring manager asks with full answers, and how to connect the research to platform, AI infrastructure and PhD roles in European companies.
+summary: How to present VERA to different audiences. A 30-second, 2-minute and 10-minute version, a slide outline, the hard questions a reviewer asks with full answers, and how to connect the research to platform, AI infrastructure and PhD roles in European companies.
 order: 2.4
 tags: vera, interview, research pitch, elevator pitch, defence, talk, slides, hard questions, reviewer, phd, platform engineering, ai infrastructure, sustainability
 links: vera-paper, kubernetes-memory-internals, vera-mdp-reward, vera-methods-results, reinforcement-learning-ppo, era-kth
@@ -9,14 +9,14 @@ links: vera-paper, kubernetes-memory-internals, vera-mdp-reward, vera-methods-re
 
 *Part 4 of the [[vera-paper|VERA chapter]]. Previous: [[vera-methods-results|methods and results]].*
 
-A published paper is a strong signal in a European job market that values evidence, but only if I can explain it at the right level for each listener. This page is the rehearsal script.
+A published paper is only useful if it can be explained at the right level for each listener. This page is the script.
 
 ## 1. Three lengths
 
-**30 seconds (recruiter, networking):**
+**30 seconds (general audience):**
 "At KTH I built VERA, a reinforcement-learning agent that sizes memory for HPC jobs on Kubernetes every two seconds. On live Google Cloud runs it reclaimed about a third of wasted memory headroom with at most one out-of-memory failure, where Kubernetes' default autoscaler actually over-allocated and would have failed in 30 runs. It's on arXiv."
 
-**2 minutes (hiring manager):** problem (static percentile autoscaling kills or wastes for spiky jobs) → idea (observe live telemetry, act in small bounded steps, punish OOMs hard) → method (3,353 real traces, trace-replay simulators, PPO, 96 variants, live evaluation against VPA) → result (31.6% vs −7.9%, ≤1 OOM vs 30 insufficient) → why it matters to them (cost, reliability, the same loop for GPU and KV-cache memory).
+**2 minutes (technical manager):** problem (static percentile autoscaling kills or wastes for spiky jobs) → idea (observe live telemetry, act in small bounded steps, punish OOMs hard) → method (3,353 real traces, trace-replay simulators, PPO, 96 variants, live evaluation against VPA) → result (31.6% vs −7.9%, ≤1 OOM vs 30 insufficient) → why it matters to them (cost, reliability, the same loop for GPU and KV-cache memory).
 
 **10 minutes (technical panel or seminar):** use the slide outline below.
 
@@ -49,7 +49,7 @@ Within the four archetypes, live evaluation on fresh runs shows it does. Beyond 
 The action design bounds the damage: at most 10% change per step, a hard floor and ceiling. In production I'd add automatic fallback after any OOM and shadow-mode rollout, the same change discipline I used for infrastructure ([[itil-incident-problem-change]]).
 
 **"What did you personally do?"**
-✏️ *Fill in precisely: problem framing, trace collection, simulator, reward design, training, live evaluation, writing.* Be concrete and credit co-authors.
+Be concrete about each stage (problem framing, trace collection, simulator, reward design, training, live evaluation, writing) and credit co-authors.
 
 **"What was the biggest surprise?"**
 Reward hacking: the agent learned that an OOM could be net-profitable after collecting enough efficiency reward. It taught me that the reward is a specification, and specifications need the same adversarial review as security designs.

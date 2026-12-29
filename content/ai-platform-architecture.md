@@ -7,7 +7,7 @@ tags: ai platform, llm, on-prem, data sovereignty, reference architecture, gatew
 links: vllm-internals-tuning, llm-gateway-observability, ai-platform-kubernetes, rag-deep-dive, ai-use-cases-interview, era-ai-platform, llm-serving-vllm, rag-and-agents, ai-governance, kubernetes, splunk-observability, enterprise-architecture, azure-architecture, linux-rhel, object-storage-s3
 ---
 
-I design and run the proof of concept for Pertamina's **on-prem AI platform**: developer coding assistants and business chatbots, keeping company data in-house ([[era-ai-platform]]). Tailored CVs describe it as a **seven-layer stack**. This page explains such a stack in public, generic terms.
+I design and run the proof of concept for Pertamina's **on-prem AI platform**: developer coding assistants and business chatbots, keeping company data in-house ([[era-ai-platform]]). This page explains such a layered stack in public, generic terms.
 
 ## This chapter
 

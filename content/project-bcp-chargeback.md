@@ -37,7 +37,7 @@ Created a **pricing and chargeback model with finance**, so that business units 
 
 ## 3. The BCP / DR test: 17 hours, RTO met
 
-Led the **business continuity plan for the secondary data center** and a **17-hour disaster-recovery test with business users** that **met the recovery-time target**. The full-version CV describes it as a **full interruption test** with formulated scenarios, resilience and reliability tests, and a list of weaknesses fed back into improvements.
+Led the **business continuity plan for the secondary data center** and a **17-hour disaster-recovery test with business users** that **met the recovery-time target**. It was a **full interruption test** with formulated scenarios, resilience and reliability tests, and a list of weaknesses fed back into improvements.
 
 ```mermaid
 flowchart LR

@@ -27,7 +27,7 @@ links: vmware-vsphere, vsphere-internals, vsphere-design-operations, srm-deep-di
 
 ### 5. "How would you size a new vSphere platform for 1,000+ VMs?"
 
-**Answer.** Start from measured peak demand, not configured sizes: CPU GHz, active and configured memory, storage capacity, IOPS and latency, over at least a month including peaks. Apply target utilisation, split into clusters by purpose and licensing, add N+1 or N+2 per cluster, add growth. Check whether CPU or memory is the binding constraint. Then validate with the vendor and run a pilot. That's how the 1,200-VM platform was approached. ✏️ Add our real cluster layout.
+**Answer.** Start from measured peak demand, not configured sizes: CPU GHz, active and configured memory, storage capacity, IOPS and latency, over at least a month including peaks. Apply target utilisation, split into clusters by purpose and licensing, add N+1 or N+2 per cluster, add growth. Check whether CPU or memory is the binding constraint. Then validate with the vendor and run a pilot. That's how the 1,200-VM platform was approached.
 
 ### 6. "When would you not virtualise a workload?"
 
@@ -47,7 +47,7 @@ links: vmware-vsphere, vsphere-internals, vsphere-design-operations, srm-deep-di
 
 ### 10. "Tell me about the largest VMware platform you built."
 
-**Answer structure (STAR).** Situation: non-ERP platform for the company's business applications. Task: as PM and technical lead, design and deliver it. Action: inventory-based sizing, competitive tender, VMware clusters on HPE blades with NetApp replication to DR, Splunk logging, team of 7. Result: about 1,200 VMs, 192 blades, 2 PB storage, a $6.7M platform at a 99.9% availability target, and a stable VDI service. ✏️ Add a concrete problem you solved. See [[project-nonerp-platform]].
+**Answer structure (STAR).** Situation: non-ERP platform for the company's business applications. Task: as PM and technical lead, design and deliver it. Action: inventory-based sizing, competitive tender, VMware clusters on HPE blades with NetApp replication to DR, Splunk logging, team of 7. Result: about 1,200 VMs, 192 blades, 2 PB storage, a $6.7M platform at a 99.9% availability target, and a stable VDI service. See [[project-nonerp-platform]].
 
 ## References
 

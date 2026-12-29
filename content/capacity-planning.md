@@ -7,7 +7,7 @@ tags: capacity planning, forecasting, headroom, utilisation, lead time, performa
 links: project-nonerp-platform, project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, kubernetes, llm-serving-vllm, chargeback-finops, vera-paper
 ---
 
-My full-version CV says I **managed production resource capacity, did capacity planning and forecast future needs** for two data centers and a private cloud. Today capacity planning includes GPUs ([[llm-serving-vllm]]) and, in research, automated right-sizing ([[vera-paper]]).
+I **managed production resource capacity, did capacity planning and forecast future needs** for two data centers and a private cloud. Today capacity planning includes GPUs ([[llm-serving-vllm]]) and, in research, automated right-sizing ([[vera-paper]]).
 
 ## The capacity loop
 

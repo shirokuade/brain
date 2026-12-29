@@ -49,7 +49,7 @@ links: oracle-database-rac, rac-internals, rac-operations, rac-design-performanc
 
 ### 10. "Tell me about RAC in your environment."
 
-**Answer structure (STAR):** ✏️ which databases ran RAC (SAP? ITSM?), how many nodes, on which platform; a situation such as a patch, an eviction or a performance issue; what you decided or coordinated; the measurable result.
+**Answer structure (STAR):** which databases ran RAC, how many nodes, on which platform; a situation such as a patch, an eviction or a performance issue; what you decided or coordinated; the measurable result.
 
 ## References
 

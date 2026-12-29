@@ -10,7 +10,7 @@ links: bcp-dr-fundamentals, bia-dr-strategy, dr-patterns-ransomware, dr-intervie
 *Part 2 of the [[bcp-dr-fundamentals|business continuity and DR chapter]]. Previous: [[bia-dr-strategy|BIA and DR strategy]]. Next: [[dr-patterns-ransomware|DR patterns, cloud and ransomware]].*
 
 ::: evidence What is mine and what is typical
-My CV confirms I **led the BCP for the secondary data centre and a 17-hour full-interruption DR test with business users that met its recovery-time target**, with scenarios, resilience tests and a list of weaknesses fed back as improvements ([[project-bcp-chargeback]]). The structure below is the **standard playbook** for such a test, written so it can be reused; replace ✏️ with our real details.
+My CV confirms I **led the BCP for the secondary data centre and a 17-hour full-interruption DR test with business users that met its recovery-time target**, with scenarios, resilience tests and a list of weaknesses fed back as improvements ([[project-bcp-chargeback]]). The structure below is the **standard playbook** for such a test, written so it can be reused.
 :::
 
 ## 1. Choose the right kind of test

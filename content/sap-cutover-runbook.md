@@ -9,7 +9,7 @@ links: sap-infrastructure, sap-ha-dr, s4hana-hana-infrastructure, sap-interview,
 
 *Part 2 of the [[sap-infrastructure|SAP chapter]]. Previous: [[sap-ha-dr|HA and DR design]]. Next: [[s4hana-hana-infrastructure|S/4HANA and HANA infrastructure]].*
 
-I managed the migration of the ERP and non-ERP environments into a new data centre, with about **300 engineers** involved and **2,000+ users** validating at go-live ([[project-erp-migration]]). The runbook below is the **standard structure practitioners use** for an SAP-on-Oracle data-centre move, with the SAP transactions each step relies on. Replace the ✏️ marks with our real timings.
+I managed the migration of the ERP and non-ERP environments into a new data centre, with about **300 engineers** involved and **2,000+ users** validating at go-live ([[project-erp-migration]]). The runbook below is the **standard structure practitioners use** for an SAP-on-Oracle data-centre move, with the SAP transactions each step relies on.
 
 ## Weeks before: make cutover boring
 
@@ -26,7 +26,7 @@ I managed the migration of the ERP and non-ERP environments into a new data cent
 The cutover weekend should contain **no first-time activities**. Every step was timed in a mock, and every decision has a named owner and a pre-agreed criterion.
 :::
 
-## Cutover timeline (typical structure, ✏️ fill in our timings)
+## Cutover timeline (typical structure)
 
 ```mermaid
 gantt

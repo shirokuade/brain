@@ -7,7 +7,7 @@ tags: s3, object storage, storagegrid, minio, azure blob, immutability, object l
 links: netapp-ontap, netbackup-backup, azure-architecture, ai-platform-architecture, bcp-dr-fundamentals
 ---
 
-My CV keywords include **storage S3**. Object storage is the third storage model next to block (LUNs) and file (NFS/SMB), and the **S3 API** (from Amazon S3, launched 2006) is its de-facto standard. On-prem products such as **NetApp StorageGRID**, MinIO or Dell ECS speak it, and so does **Azure Blob** through gateways and many backup tools.
+**S3 storage** is on my skill list. Object storage is the third storage model next to block (LUNs) and file (NFS/SMB), and the **S3 API** (from Amazon S3, launched 2006) is its de-facto standard. On-prem products such as **NetApp StorageGRID**, MinIO or Dell ECS speak it, and so does **Azure Blob** through gateways and many backup tools.
 
 ## Block vs file vs object
 

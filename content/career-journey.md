@@ -65,9 +65,9 @@ flowchart TB
 
 The rare combination I bring: **I can size a SPARC server, write the tender for it, run the cutover weekend, and then run the service with an SLA.** Most people do one or two of those.
 
-## Why the Nordics, why now
+## What I work on next
 
-I finished my MSc at KTH in Stockholm in 2026. My target is IT infrastructure, platform, solution-architecture and IT-delivery roles in energy, industry and finance, where the energy transition and AI adoption both need people who can run critical platforms.
+I finished my MSc at KTH in Stockholm in 2026. My professional interest is critical platforms in energy, industry and finance, where the energy transition and AI adoption both depend on infrastructure that is designed, delivered and run well.
 
 
 ## References

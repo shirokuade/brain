@@ -7,7 +7,7 @@ tags: ai governance, eu ai act, nist ai rmf, iso 42001, responsible ai, risk, ow
 links: ai-platform-architecture, rag-and-agents, era-ai-platform, itil4-service-management, enterprise-architecture
 ---
 
-Running an AI platform in an energy company means governance is not optional, and for a move to Europe it is essential: the **EU AI Act** applies to anyone placing AI systems on the EU market. I have worked on AI platform governance topics (use-case classification, risk-based assessment) in my current role ([[era-ai-platform]]).
+Running an AI platform in an energy company means governance is not optional, and the rules increasingly come from Europe: the **EU AI Act** applies to anyone placing AI systems on the EU market. I have worked on AI platform governance topics (use-case classification, risk-based assessment) in my current role ([[era-ai-platform]]).
 
 ## The three references to know
 

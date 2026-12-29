@@ -1,13 +1,13 @@
 ---
 title: Bridge to SRE and platform engineering
 group: practice
-summary: How fourteen years of data-center operations translate into SRE and platform-engineering language: SLOs, error budgets, toil, incidents, and an honest gap list.
+summary: How fourteen years of data-center operations translate into SRE and platform-engineering language: SLOs, error budgets, toil and incidents.
 order: 10
 tags: sre, site reliability engineering, platform engineering, slo, sli, error budget, toil, postmortem, devops, dora
 links: era-infra-engineer, project-itsm-private-cloud, vrealize-automation, itil4-service-management, kubernetes, splunk-observability
 ---
 
-Many European infrastructure roles are now titled **SRE**, **platform engineer** or **cloud operations**. Most of what I did maps directly; the vocabulary differs. This page is the translation table plus the honest gaps.
+Many European infrastructure roles are now titled **SRE**, **platform engineer** or **cloud operations**. Most of what I did maps directly; the vocabulary differs. This page is the translation table.
 
 ## Translation table
 
@@ -41,11 +41,7 @@ Work that is **manual, repetitive, automatable, tactical, without enduring value
 
 ## DORA's four key metrics
 
-Deployment frequency · Lead time for changes · Change failure rate · Time to restore service. (DORA has since added rework rate / reliability measures in later reports.) Useful in interviews about delivery performance.
-
-## Honest gaps (and plan)
-
- In short: production Kubernetes operations at scale, Terraform at scale, CI/CD pipelines I built myself, Go, and AWS. Strengths that are rarer: real DR tests, mission-critical UNIX and databases, vendor and cost management.
+Deployment frequency · Lead time for changes · Change failure rate · Time to restore service. (DORA has since added rework rate / reliability measures in later reports.)
 
 ```flashcards
 SLI vs SLO vs SLA? | SLI = measurement; SLO = internal target; SLA = contract with consequences.

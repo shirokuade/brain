@@ -7,7 +7,7 @@ tags: nis2, dora, eu regulation, cybersecurity, incident reporting, supply chain
 links: bcp-dr-fundamentals, procurement-vendor-management, ai-governance, itil-incident-problem-change, zero-trust-security
 ---
 
-Nordic employers on my target list (energy: Vattenfall, Ørsted, Statkraft; finance: Nordea, Nordnet) live under two EU laws that make infrastructure resilience a **legal duty**, not just good practice. Knowing them lets me talk in their language.
+European energy and financial companies live under two EU laws that make infrastructure resilience a **legal duty**, not just good practice. Any infrastructure design in these sectors starts from them.
 
 ## At a glance
 

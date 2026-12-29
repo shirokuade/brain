@@ -94,7 +94,7 @@ Modern ransomware operators try to **delete backups and snapshots first**. Locke
 
 **7. "When would you choose MetroCluster?"** When the business needs RPO zero and fast, transparent recovery for a whole storage system across two metro sites, and can pay for dedicated inter-site links and a second full system. Otherwise async SnapMirror plus application-level replication is simpler.
 
-**8. "Tell me about the 2 PB platform."** ✏️ STAR: hybrid FAS for the non-ERP platform, all-flash for ITSM and ERP; how it was sized and procured; replication to DR; one operational problem solved; results (capacity, efficiency, availability). See [[project-nonerp-platform]].
+**8. "Tell me about the 2 PB platform."** STAR: hybrid FAS for the non-ERP platform, all-flash for ITSM and ERP; how it was sized and procured; replication to DR; one operational problem solved; results (capacity, efficiency, availability). See [[project-nonerp-platform]].
 
 ## References
 

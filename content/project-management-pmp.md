@@ -53,7 +53,7 @@ The PMP exam itself (since 2021) covers three domains: **People, Process, Busine
 - **RACI** for cross-team work (who is responsible, accountable, consulted, informed).
 - **Change control** with impact on scope, time, cost.
 - **Status report**: RAG status, milestones, top risks, decisions needed.
-- **Lessons learned**, which my full-version CV notes I documented after execution.
+- **Lessons learned**, which I documented after execution.
 
 ### Earned value in one minute
 *Typical practice.* **CPI = EV / AC** (cost efficiency), **SPI = EV / PV** (schedule efficiency). Below 1.0 means over budget or behind schedule.

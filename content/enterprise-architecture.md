@@ -7,7 +7,7 @@ tags: enterprise architecture, solution architecture, togaf, adm, archimate, adr
 links: era-ai-platform, ai-platform-architecture, azure-architecture, project-erp-migration, service-ownership-lifecycle
 ---
 
-My current role includes **solution architecture** across application, infrastructure, Azure and on-prem, and tailored CVs describe defining **target architectures and roadmaps** for an internal business platform and the AI platform ([[era-ai-platform]]).
+My current role includes **solution architecture** across application, infrastructure, Azure and on-prem, including defining **target architectures and roadmaps** for an internal business platform and the AI platform ([[era-ai-platform]]).
 
 ## Solution vs enterprise architecture
 

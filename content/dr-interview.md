@@ -15,7 +15,7 @@ links: bcp-dr-fundamentals, bia-dr-strategy, dr-test-playbook, dr-patterns-ranso
 
 ### 2. "Tell me about the DR test you led."
 
-**Answer (STAR).** Situation: a secondary data centre that had never been proven to run the business. Task: lead a realistic test with business users and meet the agreed RTO. Action: scoped the test with application owners, defined scenarios and success criteria, ran pre-checks on replication and backups, executed a full-interruption failover over a 17-hour window with internal teams and vendors, had business users validate, and recorded every weakness. Result: RTO targets met and a list of weaknesses that became tracked improvements. ✏️ Add the scenario, number of systems and the top findings. **Detail:** [[dr-test-playbook]], [[project-bcp-chargeback]].
+**Answer (STAR).** Situation: a secondary data centre that had never been proven to run the business. Task: lead a realistic test with business users and meet the agreed RTO. Action: scoped the test with application owners, defined scenarios and success criteria, ran pre-checks on replication and backups, executed a full-interruption failover over a 17-hour window with internal teams and vendors, had business users validate, and recorded every weakness. Result: RTO targets met and a list of weaknesses that became tracked improvements. **Detail:** [[dr-test-playbook]], [[project-bcp-chargeback]].
 
 ### 3. "What usually breaks in a first full DR test?"
 
@@ -39,7 +39,7 @@ links: bcp-dr-fundamentals, bia-dr-strategy, dr-test-playbook, dr-patterns-ranso
 
 ### 8. "What did you learn from DR work that you'd bring here?"
 
-**Answer.** Three things: DR is a business decision before it's a technical one; a test that finds nothing found nothing; and the boring dependencies (DNS, identity, licences, partners) decide whether recovery works. ✏️ Add a specific example from the 17-hour test.
+**Answer.** Three things: DR is a business decision before it's a technical one; a test that finds nothing found nothing; and the boring dependencies (DNS, identity, licences, partners) decide whether recovery works.
 
 ## References
 

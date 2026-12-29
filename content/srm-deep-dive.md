@@ -82,7 +82,7 @@ After either real operation, **Reprotect** reverses replication direction so the
 | Runbook steps outside SRM (firewalls, DNS, partner notifications) forgotten | A DR runbook wrapping SRM, owned and rehearsed by people |
 
 ::: tip Interview angle: "How did your DR test meet its RTO?"
-Structure the answer as: tiering agreed with the business, a recovery plan built from dependencies, test runs in isolated networks to tune timing, then the real test with measured RTO per tier. ✏️ Add our numbers: how many VMs, duration, the issues found and fixed. The 17-hour full DR test is in [[project-bcp-chargeback]].
+Structure the answer as: tiering agreed with the business, a recovery plan built from dependencies, test runs in isolated networks to tune timing, then the real test with measured RTO per tier. The 17-hour full DR test is in [[project-bcp-chargeback]].
 :::
 
 ```flashcards

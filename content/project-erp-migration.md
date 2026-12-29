@@ -8,7 +8,7 @@ tags: sap, erp, oracle, sparc, solaris, m12-2s, supercluster, netapp, netbackup,
 links: career-journey, project-itsm-private-cloud, project-bcp-chargeback, sap-infrastructure, oracle-sparc-solaris, oracle-supercluster, oracle-database-rac, oracle-data-guard, oracle-licensing, netapp-ontap, netbackup-backup, cisco-networking-aci, data-center-migration-playbook, bcp-dr-fundamentals, project-management-pmp, procurement-vendor-management
 ---
 
-**My biggest project, and the one interviewers ask about most.** Pertamina's SAP ERP runs finance, procurement and supply chain for one of Indonesia's largest companies. Between 2019 and 2022 I was **project manager and technical lead** for its infrastructure: first a new disaster-recovery site, then a new primary site, then the migration of the ERP and non-ERP environments into the new data center.
+**My biggest project.** Pertamina's SAP ERP runs finance, procurement and supply chain for one of Indonesia's largest companies. Between 2019 and 2022 I was **project manager and technical lead** for its infrastructure: first a new disaster-recovery site, then a new primary site, then the migration of the ERP and non-ERP environments into the new data center.
 
 ```numbers
 $13.6M | migration programme (IDR 220bn)
@@ -51,7 +51,7 @@ flowchart TB
 
 Deep dives: [[sap-infrastructure]] · [[oracle-sparc-solaris]] · [[oracle-supercluster]] · [[oracle-database-rac]] · [[oracle-data-guard]] · [[netapp-ontap]] · [[netbackup-backup]] · [[cisco-networking-aci]]
 
-## What I did (from my CVs)
+## What I did (from my CV)
 
 - **Designed** the DR site and then the primary site, **sized to SAP performance and availability requirements**.
 - Ran **vendor market assessments and proofs of concept**, and reported progress and risks to management.

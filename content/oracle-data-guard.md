@@ -24,7 +24,7 @@ This page is the **quick-recall summary**. The full chapter goes much deeper:
 ## What I did (from my CV)
 
 - Designed the **SAP ERP DR site and new primary site** on Oracle SPARC/Solaris, with Oracle Data Guard / Active Data Guard as part of my ERP infrastructure work ([[project-erp-migration]]).
-- Migrated ERP to the new data centre **with minimal downtime**. ✏️ Whether that used a Data Guard switchover, storage replication or backup/restore is still an open question below.
+- Migrated ERP to the new data centre **with minimal downtime**.
 
 Everything else in this chapter (commands, parameters, failure modes) is **standard Oracle practice from the documentation**, labelled as such, so I can explain the system at the depth a senior interview needs. The red boxes are the details I still need to recall from my own projects.
 

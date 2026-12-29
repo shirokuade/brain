@@ -7,7 +7,7 @@ tags: start, guide, legend
 links: career-journey
 ---
 
-This is my personal knowledge base. It has two jobs: **refresh my memory** on systems I built years ago, and **prepare me for interviews** with Nordic and European employers. Every page connects to others, so you can start anywhere and follow the thread.
+This is my personal knowledge base. It has two jobs: **keep my knowledge fresh** on systems I built over the years, and **explain them clearly** to anyone who works with the same technology. Every page connects to others, so you can start anywhere and follow the thread.
 
 ## Reading path
 
@@ -24,14 +24,14 @@ flowchart LR
 |---|---|
 | **Summary line** | The one sentence to say if you only have one sentence |
 | **Diagram** | The picture to draw on a whiteboard |
-| **What I did** | Only facts from my CVs or confirmed by me |
+| **What I did** | Only facts from my CV or confirmed by me |
 | **Typical practice** | How practitioners usually do this work. Clearly labelled, *not* a claim about my project |
 | **Remember it** (green box) | A mnemonic or hook |
 | **Flashcards** | Tap to flip. Self-test before interviews |
 | **References** | Official docs, standards and peer-reviewed papers |
 
 ::: remember The honesty rule
-**Evidence first.** A number is only "mine" if it is on my CV or I confirmed it. Everything else is labelled *typical practice* and cites a source. In an interview, real detail beats polished generalities.
+**Evidence first.** A number is only "mine" if it is on my CV or I confirmed it. Everything else is labelled *typical practice* and cites a source.
 :::
 
 ## Colour legend
