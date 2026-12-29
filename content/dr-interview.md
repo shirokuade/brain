@@ -1,48 +1,98 @@
 ---
 title: DR deep dive 4: interview questions with full answers
 group: practice
-summary: Eight questions on business continuity and disaster recovery for senior infrastructure, service-owner and architect roles, with model answers built on my DR site design and 17-hour full DR test.
+summary: Eight questions about continuity and recovery, answered at senior level. Each answer has the short version, the reasoning, and the follow-up that usually comes next.
 order: 5.4
 tags: dr, bcp, interview, questions, answers, rto, rpo, bia, dr test, ransomware, cloud dr
 links: bcp-dr-fundamentals, bia-dr-strategy, dr-test-playbook, dr-patterns-ransomware, project-bcp-chargeback, project-erp-migration, data-guard-interview
 ---
 
-*Part 4 of the [[bcp-dr-fundamentals|business continuity and DR chapter]]. Previous: [[dr-patterns-ransomware|DR patterns and ransomware]].*
+*Part 4 of the [[bcp-dr-fundamentals|business continuity and DR chapter]]. Previous: [[dr-patterns-ransomware|patterns, cloud and ransomware]].*
 
-### 1. "How do you decide RTO and RPO for a system?"
+Use these answers to check your understanding. Cover the answer, say yours aloud, and compare. Places that need a personal detail are marked ✏️.
 
-**Answer.** I don't decide them; the business does, through a business impact analysis. Process owners rate impact over time and set the maximum tolerable disruption; RTO and RPO are set safely inside that. IT's job is to say what each target costs and to prove we can meet it. When the cost is too high, the business either funds it or formally accepts a longer target. **Detail:** [[bia-dr-strategy]].
+### 1. "How do you decide RTO and RPO?"
 
-### 2. "Tell me about the DR test you led."
+**Short.** The business decides, after seeing the price.
 
-**Answer (STAR).** Situation: a secondary data centre that had never been proven to run the business. Task: lead a realistic test with business users and meet the agreed RTO. Action: scoped the test with application owners, defined scenarios and success criteria, ran pre-checks on replication and backups, executed a full-interruption failover over a 17-hour window with internal teams and vendors, had business users validate, and recorded every weakness. Result: RTO targets met and a list of weaknesses that became tracked improvements. ✏️ Add the scenario, number of systems and the top findings. **Detail:** [[dr-test-playbook]], [[project-bcp-chargeback]].
+**Full.** Process owners describe how the damage grows over time. From that comes the longest tolerable disruption. The recovery time must be shorter, because people still have to check data and catch up afterwards. IT then says what each target costs and proves by test whether it can be met. If the price is too high, a named business owner accepts a longer target in writing.
 
-### 3. "What usually breaks in a first full DR test?"
+**Next question: "And if everyone says their system is critical?"** Ask what they did during the last outage, and calculate the cost of an hour together with finance. Offer three or four tiers instead of free numbers ([[bia-dr-strategy]]).
 
-**Answer.** Rarely the replication itself. It's the dependencies around it: DNS, Active Directory, certificates and licences tied to primary hosts, hard-coded IPs, partner allow-lists, runbook steps that drifted, and steps only one person knows. And failback, which is often never rehearsed.
+### 2. "Tell me about a recovery test you led."
 
-### 4. "How would you design DR for an ERP system?"
+**Situation.** The company had a secondary data center, and I led its business continuity plan.
 
-**Answer.** Layer by layer: the database with native replication (Data Guard, SYNC or FASTSYNC for metro distances, ASYNC for long distances), shared files and interfaces with storage replication, SAP application servers pre-built at DR with virtual hostnames, licence keys for DR hardware, network and partner access prepared. Then a tested runbook with business validation. **Detail:** [[sap-ha-dr]].
+**Task.** Show with business users that recovery meets the agreed time.
 
-### 5. "Is replication enough to protect against ransomware?"
+**Action.** The project included resilience and reliability tests, and full interruption tests with written scenarios. I coordinated internal and external parties. ✏️ Add: which systems, which scenario, which decision was yours.
 
-**Answer.** No. Replication copies encryption to the DR site within minutes. You need immutable, isolated copies under separate credentials, a clean environment to validate restores, and a plan to rebuild identity (Active Directory) first. I'd treat cyber recovery as a separate capability from availability DR, and exercise both. **Detail:** [[dr-patterns-ransomware]].
+**Result.** The 17-hour test met the recovery-time target, and we recorded weaknesses in procedures and systems for improvement. ✏️ Add: the most interesting weakness and what changed.
 
-### 6. "How do you keep a DR plan from going stale?"
+**Be precise about one thing:** 17 hours was the length of the test, not the recovery time. An experienced interviewer will ask ([[project-bcp-chargeback]]).
 
-**Answer.** Tie it to change management: any change to infrastructure, networks or applications triggers a DR impact check. Automate what you can (SRM plans, monitoring replication lag, reports of unprotected VMs). Test regularly at different levels: component tests continuously, parallel tests quarterly, a full test yearly, tabletops for the crisis team. Track findings as problems with owners.
+### 3. "What usually breaks in the first full test?"
 
-### 7. "When would you recommend cloud DR?"
+**Short.** Not the replication, but what surrounds it.
 
-**Answer.** When an organisation lacks a second data centre, when the DR site's hardware refresh is due, or when tier-2 and tier-3 systems can tolerate pilot-light or warm-standby recovery. Azure Site Recovery or equivalent gives orchestrated recovery with capacity paid mainly when used. Watch licensing, data residency, network bandwidth for replication, and identity and network design in the cloud landing zone.
+**Full.** Names and addresses of the old site in configuration files. A certificate or licence that works only there. Partners that accept one address. A start order that lives in one person's head. A second site that did not grow with the first. And the way back, which was never rehearsed. All of these pass a parallel test, because the old site is still answering quietly in the background.
 
-### 8. "What did you learn from DR work that you'd bring here?"
+### 4. "Design recovery for an ERP system."
 
-**Answer.** Three things: DR is a business decision before it's a technical one; a test that finds nothing found nothing; and the boring dependencies (DNS, identity, licences, partners) decide whether recovery works. ✏️ Add a specific example from the 17-hour test.
+**Short.** Layer by layer, with the database using its own replication.
+
+**Full.** First the targets, for example 8 hours and 15 minutes. Then:
+
+- **Database:** Data Guard. Synchronous only if the distance allows it, otherwise asynchronous with monitored delay.
+- **Shared files and interfaces:** storage replication, on a schedule that matches the database.
+- **Application servers:** already installed at the second site, with virtual host names, so nothing has to be renamed.
+- **Around it:** sign-in, names, licence keys for the second site, partner addresses, batch jobs stopped at start.
+- **Runbook,** with times for each step and a named person who may declare a disaster.
+
+I designed the recovery site for an SAP ERP on SPARC and Solaris, so this is a familiar structure ([[project-erp-migration]], [[sap-ha-dr]]). ✏️ Add: which replication was used, and the agreed targets.
+
+**Next question: "What would you leave out if money were short?"** Reduce the size of the second site and agree on a minimum service. Do not reduce the testing.
+
+### 5. "Is replication enough against ransomware?"
+
+**Short.** No. It delivers the encrypted data to the second site.
+
+**Full.** You need copies that nobody can change, not even an administrator with a stolen password, under accounts separate from the normal domain. You need a clean place to restore and inspect them. You need to rebuild the directory first. And you need a list of the first 5% of systems, because restoring everything takes days. I treat it as a second plan beside the classic one: in a fire you want to be fast, in an attack you want to be clean ([[dr-patterns-ransomware]]).
+
+### 6. "How do you stop a plan from becoming outdated?"
+
+**Short.** Connect it to change management, and test pieces often.
+
+**Full.** Each change request asks: *does this affect recovery?* A weekly report compares the list of production machines with the list of protected ones, and shows what is missing. Small tests run every month. One full test takes place each year, or as often as the business accepts. Findings go into the normal problem process with owners and dates. If a finding appears twice, I raise it with management, because then the process is the problem.
+
+### 7. "When would you use the cloud for recovery?"
+
+**Short.** When a second data center is hard to justify, and the systems can move.
+
+**Full.** It suits companies without a second site, or whose second site needs new hardware. It fits x86 virtual machines well and SPARC systems not at all. Before recommending it, I would check four things: the time to copy the data back, the network and sign-in design in the cloud, licence terms such as Oracle's, and capacity. Providers do not guarantee capacity in a regional failure unless you reserve it, and a reservation costs money.
+
+### 8. "What would you do differently next time?"
+
+**Short.** Test earlier and smaller, and measure the decision.
+
+**Full.** A weakness found in a one-hour component test costs little. The same weakness found in the tenth hour of a full test costs a whole team's night. I would also measure the time from the event to the declaration, since it is often the longest step and never appears in technical reports. ✏️ Replace this with your own lesson from the 17-hour test. A specific, slightly uncomfortable example is better than a general truth.
+
+::: remember Say the number, then the limits
+A strong answer gives a figure and what it does *not* show: "We met the target in a planned test. A real event would also include confusion, which we didn't simulate."
+:::
+
+```flashcards
+Who sets RTO and RPO? | The business, after seeing what each target costs.
+Was 17 hours the recovery time? | No, it was the length of the test. The recovery-time target was met within it.
+Why does a parallel test miss hidden dependencies? | The old site is still running and answers in the background.
+First thing to cut when recovery is too expensive? | The scope: agree on a minimum service. Do not cut testing.
+What compares production with recovery every week? | A report of machines that exist but are not protected.
+Four checks before choosing cloud recovery? | Time to copy back, network and sign-in design, licences, and guaranteed capacity.
+```
 
 ## References
 
 - ISO 22301:2019: [iso.org](https://www.iso.org/standard/75106.html)
 - NIST SP 800-34 Rev. 1: [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final)
 - NIST SP 800-84: [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/800/84/final)
+- Microsoft, *Azure-to-Azure disaster recovery: common questions*: [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-common-questions)
