@@ -1,88 +1,130 @@
 ---
 title: Networking: from Cisco CCNA to Cisco ACI
 group: infra
-summary: The network layer from my first job to the SAP data center: routing and switching basics, spine-leaf fabrics, and Cisco ACI's policy model.
+summary: From CCNA fundamentals to a policy-driven data center fabric. How a packet travels, why spine-leaf replaced the old tree, how ACI contracts work, and what to check when two servers cannot talk.
 order: 12
 tags: cisco, ccna, aci, spine leaf, vxlan, apic, epg, contracts, sdn, vlan, ospf, bgp
 links: era-dimension-data, education-its, project-erp-migration, project-bcp-chargeback, kubernetes, certifications
 ---
 
-Networking is where I started ([[era-dimension-data|Cisco support at Dimension Data]], **CCNA Routing & Switching, 2013**) and it came back at scale when the SAP ERP data center was built on **Cisco ACI** ([[project-erp-migration]]).
-
-## The fundamentals (CCNA level)
-
-| Layer | Concepts |
-|---|---|
-| L2 switching | MAC learning, VLANs, 802.1Q trunks, Spanning Tree (STP) to prevent loops |
-| L3 routing | Static routes, OSPF (link-state, inside an organisation), BGP (between networks/ASes), default gateways, HSRP/VRRP |
-| Services | DHCP, DNS, NAT, ACLs |
-| Troubleshooting | Bottom-up through the OSI model: cable → interface errors → VLAN → IP/route → ACL → application |
-
-## Why data centers moved to spine-leaf
-
-```mermaid
-flowchart TB
-  subgraph Spine
-    S1[Spine 1] 
-    S2[Spine 2]
-  end
-  subgraph Leaf
-    L1[Leaf 1] 
-    L2[Leaf 2] 
-    L3[Leaf 3] 
-    L4[Border leaf]
-  end
-  S1 --- L1 & L2 & L3 & L4
-  S2 --- L1 & L2 & L3 & L4
-  L1 --- SRV1[Servers]
-  L2 --- SRV2[Servers]
-  L3 --- SRV3[Storage]
-  L4 --- WAN[Core / WAN / firewalls]
-```
-
-Every leaf connects to every spine, so **any server is two hops from any other**, bandwidth scales by adding spines, and there is no Spanning Tree blocking links (ECMP routing with a **VXLAN** overlay instead).
-
-## Cisco ACI: networking as policy
-
-ACI (Application Centric Infrastructure) is Cisco's SDN for spine-leaf fabrics, controlled by an **APIC** cluster.
-
-| ACI object | Plain meaning |
-|---|---|
-| **Tenant** | Administrative/isolation container |
-| **VRF** | A routing table (L3 isolation) |
-| **Bridge domain** | An L2 flood domain with subnets |
-| **EPG** (endpoint group) | A group of endpoints with the same policy, e.g. "SAP app servers" |
-| **Contract** | Which EPGs may talk, on which ports. **Default deny between EPGs** |
-| **APIC** | The controller cluster that pushes policy to all switches |
-
-```mermaid
-flowchart LR
-  WEB[EPG: SAP Web Dispatcher] -- contract: HTTPS --> APP[EPG: SAP App servers]
-  APP -- contract: Oracle listener 1521 --> DB[EPG: Oracle DB]
-  APP -. no contract = blocked .-x BK[EPG: Backup network]
-```
-
-That model fits SAP well: tiers become EPGs and allowed flows become contracts, giving **micro-segmentation** by design.
-
-::: remember ACI in one breath
-**Tenant → VRF → Bridge domain → EPG, and contracts between EPGs. No contract, no traffic.**
-:::
+Networking is where my career began, with Cisco support at Dimension Data and the **CCNA Routing & Switching** certificate in 2013 ([[era-dimension-data]]). It returned later as one layer of a larger design: the ERP data center migration used **Cisco ACI** alongside Oracle, Solaris, NetApp and Veritas ([[project-erp-migration]]).
 
 ::: gap Interview the copy of me
 - Did we use ACI for both DC and DR sites, with Multi-Site or Multi-Pod?
 - How was the cutover of the network handled during the ERP migration (IP re-addressing or stretched subnets)?
 :::
 
+## One packet, start to finish
+
+An application server at 10.20.10.5 opens a connection to a database at 10.20.30.8.
+
+1. **Same network?** With a /24 mask, 10.20.10.x and 10.20.30.x differ, so the server sends the packet to its default gateway.
+2. **Who is the gateway?** ARP turns the gateway's IP address into a MAC address.
+3. **Switching.** The switch looks up that MAC address and forwards within the VLAN.
+4. **Routing.** The router picks the *most specific* matching route, replaces the MAC addresses and forwards the packet. The IP addresses stay the same.
+5. **Filtering.** An access list or firewall allows or drops it.
+6. **The way back.** The reply repeats all of this in the other direction, and a missing return route is a common fault.
+
+| Protocol | Job | Fact worth keeping |
+|---|---|---|
+| Spanning Tree | Prevents loops between switches | Does so by blocking links you paid for |
+| OSPF | Finds paths inside an organisation | Each router knows the whole map of its area |
+| BGP | Exchanges routes between organisations, and inside large fabrics | Chooses by policy, not by speed |
+| HSRP or VRRP | Two routers share one gateway address | Protects the first hop |
+
+## Why the tree became a fabric
+
+The older design was a tree with access, distribution and core layers. It suited traffic entering and leaving the building. Virtual machines and layered applications talk mostly to **each other**, and in a tree that traffic climbs up and down while Spanning Tree keeps half of the links idle.
+
+```mermaid
+flowchart TB
+  S1[Spine 1] --- L1[Leaf 1]
+  S1 --- L2[Leaf 2]
+  S1 --- L3[Border leaf]
+  S2[Spine 2] --- L1
+  S2 --- L2
+  S2 --- L3
+  L1 --- A[Servers]
+  L2 --- B[Servers and storage]
+  L3 --- C[WAN and firewalls]
+```
+
+Every leaf connects to every spine. Servers on different leaves are always one spine apart, and all links carry traffic at once. More bandwidth means adding a spine; more ports means adding a leaf.
+
+**Check the oversubscription.** A leaf with 48 ports of 25 Gbit/s can receive 1,200 Gbit/s from servers. Six uplinks of 100 Gbit/s carry 600. The ratio is **2:1**, which is comfortable for general servers. If one of two spines fails, half of the uplinks go with it and the ratio becomes 4:1. Backup and storage traffic notice that first.
+
+**VXLAN** carries the old layer 2 networks across this routed fabric by wrapping frames in UDP. Its 24-bit identifier allows about 16 million segments, compared with 4,094 usable VLANs. The wrapping adds about 50 bytes, so links inside the fabric need a larger MTU.
+
+## ACI: describe who may talk, not which port
+
+In a traditional network, "the application may reach the database" becomes VLANs and access-list lines on many devices. ACI stores the intention once in a controller cluster, the **APIC**, which programs every switch.
+
+| Object | Meaning |
+|---|---|
+| **Tenant** | Administrative container, for example "SAP" |
+| **VRF** | A separate routing table |
+| **Bridge domain** | A layer 2 domain, usually with a subnet and gateway |
+| **Endpoint group (EPG)** | Servers that share a policy |
+| **Contract** | Which EPG may use which service of another EPG |
+
+```mermaid
+flowchart LR
+  W[EPG: web dispatcher] -- contract HTTPS --> A[EPG: SAP application]
+  A -- contract TCP 1521 --> D[EPG: Oracle database]
+  W -. no contract, dropped .-> D
+```
+
+Between two EPGs, traffic is **denied until a contract allows it**. One side *provides* the contract and the other *consumes* it. Inside the same EPG, traffic is allowed by default, which surprises people who expect complete isolation. Intra-EPG isolation or an intra-EPG contract closes that gap.
+
+::: remember Tenant, VRF, Bridge domain, EPG, Contract
+**"The Very Big Elephant Crosses."** From the largest container down to the permission.
+:::
+
+If the controller fails, the fabric keeps forwarding traffic, because the switches already hold the policy. You lose the ability to change things, not the network.
+
+### Two data centers
+
+| | Multi-Pod | Multi-Site |
+|---|---|---|
+| Controllers | One APIC cluster for all pods | One per site, with an orchestrator above |
+| Round-trip limit | 50 ms between pods | Much looser between sites |
+| A bad change can reach | Every pod | One site, if you roll out in stages |
+| Suits | Two nearby halls acting as one | Independent sites, disaster recovery |
+
+For disaster recovery the separate change domain is the important row. A mistake in one shared configuration takes down both sites at once, which is exactly what the second site was meant to prevent.
+
+## Moving existing servers into ACI
+
+A common first step is **network-centric**: one VLAN becomes one bridge domain and one EPG, with open contracts. Nothing changes for the servers. Afterwards the team observes real flows and tightens towards an **application-centric** design. Teams that try to write perfect contracts on migration night usually discover undocumented flows in production.
+
+## When two servers cannot talk
+
+| Step | Question |
+|---|---|
+| 1 | Is the link up, with no rising error counters? |
+| 2 | Has the switch or fabric learned the endpoint, in the right VLAN or EPG? |
+| 3 | Can each server reach its own gateway? |
+| 4 | Is there a route in both directions? |
+| 5 | Is there a contract with the right port and the right provider side? |
+| 6 | Is the application listening, and is the host firewall open? |
+
+One quick test separates two worlds. *Connection refused* means that the packet arrived and nothing was listening, or something actively rejected it. A *timeout* means that something dropped it silently, or there was no path back.
+
 ```flashcards
-Why spine-leaf? | Predictable 2-hop latency, scale-out bandwidth, no STP-blocked links (ECMP).
-ACI controller? | APIC (Application Policy Infrastructure Controller).
-What is an EPG? | Endpoint group: endpoints sharing the same policy.
-Traffic between EPGs without a contract? | Denied by default.
-OSPF vs BGP? | OSPF: link-state IGP inside one organisation. BGP: path-vector protocol between autonomous systems.
+What changes at each router hop: IP or MAC addresses? | The MAC addresses. The IP addresses stay the same unless NAT is used.
+Which route wins when several match? | The most specific one, with the longest prefix.
+Leaf with 48 × 25G down and 6 × 100G up: oversubscription? | 1,200 to 600, so 2:1.
+Why VXLAN? | About 16 million segments instead of 4,094 VLANs, carried over a routed fabric.
+Traffic between two EPGs with no contract? | Dropped. Inside one EPG it is allowed by default.
+What happens when the APIC cluster fails? | Traffic keeps flowing; configuration changes stop.
+Multi-Pod or Multi-Site for DR? | Multi-Site, because each site is a separate change domain.
+Refused or timeout? | Refused: the packet arrived and was rejected. Timeout: dropped, or no return path.
 ```
 
 ## References
 
-- Cisco ACI Fundamentals: [cisco.com](https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/all/aci-fundamentals.html)
-- Al-Al-Fares, M., Loukissas, A., Vahdat, A. (2008). *A Scalable, Commodity Data Center Network Architecture.* SIGCOMM '08. [doi:10.1145/1402958.1402967](https://doi.org/10.1145/1402958.1402967)
-- RFC 7348, *Virtual eXtensible Local Area Network (VXLAN)*: [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc7348)
+- Cisco, *ACI Contract Guide*: [cisco.com](https://www.cisco.com/c/en/us/solutions/collateral/data-center-virtualization/application-centric-infrastructure/white-paper-c11-743951.html)
+- Cisco, *ACI Multi-Site Architecture*: [cisco.com](https://www.cisco.com/c/en/us/solutions/collateral/data-center-virtualization/application-centric-infrastructure/white-paper-c11-739609.html)
+- Cisco, *ACI Design Guide*: [cisco.com](https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-application-centric-infrastructure-design-guide.html)
+- Al-Fares, M., Loukissas, A., Vahdat, A. (2008). *A Scalable, Commodity Data Center Network Architecture.* SIGCOMM. [doi:10.1145/1402958.1402967](https://doi.org/10.1145/1402958.1402967)
+- RFC 7348, *Virtual eXtensible Local Area Network*: [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc7348)
