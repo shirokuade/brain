@@ -3032,8 +3032,64 @@
     "devops",
     "dora"
    ],
-   "words": 908,
-   "text": " Site reliability engineering began at Google when software engineers were asked to run operations. I came from the other direction from operations towards software. The two roads meet, and most of what differs at first is vocabulary. A translation table In the data centre In SRE and platform teams Really the same? 99.9% availability target era infra engineer Service level objective SLO Nearly; the SLO has consequences for us Monthly SLA report Service level indicator, live The live one changes decisions Major incident bridge Incident commander and roles Yes Problem management Blameless postmortem Yes, if it really is blameless Change board Automated tests and gradual release Same aim, opposite method Self service portal vrealize automation Internal developer platform Yes Full interruption test project bcp chargeback Game day, chaos experiment Yes; smaller and more often Standard operating procedure Runbook, then automation The second step is the point An error budget ends an old argument Developers want to release. Operations want peace. Both are right, so the discussion never ends. An error budget turns it into arithmetic. While budget remains, teams release. When it is spent, the next work is reliability, and nobody has to win an argument for that. The rule only works if it was agreed before the bad week and if a manager supports it during that week. It also shows something surprising a team that never uses its budget is probably too careful . It could have released more, or promised more. Toil, with a stopwatch Google defines toil as work that is manual, repetitive, automatable, reactive, without lasting value, and growing with the size of the service. It advises keeping it under half of an engineer's time SRE book, ch. 5 https //sre.google/sre book/eliminating toil/ . My self service portal cut provisioning time by 87% project itsm private cloud . I called it private cloud. Today it would be described as removing toil. Note the maintenance line automation that nobody maintains becomes the next outage. A postmortem that helps Compare two sentences about the same event The administrator entered the wrong command and stopped the database. The production and test consoles look identical, and the stop command asks for no confirmation. The first ends with a warning to a colleague. The second ends with a coloured prompt and a confirmation, and no one makes the mistake again. Blameless doesn't mean that nobody is responsible. It means assuming that a capable person did something reasonable with what they saw, and asking what they saw. A useful one fits on two pages impact in user terms, timeline, what made it possible, what limited the damage, and three actions with owners . Twenty actions means none. Measuring delivery DORA The research programme DORA now lists five measures, in two groups dora.dev https //dora.dev/guides/dora metrics/ Throughput Instability Change lead time Change fail rate Deployment frequency Deployment rework rate Failed deployment recovery time Many texts still teach four. The central finding is stable speed and stability aren't opposites, and good teams tend to have both, because small changes are easier to check and to undo. Where the worlds really differ Replace, don't repair. I learned to nurse a server back to health. In a cluster you delete it and look for the cause in the logs. The definition is the system. If a change isn't in Git, it didn't happen, or worse, it did terraform iac . Failure is normal. A design assumes that some part is always broken, rather than trying to prevent every fault. And one thing the older world does better physical limits . Power, cooling, delivery times and licences are invisible in a cloud console until the day they aren't. This knowledge is returning with GPUs gpu infrastructure . remember Measure, budget, automate, learn Measure what users feel. Budget the failures. Automate what repeats. Learn without blame. References Beyer, B. et al. 2016 . Site Reliability Engineer"
+   "words": 930,
+   "text": " This page is the overview. Two deep dives follow sre failing safely releasing and failing safely and sre in a traditional company SRE in a traditional company, with interview questions . Site reliability engineering began at Google when software engineers were asked to run operations. I came from the other direction from operations towards software. The two roads meet, and most of what differs at first is vocabulary. A translation table In the data centre In SRE and platform teams Really the same? 99.9% availability target era infra engineer Service level objective SLO Nearly; the SLO has consequences for us Monthly SLA report Service level indicator, live The live one changes decisions Major incident bridge Incident commander and roles Yes Problem management Blameless postmortem Yes, if it really is blameless Change board Automated tests and gradual release Same aim, opposite method Self service portal vrealize automation Internal developer platform Yes Full interruption test project bcp chargeback Game day, chaos experiment Yes; smaller and more often Standard operating procedure Runbook, then automation The second step is the point An error budget ends an old argument Developers want to release. Operations want peace. Both are right, so the discussion never ends. An error budget turns it into arithmetic. While budget remains, teams release. When it is spent, the next work is reliability, and nobody has to win an argument for that. The rule only works if it was agreed before the bad week and if a manager supports it during that week. It also shows something surprising a team that never uses its budget is probably too careful . It could have released more, or promised more. Toil, with a stopwatch Google defines toil as work that is manual, repetitive, automatable, reactive, without lasting value, and growing with the size of the service. It advises keeping it under half of an engineer's time SRE book, ch. 5 https //sre.google/sre book/eliminating toil/ . My self service portal cut provisioning time by 87% project itsm private cloud . I called it private cloud. Today it would be described as removing toil. Note the maintenance line automation that nobody maintains becomes the next outage. A postmortem that helps Compare two sentences about the same event The administrator entered the wrong command and stopped the database. The production and test consoles look identical, and the stop command asks for no confirmation. The first ends with a warning to a colleague. The second ends with a coloured prompt and a confirmation, and no one makes the mistake again. Blameless doesn't mean that nobody is responsible. It means assuming that a capable person did something reasonable with what they saw, and asking what they saw. A useful one fits on two pages impact in user terms, timeline, what made it possible, what limited the damage, and three actions with owners . Twenty actions means none. Measuring delivery DORA The research programme DORA now lists five measures, in two groups dora.dev https //dora.dev/guides/dora metrics/ Throughput Instability Change lead time Change fail rate Deployment frequency Deployment rework rate Failed deployment recovery time Many texts still teach four. The central finding is stable speed and stability aren't opposites, and good teams tend to have both, because small changes are easier to check and to undo. Where the worlds really differ Replace, don't repair. I learned to nurse a server back to health. In a cluster you delete it and look for the cause in the logs. The definition is the system. If a change isn't in Git, it didn't happen, or worse, it did terraform iac . Failure is normal. A design assumes that some part is always broken, rather than trying to prevent every fault. And one thing the older world does better physical limits . Power, cooling, delivery times and licences are invisible in a cloud console until the day they aren't. This knowledge is returning with GPUs gpu infrastructure . remem"
+  },
+  {
+   "slug": "sre-failing-safely",
+   "title": "SRE deep dive 1: releasing and failing safely",
+   "group": "practice",
+   "summary": "The mechanics behind the vocabulary. What an error budget policy says, how a canary turns a disaster into a footnote, why three polite retries become 64 requests, how one slow database empties a whole web server, and who does what in an incident.",
+   "years": "",
+   "order": 10.1,
+   "tags": [
+    "sre",
+    "error budget policy",
+    "canary",
+    "shadow mode",
+    "progressive delivery",
+    "retry",
+    "exponential backoff",
+    "jitter",
+    "timeout",
+    "deadline",
+    "circuit breaker",
+    "load shedding",
+    "graceful degradation",
+    "cascading failure",
+    "dependencies",
+    "incident commander",
+    "littles law"
+   ],
+   "words": 1840,
+   "text": " Part 1 of the sre bridge SRE chapter . Next sre in a traditional company SRE in a traditional company, with interview questions . The sre bridge overview translates the words. This page shows the machinery, with numbers you can check yourself. The method comes from Google's two public books. The services and figures are invented. 1. A budget needs a policy The objective is 99.9% over 30 days. The budget is therefore 43 minutes. And then? Without an answer that was written before , the first bad week becomes a discussion about whose release was more important. Google publishes an example policy https //sre.google/workbook/error budget policy/ . It's surprisingly short When the budget of the last four weeks is spent, all releases stop , except for the most urgent faults and security fixes, until the service is back within its objective. One incident that costs more than 20% of the budget needs a postmortem, with at least one action of the highest priority. If people disagree about the calculation, a named person decides. In the example it's the technical director. There are exceptions, for example when another team's fault spent the budget and that team has already stopped its releases. For our 43 minutes, 20% is 8.6 minutes . So a ten minute outage gets a proper investigation, and a two minute one doesn't. It's a relief you no longer need to feel whether something was \"serious\". The hardest line is the signature. A policy that no director has signed is a wish. 2. Canary let 5% find the mistake Most outages of a healthy system arrive with a change. A canary is a change for a small part of the traffic and for a limited time, followed by a decision. Take a service with 10 million requests a month, so about 13,900 an hour. The budget is 10,000 failures. A bad release makes 20% of the requests fail, and it takes one hour to notice and go back Release to Failures in one hour Share of the month's budget Everybody 13,900 × 20% = 2,780 28% 5% canary 13,900 × 5% × 20% = 139 1.4% It's the same mistake, and the same hour. Only the audience is smaller. Three rules make it honest workbook https //sre.google/workbook/canarying releases/ 1. Compare the canary with the old version at the same time. Not with yesterday. Yesterday was a Sunday. 2. Few measures, close to the user. Errors and waiting time. A processor at 60% tells you nothing. 3. One canary at a time , or you won't know which one was ill. And one limit that is seldom mentioned a canary needs traffic . In our example, 5% is 694 requests an hour. If normally 0.1% fail, you expect about one failure, and a rise to 1% shows seven. That's visible. An internal system with 200 requests an hour gives the canary ten. Nobody can learn anything from ten. There you need more time, or a friendly department that goes first, or the third way evidence Shadow mode a canary that can't hurt The new version gets the real requests, and its answers are only written down and compared. My own VERA experiments ran like this the recommender watched live jobs, and its limits were recorded and not applied vera methods results . It's safe, and it has a price. You learn what the system would have decided, and not what would have happened afterwards. 3. How politeness brings a system down A database is briefly overloaded. Every layer above tries again, three times, because that is good manners This is an example from the SRE book https //sre.google/sre book/addressing cascading failures/ . The database was a little too full. Now it gets up to 64 times as much. When the original cause is long gone, the retries keep it on the floor. It's called a cascading failure the cure has become the disease. Better manners Rule Why Wait longer each time 1 s, 2 s, 4 s Gives the other side air Add chance to the waiting time jitter Otherwise 10,000 clients come back in the same second Limit the attempts, and retry in one layer only 4 instead of 64 A budget retries may be at most, say, 10% of all requests Then retries add at most "
+  },
+  {
+   "slug": "sre-in-a-traditional-company",
+   "title": "SRE deep dive 2: in a traditional company, with interview questions",
+   "group": "practice",
+   "summary": "ERP, night batches and a vendor who releases twice a year. What an objective looks like when there are only 22 events a month, a first quarter that costs almost nothing, a practice day for failure, what not to copy from Google, and seven interview questions.",
+   "years": "",
+   "order": 10.2,
+   "tags": [
+    "sre",
+    "erp",
+    "batch",
+    "slo",
+    "toil",
+    "game day",
+    "production readiness review",
+    "change freeze",
+    "operating model",
+    "legacy",
+    "on-call",
+    "interview questions",
+    "troubleshooting",
+    "system design",
+    "leadership"
+   ],
+   "words": 1783,
+   "text": " Part 2 of the sre bridge SRE chapter . Previous sre failing safely releasing and failing safely . The books describe a company that writes its own software and can release it a hundred times a day. Most companies buy theirs. The database has a support contract, the ERP system is changed twice a year, and the night batch decides if the morning is a good one. My own background is that kind of company. I haven't worked under the title \"SRE\", so this page is typical practice, and a proposal for how I'd carry the ideas over. 1. An objective for a system with few events \"99.9% of requests\" is meaningless for a job that runs once a night. Count nights The financial batch has finished by 06 00. There are about 22 working nights in a month. One miss gives 21 ÷ 22 = 95.5%. So in one month you can only be perfect or at 95%, and the number jumps. Take a longer window This sentence can be used in a meeting \"We've had two late nights and can afford none before the closing of the year. I'd like to move the upgrade to January.\" It isn't fear any more. It's bookkeeping. More objectives that suit a bought system Service Objective in the user's words ERP screens 95% of the ten most used transactions answer within 2 seconds Interfaces No message is older than 15 minutes Backup Every critical database was restored successfully in the last 90 days Standby database Never more than 5 minutes behind Service desk A new colleague can work on the first morning And because failures are rare, watch the near misses too. Batch finished at 05 50? Nobody noticed, and it's the most valuable event of the month. A trend from 04 10 to 05 50 is an outage with a date. 2. The first quarter costs almost nothing Don't begin with a new team, a new title or a new tool. Month 1 look. Choose one service that matters and whose owner is willing. Agree on two objectives, and measure them, even in a spreadsheet. Everybody in the team notes for two weeks what they were interrupted by. Month 2 remove. Sort the notes. Take the most frequent one away for good automation self service . Delete the alerts that nobody acts on alerting on call . Month 3 learn. Hold one good postmortem, in public, about something that you did wrong yourself. It does more for the culture than any presentation. Then show the numbers to management, and ask for one thing only a protected fifth of the team's time for improvement. If it has worked, the second service comes by itself. If it hasn't, you've lost a quarter and no reputation. 3. The question list before go live Google calls it a production readiness review . In the ITIL world it's the acceptance into operations. Ten questions are enough 1. What does the user notice first when it fails? 2. Which objective, and who agreed to it? 3. What does it depend on, and what happens without each of them? 4. When was the last restore, and how long did it take? 5. How do we go back after a bad change? 6. What happens at double load? 7. Which alerts wake somebody, and what should that person do? 8. Who may do what? Who can get in when the login service is down? 9. When do certificates, licences and support end? 10. What will annoy us most in a year? The list is discussed at the beginning of a project. At the end it's only an examination, and everybody cheats a little in examinations. 4. A practice day for failure A full disaster recovery test once a year is an event dr test playbook . A game day is its small sister two hours, one fault, the real team. Step Example Guess \"If the first application server dies, users notice nothing for longer than 30 seconds\" Limit Test environment, Tuesday at 10 00, with a stop word Do Switch it off, and tell only the referee when Observe Who noticed first, the monitoring or a person? Compare It took four minutes. The login sessions weren't shared Repair One action, one name, and repeat it in a month The result \"everything worked\" is rare and pleasant. The result \"nobody could find the password\" is worth the whole day. Begin in th"
   },
   {
    "slug": "srm-deep-dive",
@@ -3967,6 +4023,14 @@
   },
   {
    "source": "alerting-on-call",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "alerting-on-call",
    "target": "stakeholder-management"
   },
   {
@@ -3992,6 +4056,10 @@
   {
    "source": "automation-self-service",
    "target": "sre-bridge"
+  },
+  {
+   "source": "automation-self-service",
+   "target": "sre-in-a-traditional-company"
   },
   {
    "source": "automation-self-service",
@@ -4556,6 +4624,10 @@
   {
    "source": "capacity-planning",
    "target": "splunk-observability"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "sre-failing-safely"
   },
   {
    "source": "capacity-planning",
@@ -5167,6 +5239,10 @@
   },
   {
    "source": "dr-test-playbook",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "dr-test-playbook",
    "target": "srm-deep-dive"
   },
   {
@@ -5647,6 +5723,14 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "terraform-in-practice"
   },
   {
@@ -5812,6 +5896,10 @@
   {
    "source": "kubernetes-operations",
    "target": "sre-bridge"
+  },
+  {
+   "source": "kubernetes-operations",
+   "target": "sre-failing-safely"
   },
   {
    "source": "kubernetes-operations",
@@ -6308,6 +6396,10 @@
   {
    "source": "observability-opentelemetry",
    "target": "sre-bridge"
+  },
+  {
+   "source": "observability-opentelemetry",
+   "target": "sre-failing-safely"
   },
   {
    "source": "ontap-internals",
@@ -6947,6 +7039,10 @@
   },
   {
    "source": "rac-internals",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "rac-internals",
    "target": "storage-fundamentals"
   },
   {
@@ -7114,6 +7210,10 @@
    "target": "sparc-to-x86-migration"
   },
   {
+   "source": "sap-infrastructure",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
    "source": "service-owner-decisions",
    "target": "service-owner-year"
   },
@@ -7151,6 +7251,10 @@
   },
   {
    "source": "service-ownership-lifecycle",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "service-ownership-lifecycle",
    "target": "stakeholder-management"
   },
   {
@@ -7160,6 +7264,14 @@
   {
    "source": "sla-slo-kpi",
    "target": "sre-bridge"
+  },
+  {
+   "source": "sla-slo-kpi",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "sla-slo-kpi",
+   "target": "sre-in-a-traditional-company"
   },
   {
    "source": "sla-slo-kpi",
@@ -7263,6 +7375,14 @@
   },
   {
    "source": "sre-bridge",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "sre-bridge",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "sre-bridge",
    "target": "terraform-iac"
   },
   {
@@ -7272,6 +7392,18 @@
   {
    "source": "sre-bridge",
    "target": "vrealize-automation"
+  },
+  {
+   "source": "sre-failing-safely",
+   "target": "sre-in-a-traditional-company"
+  },
+  {
+   "source": "sre-failing-safely",
+   "target": "vera-methods-results"
+  },
+  {
+   "source": "sre-in-a-traditional-company",
+   "target": "stakeholder-management"
   },
   {
    "source": "srm-deep-dive",

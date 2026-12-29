@@ -91,6 +91,6 @@ TensorFlow Lite's new name? | LiteRT.
 ## References
 
 - Google, *Post-training quantization* (LiteRT): [developers.google.com](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization)
-- European Data Protection Board, *Guidelines 3/2019 on processing of personal data through video devices*: [edpb.europa.eu](https://www.edpb.europa.eu/sites/default/files/files/file1/edpb_guidelines_201903_video_devices_en.pdf)
+- European Data Protection Board, *Guidelines 3/2019 on processing of personal data through video devices*: [edpb.europa.eu](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-32019-processing-personal-data-through-video_en)
 - Howard, A. et al. (2017). *MobileNets.* [arXiv:1704.04861](https://arxiv.org/abs/1704.04861)
 - Axelsson, S. (2000). *The Base-Rate Fallacy and the Difficulty of Intrusion Detection.* ACM TISSEC 3(3): [doi.org/10.1145/357830.357849](https://doi.org/10.1145/357830.357849)

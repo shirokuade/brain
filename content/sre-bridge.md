@@ -4,8 +4,10 @@ group: practice
 summary: The same work under a new name: how data-centre operations map to SRE and platform engineering, how an error budget settles an argument, how to measure toil, a postmortem that helps, and where the two worlds really differ.
 order: 10
 tags: sre, site reliability engineering, platform engineering, slo, sli, error budget, toil, postmortem, devops, dora
-links: era-infra-engineer, project-itsm-private-cloud, vrealize-automation, itil4-service-management, kubernetes, splunk-observability
+links: sre-failing-safely, sre-in-a-traditional-company, era-infra-engineer, project-itsm-private-cloud, vrealize-automation, itil4-service-management, kubernetes, splunk-observability
 ---
+
+*This page is the overview. Two deep dives follow: [[sre-failing-safely|releasing and failing safely]] and [[sre-in-a-traditional-company|SRE in a traditional company, with interview questions]].*
 
 Site reliability engineering began at Google when software engineers were asked to run operations. I came from the other direction: from operations towards software. The two roads meet, and most of what differs at first is vocabulary.
 
