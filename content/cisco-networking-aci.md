@@ -4,8 +4,10 @@ group: infra
 summary: From CCNA fundamentals to a policy-driven data center fabric. How a packet travels, why spine-leaf replaced the old tree, how ACI contracts work, and what to check when two servers cannot talk.
 order: 12
 tags: cisco, ccna, aci, spine leaf, vxlan, apic, epg, contracts, sdn, vlan, ospf, bgp
-links: era-dimension-data, education-its, project-erp-migration, project-bcp-chargeback, kubernetes, certifications
+links: aci-in-practice, era-dimension-data, education-its, project-erp-migration, project-bcp-chargeback, kubernetes, certifications
 ---
+
+*This page is the overview. A deep dive follows: [[aci-in-practice|living with an ACI fabric]].*
 
 Networking is where my career began, with Cisco support at Dimension Data and the **CCNA Routing & Switching** certificate in 2013 ([[era-dimension-data]]). It returned later as one layer of a larger design: the ERP data center migration used **Cisco ACI** alongside Oracle, Solaris, NetApp and Veritas ([[project-erp-migration]]).
 

@@ -4,8 +4,10 @@ group: practice
 summary: Turning a pile of infrastructure cost into a price people accept. A complete worked rate card, the choice of utilisation that decides whether you recover your cost, showback before chargeback, how prices change behaviour, and the same discipline in the cloud.
 order: 8
 tags: chargeback, showback, finops, unit cost, rate card, tco, depreciation, cost allocation, tagging, utilisation, private cloud pricing, cloud cost, unit economics
-links: project-bcp-chargeback, service-ownership-lifecycle, vrealize-automation, capacity-planning, oracle-licensing, azure-architecture, stakeholder-management, llm-gateway-observability
+links: infrastructure-business-case, project-bcp-chargeback, service-ownership-lifecycle, vrealize-automation, capacity-planning, oracle-licensing, azure-architecture, stakeholder-management, llm-gateway-observability
 ---
+
+*This page is the overview. A deep dive follows: [[infrastructure-business-case|the business case, own room or cloud]].*
 
 As infrastructure and cloud architect I **built the pricing and chargeback model with finance** for a VMware private cloud, which presented IT as a service provider to the group's subsidiaries ([[project-bcp-chargeback]]). The numbers below are invented to show the method.
 

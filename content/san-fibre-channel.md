@@ -4,8 +4,10 @@ group: infra
 summary: How servers reach shared block storage and why one badly behaved device can slow down everyone. Fabrics, zoning, multipathing, fan-in, distance and troubleshooting.
 order: 15
 tags: san, fibre channel, fc, brocade, cisco mds, zoning, lun masking, multipath, wwn, iscsi, nvme-of, hba
-links: storage-fundamentals, netapp-ontap, hpe-blade-fujitsu, oracle-database-rac, vmware-vsphere, cisco-networking-aci, oracle-supercluster
+links: san-troubleshooting, storage-fundamentals, netapp-ontap, hpe-blade-fujitsu, oracle-database-rac, vmware-vsphere, cisco-networking-aci, oracle-supercluster
 ---
+
+*This page is the overview. A deep dive follows: [[san-troubleshooting|finding the fault in a storage network]].*
 
 A database assumes that its disk is always there. A storage area network keeps that promise while the disk is in another cabinet, or another building, and is shared by a hundred servers. When a SAN works, nobody mentions it. When it fails, every system fails at once.
 

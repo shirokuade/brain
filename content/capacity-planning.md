@@ -4,8 +4,10 @@ group: practice
 summary: How much is enough, and when must we decide? A full worked forecast with lead times, the queueing curve behind every headroom rule, what averages hide, reclaiming before buying, and the same method for GPUs.
 order: 7
 tags: capacity planning, forecasting, headroom, utilisation, lead time, performance, littles law, queueing, gpu capacity
-links: project-nonerp-platform, project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, kubernetes, llm-serving-vllm, chargeback-finops, vera-paper
+links: capacity-forecast-practice, project-nonerp-platform, project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, kubernetes, llm-serving-vllm, chargeback-finops, vera-paper
 ---
+
+*This page is the overview. A deep dive plays one case through: [[capacity-forecast-practice|a forecast that admits what it doesn't know]].*
 
 Between 2017 and 2023 my work included **managing production capacity, capacity planning and forecasting** for two data centres. Capacity planning is less about predicting the future than about **knowing the last day on which you can still change it**.
 

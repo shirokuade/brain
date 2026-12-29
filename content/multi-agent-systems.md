@@ -4,8 +4,10 @@ group: research
 summary: Agents before language models: beliefs, desires and intentions, Q-learning by hand, how agents share work, and what forty years of the field tell us about the LLM agents of today.
 order: 5
 tags: multi-agent systems, bdi, gama platform, agent-based modelling, q-learning, distributed ai, llm agents
-links: era-kth, reinforcement-learning-ppo, rag-and-agents, ai-platform-architecture
+links: llm-agent-teams, agent-operations-security, era-kth, reinforcement-learning-ppo, rag-and-agents, ai-platform-architecture
 ---
+
+*This page is the overview. Two deep dives follow: [[llm-agent-teams|when a team of agents is better than one]] and [[agent-operations-security|running agents that are allowed to do things]].*
 
 At KTH I built **simulations on the GAMA platform** where agents decided for themselves, with **belief-desire-intention (BDI)** models and **Q-learning**, and social behaviour appeared from many small decisions ([[era-kth]]). Since then, "agent" has become one of the most used words in software.
 
