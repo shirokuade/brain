@@ -4,8 +4,10 @@ group: cloud
 summary: Which AI rules apply in Europe and when, how to classify a use case, and how each obligation becomes a control on the platform. Dates follow the July 2026 amendment of the AI Act.
 order: 8
 tags: ai governance, eu ai act, nist ai rmf, iso 42001, responsible ai, risk, owasp llm top 10, data protection, gdpr
-links: ai-platform-architecture, rag-and-agents, era-ai-platform, itil4-service-management, enterprise-architecture
+links: ai-intake-governance, ai-pilot-to-daily-work, ai-platform-architecture, rag-and-agents, era-ai-platform, itil4-service-management, enterprise-architecture
 ---
+
+*This page is the overview. Two deep dives follow: [[ai-intake-governance|from an idea to a yes or no in ten days]] and [[ai-pilot-to-daily-work|from a pilot to daily work]].*
 
 AI governance answers four questions about every AI system a company runs. What is it for? Who could it harm? Who is responsible for it? What evidence shows that it behaves? The laws and standards on this page are different ways of forcing those questions to be answered before something goes wrong.
 

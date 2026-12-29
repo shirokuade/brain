@@ -4,8 +4,10 @@ group: practice
 summary: A method for moving a live estate: finding what nobody documented, grouping by dependency, choosing a method by data size and allowed outage, rehearsing with a stopwatch, and deciding to go back in time.
 order: 6
 tags: migration, data center migration, cutover, runbook, move groups, 7r, rehost, replatform, rollback, hypercare, cloud migration
-links: project-erp-migration, cross-tenant-migration, oracle-data-guard, bcp-dr-fundamentals, project-management-pmp, sap-infrastructure, vmware-srm
+links: dc-move-planning, dc-move-execution, project-erp-migration, cross-tenant-migration, oracle-data-guard, bcp-dr-fundamentals, project-management-pmp, sap-infrastructure, vmware-srm
 ---
+
+*This page is the overview. Two deep dives follow: [[dc-move-planning|the plan behind the plan]] and [[dc-move-execution|the weekend, and closing the old room]].*
 
 I managed the **$13.6M migration of ERP and non-ERP systems to a new data centre with minimal downtime** ([[project-erp-migration]]) and designed a [[cross-tenant-migration|cross-tenant Azure migration]]. This page is the general method, as typical practice with invented numbers.
 

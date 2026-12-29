@@ -80,8 +80,64 @@
     "data protection",
     "gdpr"
    ],
-   "words": 1204,
-   "text": " AI governance answers four questions about every AI system a company runs. What is it for? Who could it harm? Who is responsible for it? What evidence shows that it behaves? The laws and standards on this page are different ways of forcing those questions to be answered before something goes wrong. I have worked on the front end of this problem. For the enterprise AI platform I defined a use case classification framework and roadmap, and evaluated Azure AI, AWS Bedrock, Databricks and Dataiku era ai platform . The mapping to European law below is study and typical practice, not something I have been audited on. Three references, three different jobs Reference What it is What it gives you EU AI Act , Regulation EU 2024/1689 Law, applied directly in every member state Obligations that depend on risk and on your role NIST AI RMF 1.0 , with a generative AI profile NIST AI 600 1 Voluntary US framework A way of working Govern, Map, Measure, Manage ISO/IEC 42001 2023 Certifiable management system standard Policies, roles, audits and continual improvement, in the same shape as ISO 27001 They stack rather than compete. The Act says what must be true, NIST helps a team find and measure the risks, and ISO 42001 gives an auditor something to certify. An ISO 42001 certificate is not proof of compliance with the Act. remember \"Good Maps Make Measuring Manageable\" Govern who decides → Map context and risks → Measure test it → Manage act on the result . Govern surrounds the other three; it is not a first step that you finish. The dates, after the 2026 amendment The timetable that most articles quote is out of date. Regulation EU 2026/1744 , the \"digital omnibus\" on AI, was published on 24 July 2026, entered into force on 27 July 2026, and moved the high risk deadlines. The delay covers the high risk rules only. Transparency duties, such as telling people that they are talking to a machine, have applied since 2 August 2026. The literacy duty was softened organisations must take measures that support sufficient AI literacy among staff. Classifying a use case Risk belongs to the use , not to the model. The same language model can be minimal risk in one application and high risk in another. Four invented examples for an energy company show how the answers differ Use case Likely class Reason Chatbot that answers questions about HR policy Transparency It talks to people but decides nothing about them Tool that ranks job applicants High risk Recruitment is listed in Annex III AI used as a safety component in the operation of electricity supply High risk Critical infrastructure is listed in Annex III Assistant that suggests code to developers Minimal or transparency No listed area, and a person reviews the output Your role matters as much. A provider develops a system or puts its name on it, and carries most of the duties. A deployer uses one, and has lighter duties such as following the instructions, assigning human oversight and keeping logs. A company that substantially modifies a high risk system can become its provider. From obligation to platform control Written policy fails when following it depends on memory. A platform can make the right behaviour the default ai platform architecture . Need Control Evidence it leaves Know what exists Use case register; no API key without an entry Register linked to keys Restrict access Single sign on, roles, document permissions at retrieval rag deep dive Access logs Be transparent Notice in the interface, citations Screenshot in the file Trace a decision Gateway logs and traces with a retention period Trace for any answer Show quality Test set and release gate llmops evaluation Scores per version Keep a person in charge Approval step before any action with consequences Approver and time Protect personal data Minimisation, legal basis, impact assessment where needed The GDPR assessment Two of these pull against each other. Audit wants long logs, while GDPR wants personal data kept no longer than needed. Dec"
+   "words": 1231,
+   "text": " This page is the overview. Two deep dives follow ai intake governance from an idea to a yes or no in ten days and ai pilot to daily work from a pilot to daily work . AI governance answers four questions about every AI system a company runs. What is it for? Who could it harm? Who is responsible for it? What evidence shows that it behaves? The laws and standards on this page are different ways of forcing those questions to be answered before something goes wrong. I have worked on the front end of this problem. For the enterprise AI platform I defined a use case classification framework and roadmap, and evaluated Azure AI, AWS Bedrock, Databricks and Dataiku era ai platform . The mapping to European law below is study and typical practice, not something I have been audited on. Three references, three different jobs Reference What it is What it gives you EU AI Act , Regulation EU 2024/1689 Law, applied directly in every member state Obligations that depend on risk and on your role NIST AI RMF 1.0 , with a generative AI profile NIST AI 600 1 Voluntary US framework A way of working Govern, Map, Measure, Manage ISO/IEC 42001 2023 Certifiable management system standard Policies, roles, audits and continual improvement, in the same shape as ISO 27001 They stack rather than compete. The Act says what must be true, NIST helps a team find and measure the risks, and ISO 42001 gives an auditor something to certify. An ISO 42001 certificate is not proof of compliance with the Act. remember \"Good Maps Make Measuring Manageable\" Govern who decides → Map context and risks → Measure test it → Manage act on the result . Govern surrounds the other three; it is not a first step that you finish. The dates, after the 2026 amendment The timetable that most articles quote is out of date. Regulation EU 2026/1744 , the \"digital omnibus\" on AI, was published on 24 July 2026, entered into force on 27 July 2026, and moved the high risk deadlines. The delay covers the high risk rules only. Transparency duties, such as telling people that they are talking to a machine, have applied since 2 August 2026. The literacy duty was softened organisations must take measures that support sufficient AI literacy among staff. Classifying a use case Risk belongs to the use , not to the model. The same language model can be minimal risk in one application and high risk in another. Four invented examples for an energy company show how the answers differ Use case Likely class Reason Chatbot that answers questions about HR policy Transparency It talks to people but decides nothing about them Tool that ranks job applicants High risk Recruitment is listed in Annex III AI used as a safety component in the operation of electricity supply High risk Critical infrastructure is listed in Annex III Assistant that suggests code to developers Minimal or transparency No listed area, and a person reviews the output Your role matters as much. A provider develops a system or puts its name on it, and carries most of the duties. A deployer uses one, and has lighter duties such as following the instructions, assigning human oversight and keeping logs. A company that substantially modifies a high risk system can become its provider. From obligation to platform control Written policy fails when following it depends on memory. A platform can make the right behaviour the default ai platform architecture . Need Control Evidence it leaves Know what exists Use case register; no API key without an entry Register linked to keys Restrict access Single sign on, roles, document permissions at retrieval rag deep dive Access logs Be transparent Notice in the interface, citations Screenshot in the file Trace a decision Gateway logs and traces with a retention period Trace for any answer Show quality Test set and release gate llmops evaluation Scores per version Keep a person in charge Approval step before any action with consequences Approver and time Protect personal data Minimisation, legal basis, impact a"
+  },
+  {
+   "slug": "ai-intake-governance",
+   "title": "AI at work 1: from an idea to a yes or no in ten days",
+   "group": "cloud",
+   "summary": "Governance that people use, because it is faster than avoiding it. One page for each idea, three lanes, the arithmetic that turns \"90% accurate\" into three wrong alarms out of four, why a human in the loop is not a safety device by itself, and what to do with AI that arrives inside other products.",
+   "years": "",
+   "order": 8.1,
+   "tags": [
+    "ai governance",
+    "use case intake",
+    "risk classification",
+    "register",
+    "base rate",
+    "precision",
+    "false positives",
+    "human oversight",
+    "automation bias",
+    "shadow ai",
+    "vendor ai",
+    "incident",
+    "eu ai act",
+    "deployer",
+    "transparency",
+    "threshold"
+   ],
+   "words": 1440,
+   "text": " Part 1 of the chapter on ai governance AI governance . Next ai pilot to daily work from a pilot to daily work . I defined a framework to classify AI use cases for an enterprise platform era ai platform . This page isn't that document. It describes how such a process typically works in daily life, with an invented company and invented figures. The law behind it is in the ai governance overview . 1. The real competitor is the browser An employee has an idea. The official way takes three months and a form with 60 questions. The other way takes ten seconds open a website, paste the contract, ask. According to Verizon's 2026 data, the share of employees who regularly use AI tools at work rose from 15% to 45% within a year https //www.verizon.com/about/news/breach industry wide dbir finds . So a process that only says \"no\" doesn't prevent AI. It only makes it invisible. The design goal is therefore unusual for governance be faster than the bypass . For most ideas, an answer within ten working days, and for the harmless ones on the same day. 2. One page, eight lines Question Example checking invoices What does it do, in one sentence? Marks invoices that look unusual, for a person to check Who decides in the end? An accountant Whom does it affect? Suppliers payment may come later Which data? Invoices, bank details, some names What happens if it's wrong? A supplier waits. Or an error gets through, as today How will we know that it's right? 500 old invoices with a known result What do we do today without it? Spot checks of 3% Who's responsible in a year? Head of accounts payable a name, not a department The sixth and the eighth line do the work. If nobody can say what \"right\" is, it can't be tested. If nobody wants to be responsible in a year, nobody needs it. 3. Three lanes Lane Share, in our example Answer By whom Green 60% The same day The person themselves, after a short course Yellow 30% 10 days Platform team and data protection Red 10% Weeks A small board, with law and business If everything goes through the board, the board becomes the bottleneck, and the serious cases drown between birthday poems. The green lane is what makes the red one possible. The register behind it can be a simple table name, owner, lane, model, data, date of the next look. Connect it to something technical, such as \"no key without an entry\" llm gateway observability . Otherwise it's out of date after two months. 4. \"It's 90% accurate.\" At what? Back to the invoices. The vendor says that the system finds 90% of the faulty ones, and only raises a false alarm for 5% of the good ones. That sounds excellent. Calculate for a month, if 2% are faulty Nearly three out of four alarms are wrong. Nobody has cheated. It's what always happens when the thing you're looking for is rare. An accountant who clicks away three false alarms in a row will click the fourth away too. What can you do with this? Move the threshold. Fewer alarms, fewer finds. It's a business decision and not a technical one what does a missed error cost, and what does a check cost? Sort instead of deciding. Put the 40 most suspicious invoices on top each day. People can manage 40. Compare with today. 3% spot checks look at 1,200 invoices a month and find about 24 faulty ones. Against that, 720 is a revolution, even with the false alarms. The last comparison is missing in most discussions. The question is never whether the system makes mistakes, but whether it's better than what you do now , and whether you'll notice when it isn't. 5. \"There's a human in the loop\" This sentence ends many debates, too early. The European Data Protection Supervisor has collected the comfortable assumptions behind it https //www.edps.europa.eu/data protection/our work/publications/techdispatch/2025 09 23 techdispatch 22025 human oversight automated making en that people aren't influenced by a suggestion they are, it's called automation bias , that they have the time and authority to disagree, that an explanation makes t"
+  },
+  {
+   "slug": "ai-pilot-to-daily-work",
+   "title": "AI at work 2: from a pilot to daily work",
+   "group": "cloud",
+   "summary": "Why nearly everybody uses AI and only a third see it in the result. Changing the work and not only adding a tool, measuring without fooling yourself, what a famous study on developers really shows, when to stop, and seven interview questions.",
+   "years": "",
+   "order": 8.2,
+   "tags": [
+    "ai adoption",
+    "pilot",
+    "scaling",
+    "roi",
+    "workflow redesign",
+    "measurement",
+    "controlled comparison",
+    "metr",
+    "mckinsey",
+    "change management",
+    "training",
+    "champions",
+    "stop criteria",
+    "interview questions",
+    "coding assistants",
+    "productivity"
+   ],
+   "words": 1816,
+   "text": " Part 2 of the chapter on ai governance AI governance . Previous ai intake governance from an idea to a yes or no . I run a proof of concept for coding assistants and business chatbots era ai platform . The step after such a test is the difficult one. This page collects evidence and typical practice for it. The calculations are invented. 1. The gap McKinsey asked 1,719 people in companies worldwide in the early summer of 2026 report https //www.mckinsey.com/~/media/mckinsey/business%20functions/quantumblack/our%20insights/the%20state%20of%20ai/the state of ai in 2026 on the road to roi.pdf Share Use AI regularly in at least one area Nearly 90% Say that it's being scaled across the company 44% See a positive effect on the operating result 37% , hardly changed from the year before Belong to the \"high performers\" About 6% These are answers in a survey by a consultancy, and not audited accounts. But one difference in it is large enough to be interesting. Of the high performers, nearly three quarters say that they have fundamentally changed the way of working around AI. Of the others, about a quarter do. It's an old story. When factories replaced steam with electric motors, many simply put the motor where the steam engine had been. The large gain only came when the whole hall was arranged differently. 2. Don't add, rebuild An invented example, the reply to a tender question The tool is the same in both. In the second case, somebody has asked where the work waits . So before you give anybody a licence, draw the way of the work with its times, and look for the longest pause. If AI doesn't touch it, it will only make something faster that wasn't the problem. 3. Who'll really use it? You give 300 people access. A typical course, in invented numbers Month Active at least once a week 1 210, out of curiosity 2 120 4 75 8 with nothing done 60 8 with work on it 170 What does \"work on it\" mean? Tasks and not functions. Not a course \"Introduction to prompting\", but thirty minutes on \"How we write the monthly report now\" , with the real report. One person in each team who's a few weeks ahead, and has time for it. Colleagues ask colleagues, not a portal. The boss uses it visibly, and tells of a mistake it made. This allows others to speak about theirs. Say honestly what will happen to the time saved. If people fear that their job is meant, they'll quietly prove that it doesn't work. 4. Measuring without fooling yourself The best known warning comes from software development. In an experiment in early 2025, experienced developers worked on their own projects, and chance decided for each task whether AI was allowed. They felt faster. With AI, the tasks took 19% longer . This number is quoted everywhere, usually without the second half. In February 2026 the same researchers published an update https //metr.org/blog/2026 02 24 uplift update/ . In the newer data the same developers appear to be about 18% faster , and newly recruited ones about 4%, with wide ranges that include zero. The authors themselves call it very weak evidence, among other reasons because many developers no longer wanted to take part without AI. What do I take from it? 1. Feeling isn't measuring. In both directions. 2. A number has a date. Tools from spring 2025 aren't those of today. 3. An honest range is worth more than a clear headline. A usable measurement in your company doesn't have to be science. It needs a comparison Before you start , note four weeks of the present state. Afterwards it's too late. Two similar teams, one begins eight weeks later. Measure the result at the end of the road time until the customer has the answer, errors, rework. Not the number of questions to the chatbot. Count the new work too checking, correcting, operating. And the calculation for finance, in the careful version It's just about positive, and it hangs on a word half . Say that openly. And add what can't be calculated but may matter more that data stays in the house, that nobody pastes co"
   },
   {
    "slug": "ai-platform-architecture",
@@ -711,8 +767,8 @@
     "hypercare",
     "cloud migration"
    ],
-   "words": 975,
-   "text": " I managed the $13.6M migration of ERP and non ERP systems to a new data centre with minimal downtime project erp migration and designed a cross tenant migration cross tenant Azure migration . This page is the general method, as typical practice with invented numbers. A migration looks like moving equipment. It is really an exam on how well you know your own systems . 1. Discover three lists that never agree Take the asset register, what the network actually sees, and what the owners say. The differences are the interesting part On the network, not in the register a forgotten server that prints invoices. In the register, not on the network retired, or used once a year. Find out which before December. Neither, but the owner is worried a spreadsheet on a shared folder that runs a department. Record connections for at least one full month, so month end is included. For each system write owner, users, dependencies in both directions, data size and daily change, longest allowed outage, and fixed things such as addresses, certificates and licences tied to a host. Then retire. Anything nobody claims is cheaper to switch off than to move. 2. Group by who talks to whom An application and its database in different cities may be slow even if everything works Bandwidth can't cure this, since the time is distance. So chatty systems move together, on the same night. Start with a group that is real but harmless. The first wave exists to teach you, and the most critical one comes when the team is practised and not yet tired. 3. Choose a method for each system The deciding calculation is short Then check that replication can keep up 300 GB of changes a day is 3.5 MB/s on average, and perhaps ten times that during the nightly batch. Prefer the simplest method that fits. Clever methods fail in clever ways. 4. Rehearse with a stopwatch The first rehearsal finds missing steps. The second gives times you can believe. Have the steps performed by those who will do them, from the written runbook only. If someone says \"and then I just quickly…\", that is a missing line. Step Owner Start Min Check Way back 14 Stop bank interface Integration 22 10 10 No files for 5 min Start it again 15 Switch database roles DBA 22 20 15 New site is primary Switch back 16 Point names to the new site Network 22 35 10 Answers from three offices Old record 5. Decide in time Fix this time beforehand, and name one person who decides. At 03 50, after seven hours, everybody will feel that the solution is ten minutes away. This is exactly why the rule must be older than the night. Also decide what makes going back impossible. Once users have entered new data at the new site, a return means losing or moving it. The moment you open the doors is the real point of no return, so test with a few business users first. 6. After the move Keep extra support for one or two weeks, including the first month end. Keep the old site intact and switched off, not deleted. Then close it properly contracts, power, monitoring, licences and wiped disks. The savings in the business case start only here, and many projects never reach this line. What goes wrong, in order of frequency 1. A connection nobody listed. 2. A fixed address in a configuration file, or at a partner who changes firewalls on Thursdays only. 3. Names cached longer than expected. Lower the lifetime days in advance, since the old value has to expire first. 4. A certificate or licence bound to the old host. 5. Tired people. Plan shifts, food and a rule that nobody works more than twelve hours. remember Know it, group it, copy it early, practise, and keep the door open The technique is ordinary. The discipline isn't. gap Interview the copy of me Real numbers for the ERP cutover window length, rehearsals, any no go or rollback? The dependency we discovered late, and how we handled it. References AWS Prescriptive Guidance, Migration strategies docs.aws.amazon.com https //docs.aws.amazon.com/prescriptive guidance/latest/large migration gui"
+   "words": 997,
+   "text": " This page is the overview. Two deep dives follow dc move planning the plan behind the plan and dc move execution the weekend, and closing the old room . I managed the $13.6M migration of ERP and non ERP systems to a new data centre with minimal downtime project erp migration and designed a cross tenant migration cross tenant Azure migration . This page is the general method, as typical practice with invented numbers. A migration looks like moving equipment. It is really an exam on how well you know your own systems . 1. Discover three lists that never agree Take the asset register, what the network actually sees, and what the owners say. The differences are the interesting part On the network, not in the register a forgotten server that prints invoices. In the register, not on the network retired, or used once a year. Find out which before December. Neither, but the owner is worried a spreadsheet on a shared folder that runs a department. Record connections for at least one full month, so month end is included. For each system write owner, users, dependencies in both directions, data size and daily change, longest allowed outage, and fixed things such as addresses, certificates and licences tied to a host. Then retire. Anything nobody claims is cheaper to switch off than to move. 2. Group by who talks to whom An application and its database in different cities may be slow even if everything works Bandwidth can't cure this, since the time is distance. So chatty systems move together, on the same night. Start with a group that is real but harmless. The first wave exists to teach you, and the most critical one comes when the team is practised and not yet tired. 3. Choose a method for each system The deciding calculation is short Then check that replication can keep up 300 GB of changes a day is 3.5 MB/s on average, and perhaps ten times that during the nightly batch. Prefer the simplest method that fits. Clever methods fail in clever ways. 4. Rehearse with a stopwatch The first rehearsal finds missing steps. The second gives times you can believe. Have the steps performed by those who will do them, from the written runbook only. If someone says \"and then I just quickly…\", that is a missing line. Step Owner Start Min Check Way back 14 Stop bank interface Integration 22 10 10 No files for 5 min Start it again 15 Switch database roles DBA 22 20 15 New site is primary Switch back 16 Point names to the new site Network 22 35 10 Answers from three offices Old record 5. Decide in time Fix this time beforehand, and name one person who decides. At 03 50, after seven hours, everybody will feel that the solution is ten minutes away. This is exactly why the rule must be older than the night. Also decide what makes going back impossible. Once users have entered new data at the new site, a return means losing or moving it. The moment you open the doors is the real point of no return, so test with a few business users first. 6. After the move Keep extra support for one or two weeks, including the first month end. Keep the old site intact and switched off, not deleted. Then close it properly contracts, power, monitoring, licences and wiped disks. The savings in the business case start only here, and many projects never reach this line. What goes wrong, in order of frequency 1. A connection nobody listed. 2. A fixed address in a configuration file, or at a partner who changes firewalls on Thursdays only. 3. Names cached longer than expected. Lower the lifetime days in advance, since the old value has to expire first. 4. A certificate or licence bound to the old host. 5. Tired people. Plan shifts, food and a rule that nobody works more than twelve hours. remember Know it, group it, copy it early, practise, and keep the door open The technique is ordinary. The discipline isn't. gap Interview the copy of me Real numbers for the ERP cutover window length, rehearsals, any no go or rollback? The dependency we discovered late, and how we handled it. Re"
   },
   {
    "slug": "data-guard-build",
@@ -843,6 +899,61 @@
    ],
    "words": 1266,
    "text": " Part 4 of the oracle data guard Data Guard chapter . Previous data guard design design and sizing . Next data guard interview questions and answers . The typical Data Guard disaster has no fire in it. A standby stopped applying three weeks ago, the alarm went to a mailbox that nobody reads, and today it is needed. This page is about preventing that day. gap Interview the copy of me How often did we test DR on the ERP platform, and was it a switchover or a snapshot standby test? What was the worst Data Guard incident? Did we ever have a gap that needed an incremental roll forward? Who was paged when apply stopped, and how quickly did we notice? 1. Eight checks Check How Alarm Overall state DGMGRL SHOW CONFIGURATION Anything but SUCCESS Transport lag v$dataguard stats on the standby Above the agreed loss Apply lag The same Grows from day to day Freshness of these values Column time computed Older than a few minutes Apply process SELECT role, action, sequence FROM v$dataguard process No managed recovery Gaps SELECT FROM v$archive gap Any row Recovery area v$recovery area usage on both sides Above 80% Flashback and logging SELECT flashback on, force logging FROM v$database NO One honest test beats eight queries. Every minute, a job writes the time to a small table on the primary. A monitoring tool reads the newest row on the standby this needs Active Data Guard , or reads how far the applied redo reaches. This measures the whole chain, including the parts you forgot. Send alarms to a team , and check once a month that they arrive, by stopping the apply process on purpose. remember Watch the trend Five minutes behind during the nightly load is normal. A little more every morning is a warning with a date on it. 2. Six failures 1. The recovery area is full. Symptom on the standby, applying stops. On the primary, it is worse all users hang, with the message \"archiver error\". Cause old logs are not deleted, often because a backup job has been failing quietly. Cure make space with RMAN, or enlarge the area for a moment with db recovery file dest size . Do not delete files with the operating system, because the database still counts them. 2. A gap that does not close. Symptom rows in v$archive gap . Cause the logs were deleted before they were sent. Cure restore the logs from backup. If that is impossible, refresh the standby over the network from 18c , with apply stopped It copies only blocks that have changed, so it is much faster than building again. 3. Blocks that were never logged. Symptom everything is green, but after a failover a query fails with ORA 26040 . Cause a load without logging, while FORCE LOGGING was off. Prevention the last row of the checklist. Search v$nonlogged block lists such blocks after a validation. 4. Two truths. Symptom ORA 16792 , property value inconsistent. Cause someone changed a parameter with SQL and not through the broker. Cure SHOW DATABASE 'PRD B' InconsistentProperties , and then set the value in the broker. 5. A role change stops halfway. Causes different password files after a new SYS password, no static listener entry, jobs that do not end. Prevention VALIDATE DATABASE one day before and one hour before. Stop the scheduler. Keep a second person ready who has read the runbook. 6. The standby is too slow. Symptom the apply lag never returns to zero. Cause \"the old server is good enough for recovery\". Calculation the primary creates 25 MB/s for 4 hours, and the standby applies 20. The rest is 5 MB/s × 14,400 s = 72 GB. In the quiet hours, with 5 MB/s of new redo, 15 remain for catching up 72,000 ÷ 15 = 80 minutes . That is acceptable. If the night has no quiet hours, it is not. Cure faster storage first. With a RAC standby, several instances can share the work. Oracle states a gain of 30 to 80% for each additional instance. 3. The primary is really gone 1. Be sure, and be quick. Is it the database, the network, or only monitoring? Who may decide? Write down the time. 2. Try to rescue the last redo"
+  },
+  {
+   "slug": "dc-move-execution",
+   "title": "Data-center move 2: the weekend, and closing the old room",
+   "group": "practice",
+   "summary": "Carrying machines that haven't been switched off for seven years, a room with one voice, what to check in which order, erasing disks by the current rules, the long tail that keeps an empty room expensive, and seven interview questions.",
+   "years": "",
+   "order": 6.2,
+   "tags": [
+    "data center migration",
+    "physical relocation",
+    "cutover weekend",
+    "command centre",
+    "disk failure",
+    "spare parts",
+    "labelling",
+    "hypercare",
+    "decommissioning",
+    "media sanitization",
+    "nist 800-88",
+    "certificate",
+    "insurance",
+    "chain of custody",
+    "interview questions"
+   ],
+   "words": 1891,
+   "text": " Part 2 of the data center migration playbook migration chapter . Previous dc move planning the plan behind the plan . Most systems move as copies, and the old one stays where it is as a way back. A few must really be carried. This page is about those 24 machines, about the night itself, and about the end that everybody forgets. It's typical practice with invented numbers, and not our own runbook. 1. Old machines don't like being switched off A disk that has turned for seven years may not start again. Nobody knows before. Assume that half a percent fail So it isn't a risk but an appointment. Prepare for it Two complete, tested backups before the move, one of them in another building. The machine on the truck isn't a copy. A trial two weeks before switch it off and on at the old place, on a quiet evening. Whatever is going to fail should do so there, where the spare part is. Spare disks, power supplies and cables on the truck. A second person of the same trade in the new building. Two failures in the same group are the real danger. That's why the backup must be younger than the last invoice storage fundamentals . Ask the manufacturer beforehand whether the support contract survives if you carry it yourselves. And ask the insurer who pays if the truck brakes. 2. Labels are stronger than memory Everyone remembers where the cable was. Until 3 a.m. Label Example Device, both ends of the journey ERP DB 01 old R07/U12 → new R03/U20 Every cable, at both ends R03/U20 port 3 → R02/SW1 port 14 Colour of the day Green goes on truck 1, red stays, yellow is disposed of Take photographs of the front and the back of each rack before anything is pulled out. And lay the cables in the new racks a week before, measured and labelled. Then the night consists of carrying, plugging in and checking, and not of searching. 3. The night Off in one order, on in the reverse. Off users, applications, databases, storage, network. On network, storage, databases, applications, users. It sounds childish. Anyone who has once started a database before its storage never forgets it. One room, one voice. There's a command centre with one person who gives the word. Nobody begins a step because they think the previous one is finished. The status is reported every hour, even if it says \"nothing new\" sre failing safely . Two shifts. Whoever has been carrying since Friday evening doesn't decide on Saturday at 16 00. The second shift was asleep before, at a hotel and not at home with children. Food, water, warm jackets. A data centre has 20 degrees and wind. It's a line in the plan with a name beside it. Check from the bottom to the top Level Question Not enough Power Both feeds, both supplies? \"The light is on\" Hardware Error lamps, number of disks as before? Network Each path, also with one pulled out? \"Ping works\" Storage All paths, copy to the second site running? System Time correct? Everything started by itself? Application A real transaction, written and read again \"The login page appears\" Around it Backup ran, monitoring is green for the right reason \"No alerts\" it's looking at the old address The last line has fooled many. Silence on the first evening often means that the monitoring is still standing in the old, empty room. 4. The way back is a truck as well With a copied system, going back takes minutes. With a carried one it takes as long as the way there. If you come to a decision at 16 00 and need eight hours to return, everything is running in the old place at midnight at the earliest. So the last honest decision for carried machines is early , and often it's made before the truck leaves is everything ready over there? A checklist, twenty lines, signed by both buildings. If one line is missing, nothing gets loaded. Better still don't carry anything critical. Rent or buy a second machine, copy, switch over, and carry the old one later, empty and without fear. 5. Monday, and the two weeks after On Monday at 07 00 sit where the users are, and not in the cellar."
+  },
+  {
+   "slug": "dc-move-planning",
+   "title": "Data-center move 1: the plan behind the plan",
+   "group": "practice",
+   "summary": "What decides a move months before the weekend. The month that costs half a million, 300 servers that become 234, waves that people can survive, a power calculation that has ruined many first days, and what a bank paid for testing too little.",
+   "years": "",
+   "order": 6.1,
+   "tags": [
+    "data center migration",
+    "relocation",
+    "wave planning",
+    "double running cost",
+    "inventory",
+    "dependencies",
+    "power feeds",
+    "redundancy",
+    "floor load",
+    "acceptance test",
+    "tsb",
+    "big bang",
+    "freeze",
+    "network stretch",
+    "dns",
+    "business case"
+   ],
+   "words": 1498,
+   "text": " Part 1 of the data center migration playbook migration chapter . Next dc move execution the weekend, and closing the old room . I led the migration of ERP and non ERP systems to a new data centre project erp migration . The data center migration playbook overview has the method. Here are the calculations around it, with an invented company 300 servers, 24 racks, 120 TB, and a lease that ends on 31 December. 1. The most expensive line is time While you move, you pay for both Hardly any decision in the project is as expensive as this one. Three things follow from it. An additional engineer for €12,000 a month is cheap if they save two weeks. The end date is a contract and not a wish. What does the landlord charge in January? Is there an option for three more months? Buy it now , while nobody needs it. The saving in the business case begins only when the last server is out. Three forgotten machines keep a whole room alive. 2. 300 servers become 234 Before you plan how to move, ask for each one whether Decision Number How Switch off 66 Nobody claims them, or they were replaced long ago Move as a virtual machine 150 Copy, then switch over Build new 50 Too old to be worth copying Physically carry 24 Special hardware, or still under warranty To the cloud or a vendor 10 Mail, small standard applications 22% simply disappear. It's the cheapest migration in the world, and it takes courage, because somebody has to say \"We're switching it off on the 3rd. Whoever misses it, call.\" Do it in two steps first disconnect the network for 30 days, and only then delete. It's surprising who calls on day 27. A colleague's list isn't enough here. An author at Red Hat who closed a data centre describes how he measured a weekly \"trust index\" for the inventory https //www.redhat.com/en/blog/how shutdown datacenter , and how switching off one application brought several small, unknown ones to light. Plan with an inventory that's 90% right , and leave room for the rest. 3. Waves Wave 0 is the most important and is forgotten. Without sign in, name service, time, monitoring and backup in the new room , each moved server lives on a rope across the city. Every second week and not every week. After a move night the team needs days for the faults and for sleep. Teams that move every week begin to skip checks after the third one. Not in the last week of the month. And not over the holidays when the business partners are away you need somebody who tests. ERP alone. Not together with mail \"because we're there anyway\". If something fails that night, you want to have one suspect. Leave two empty weekends in the plan, without a name on them. You'll use them. In a plan of 20 weeks it isn't pessimism but experience, and pm schedule shows the arithmetic for it. The bank that did it in one weekend In April 2018 the British bank TSB moved all its customers to a new platform in a single weekend. The data arrived correctly. The platform didn't hold. All branches and many of its 5.2 million customers were affected, and normal business returned only in December. The bank paid £32.7 million to customers, and later a fine of £48.65 million https //www.fca.org.uk/news/press releases/tsb fined 48m operational resilience failings . An independent investigation found that the trial with real use had been too small to show the problems https //www.computerweekly.com/news/252474170/TSB programme pulled apart in report on IT meltdown , and that the decision for one single step hadn't been weighed properly against other ways. Two sentences for your own steering group \"Which other ways did we look at, and why not those?\" And \"With how many real users at the same time have we tried it?\" 4. Two rooms, one network? Should a server keep its address when it moves? Keep the address New address For the application Nothing changes Everything that knows the old one must be changed For the network The same network in two buildings, \"stretched\" Clean and separate The risk A fault in one room reac"
   },
   {
    "slug": "dr-interview",
@@ -3999,6 +4110,14 @@
   },
   {
    "source": "ai-governance",
+   "target": "ai-intake-governance"
+  },
+  {
+   "source": "ai-governance",
+   "target": "ai-pilot-to-daily-work"
+  },
+  {
+   "source": "ai-governance",
    "target": "ai-platform-architecture"
   },
   {
@@ -4052,6 +4171,90 @@
   {
    "source": "ai-governance",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "ai-pilot-to-daily-work"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "ai-platform-architecture"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "ai-use-cases-interview"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "contract-negotiation-exit"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "era-ai-platform"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "llm-gateway-observability"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "llmops-evaluation"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "nis2-dora-compliance"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "risk-management"
+  },
+  {
+   "source": "ai-intake-governance",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "ai-platform-architecture"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "ai-use-cases-interview"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "chargeback-finops"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "era-ai-platform"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "llm-serving-vllm"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "llmops-evaluation"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "software-team-lead"
+  },
+  {
+   "source": "ai-pilot-to-daily-work",
+   "target": "stakeholder-management"
   },
   {
    "source": "ai-platform-architecture",
@@ -4823,6 +5026,14 @@
   },
   {
    "source": "blade-design-operations",
+   "target": "dc-move-execution"
+  },
+  {
+   "source": "blade-design-operations",
+   "target": "dc-move-planning"
+  },
+  {
+   "source": "blade-design-operations",
    "target": "hpe-blade-fujitsu"
   },
   {
@@ -4868,6 +5079,10 @@
   {
    "source": "capacity-planning",
    "target": "chargeback-finops"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "dc-move-planning"
   },
   {
    "source": "capacity-planning",
@@ -5211,6 +5426,10 @@
   },
   {
    "source": "cisco-networking-aci",
+   "target": "dc-move-planning"
+  },
+  {
+   "source": "cisco-networking-aci",
    "target": "education-its"
   },
   {
@@ -5320,6 +5539,14 @@
   {
    "source": "data-center-migration-playbook",
    "target": "data-guard-build"
+  },
+  {
+   "source": "data-center-migration-playbook",
+   "target": "dc-move-execution"
+  },
+  {
+   "source": "data-center-migration-playbook",
+   "target": "dc-move-planning"
   },
   {
    "source": "data-center-migration-playbook",
@@ -5528,6 +5755,74 @@
   {
    "source": "data-guard-operations",
    "target": "solaris-zfs-zones"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "dc-move-planning"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "dr-test-playbook"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "pm-difficult-situations"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "project-erp-migration"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "sap-cutover-runbook"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "security-incident-48-hours"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "dc-move-execution",
+   "target": "storage-fundamentals"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "pm-schedule"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "project-erp-migration"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "proof-of-concept"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "risk-management"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "san-fibre-channel"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "sap-cutover-runbook"
+  },
+  {
+   "source": "dc-move-planning",
+   "target": "stakeholder-management"
   },
   {
    "source": "dr-interview",
