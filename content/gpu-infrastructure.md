@@ -1,81 +1,116 @@
 ---
 title: GPU infrastructure for AI
 group: cloud
-summary: What infrastructure people need to know about GPUs. Memory math for LLMs, NVLink and InfiniBand, MIG and time-slicing, Kubernetes GPU operator, power and cooling, and how to size a cluster.
+summary: GPUs for people who know servers. Memory decides what fits, bandwidth decides how fast it writes, and power decides where it can stand. Sharing, networks, and a sizing method with numbers.
 order: 11
 tags: gpu, nvidia, h100, a100, l40s, hbm, nvlink, infiniband, roce, mig, kubernetes, gpu operator, power, cooling, sizing
 links: ai-platform-architecture, llm-serving-vllm, kubernetes, gpu-cuda-raytracer, capacity-planning, era-ai-platform, edge-ai-vss
 ---
 
-Running an on-prem AI platform ([[era-ai-platform]]) turns a storage-and-VM person into a GPU person. The good news: the questions are familiar (capacity, contention, redundancy, cost). The numbers are different.
+Someone who has sized storage and virtual machines already knows most of what GPU planning requires: capacity, contention, redundancy and cost. What differs is that three limits arrive in a fixed order. First **memory**, then **memory bandwidth**, then **power and cooling**. Computing speed, the number on the box, is often the last to matter for serving language models.
 
-## Memory first: the LLM sizing rule
+I run a proof of concept for an on-premises AI platform ([[era-ai-platform]]), and at KTH I optimised a ray tracer in CUDA ([[gpu-cuda-raytracer]]). The figures below are public specifications and worked examples, not our configuration.
 
-A model's **weights** need roughly *parameters × bytes per parameter*:
+## 1. Memory decides what fits
 
-| Model size | FP16/BF16 (2 bytes) | FP8 / INT8 (1 byte) | INT4 (0.5 byte) |
+**Weights = parameters × bytes per parameter.**
+
+| Model size | 16-bit | 8-bit | 4-bit |
 |---|---|---|---|
-| 8B | ~16 GB | ~8 GB | ~4 GB |
-| 70B | ~140 GB | ~70 GB | ~35 GB |
+| 8 billion | 16 GB | 8 GB | 4 GB |
+| 32 billion | 64 GB | 32 GB | 16 GB |
+| 70 billion | 140 GB | 70 GB | 35 GB |
 
-On top of weights comes the **KV cache**, which grows with context length × concurrent users, plus runtime overhead. That is why [[llm-serving-vllm|vLLM]]'s PagedAttention matters: it packs KV cache efficiently so more users fit on one GPU.
+The rest of the memory holds the conversations in progress, the **KV cache**. A model that fills the card completely can serve nobody. [[llm-serving-vllm]] shows how to calculate the number of users.
 
-::: remember Weights fit, then users fit
-First ask "do the weights fit in GPU memory?" (split across GPUs with tensor parallelism if not). Then ask "how much memory is left for KV cache?" That number decides concurrency.
+## 2. Bandwidth decides how fast it writes
+
+To produce one token, the GPU reads practically all the weights once. This gives an upper limit for a single conversation:
+
+**tokens per second ≤ memory bandwidth ÷ size of the weights**
+
+For a 32-billion-parameter model in 8 bits, about 33 GB:
+
+| GPU | Memory | Bandwidth | Limit for one conversation |
+|---|---|---|---|
+| L40S | 48 GB | 0.86 TB/s | 26 tokens/s |
+| RTX PRO 6000 Blackwell Server | 96 GB | 1.6 TB/s | 48 tokens/s |
+| H100 SXM | 80 GB | 3.35 TB/s | 101 tokens/s |
+| B200 | 180 GB | 7.7 TB/s | 233 tokens/s |
+
+Real results are lower. People read at roughly 5 to 10 tokens per second, so every card here is fast enough for *one* reader. The faster ones matter because they serve many readers at once. Models that activate only part of their weights for each token (mixture of experts) move this limit considerably.
+
+::: remember Memory fits, bandwidth flows, power permits
+**Fits?** Weights and conversations in memory. **Flows?** Bandwidth divided by weights. **Permitted?** Kilowatts and cooling at the rack.
 :::
 
-## Inside and between servers
+## 3. Power decides where it can stand
+
+An 8-GPU server draws from about 10 kW in the H100 generation to more than 14 kW in the B200 generation. Many existing server rooms were planned for 5 to 10 kW per *rack*. One such server can use the entire budget of a rack and leave the rest empty.
+
+Full racks sold as one system go much further. Public documents put NVIDIA's liquid-cooled GB300 NVL72 near 140 kW and the newer Vera Rubin NVL72, which started shipping in 2026, above 200 kW. Those do not belong in a renovated office server room.
+
+Nearly all of this power becomes heat. A server at 14 kW running all year uses 14 × 8,760 ≈ 123,000 kWh. With an overhead factor of 1.4 for cooling and losses, that is about **172,000 kWh**. Ask the facilities team before you ask the vendor.
+
+## Connections
 
 ```mermaid
 flowchart LR
-  subgraph Node1["GPU server"]
-    G1[GPU] <-- NVLink --> G2[GPU]
-    G2 <-- NVLink --> G3[GPU]
+  subgraph S1[Server 1]
+    A[GPU] <-->|NVLink<br/>terabytes per second| B[GPU]
   end
-  subgraph Node2["GPU server"]
-    G4[GPU] <-- NVLink --> G5[GPU]
+  subgraph S2[Server 2]
+    C[GPU] <-->|NVLink| D[GPU]
   end
-  Node1 <-- InfiniBand / RoCE --> Node2
-  Node1 --> ST[(Fast storage<br/>models, datasets)]
+  S1 <-->|InfiniBand or RoCE<br/>far slower than NVLink| S2
+  ST[(Fast storage)] --> S1
+  ST --> S2
 ```
 
-- **NVLink / NVSwitch**: very high-bandwidth links between GPUs in one server; needed for tensor parallelism.
-- **InfiniBand or RoCE** (RDMA over Ethernet): low-latency networking between servers for multi-node training.
-- **Storage**: inference mostly needs fast model loading; training needs high-throughput parallel storage.
+Keep a model inside one server whenever possible. Splitting it over GPUs means that they exchange data for every token, and the network between servers is much slower than NVLink. Not every server card has NVLink: the L40S and the RTX PRO 6000 communicate over PCIe.
 
-## Sharing GPUs
+For **serving**, storage matters mainly at start-up. Loading 70 GB at 2 GB/s takes 35 seconds, and at 200 MB/s nearly 6 minutes. That delay is part of your recovery time. For **training**, storage and network become central designs of their own.
 
-| Method | Isolation | Use |
+## Sharing a GPU
+
+| Method | Separation | Suits |
 |---|---|---|
-| Whole GPU per pod | Full | Big models |
-| **MIG** (Multi-Instance GPU, A100/H100 class) | Hardware partitions (up to 7) with dedicated memory | Many small models, guaranteed QoS |
-| **Time-slicing** | None (shared memory) | Dev/test, bursty light loads |
-| vGPU (virtualisation) | Driver-level | VDI, VMs |
+| Whole GPU | Complete | Large models |
+| **MIG** | Hardware slices with their own memory: up to 7 on H100, up to 4 on RTX PRO 6000 Blackwell | Several small models with predictable speed |
+| **Time-slicing** | None. One user can exhaust the memory of all | Development |
+| One model shared by many users | By the serving software | **Most language-model platforms** |
 
-On Kubernetes, the **NVIDIA GPU Operator** installs drivers, the device plugin and monitoring (DCGM exporter), so pods can request `nvidia.com/gpu: 1`.
+The last line is often overlooked. Ten teams with ten copies of a similar model waste nine sets of weights. One shared model behind a gateway with quotas serves them better ([[ai-platform-architecture]]).
 
-## Power, cooling and facilities
+On Kubernetes, the NVIDIA **GPU Operator** installs the driver, the device plug-in and monitoring. A pod then asks for `nvidia.com/gpu: 1`. Kubernetes counts whole devices and does not know how much memory a model needs, so that remains your job ([[ai-platform-kubernetes]]).
 
-A modern 8-GPU server can draw on the order of 10 kW. Traditional enterprise racks were often designed for far less, so GPU projects hit **power and cooling limits** before floor space. Liquid cooling is becoming common at the top end. This is exactly where data-center experience ([[data-center-migration-playbook]]) pays off.
+## Sizing step by step
 
-::: tip Typical practice: sizing an inference cluster
-1. List models and their weight size at the chosen precision.
-2. Estimate peak concurrent users and context length per use case.
-3. Benchmark tokens/s and time-to-first-token on one GPU (vLLM's benchmark scripts).
-4. Divide peak demand by per-GPU capacity, add N+1 for failure and headroom for growth.
-:::
+1. List the models, their precision, and the longest realistic input.
+2. Estimate **simultaneous requests**, not users. If 1,000 staff each send 10 requests in the busiest hour, and an answer takes 20 seconds, then 10,000 ÷ 3,600 × 20 ≈ **56 requests** are in progress.
+3. Measure one GPU with your own prompts. Suppose that it handles 20 at an acceptable speed: 56 ÷ 20 = 2.8, so 3 GPUs.
+4. Add one for failure and maintenance: **4 GPUs**.
+5. Check power, cooling, delivery time and spare parts.
+6. Compare with renting. At $4 per GPU-hour, four GPUs cost about $140,000 a year if they never stop. Buying pays off with steady use, renting with uncertain use.
+
+## What to monitor
+
+`nvidia-smi` shows "GPU utilisation", which only says that *something* was running. It can read 100% while the card does little useful work. Better signals are the queue of waiting requests, the share of KV cache in use, time to first token, temperature and power limits, and hardware error codes (Xid) in the system log.
 
 ```flashcards
-Memory for a 70B model in FP16? | About 140 GB for weights alone.
-What decides how many users fit after weights? | Remaining memory for KV cache.
-What is MIG? | Hardware partitioning of one GPU into isolated instances (up to 7).
-NVLink vs InfiniBand? | NVLink connects GPUs inside a server; InfiniBand/RoCE connects servers.
-What does the NVIDIA GPU Operator do on Kubernetes? | Installs drivers, device plugin and monitoring so pods can request GPUs.
+First, second and third limit when serving language models? | Memory, memory bandwidth, then power and cooling.
+Weights of a 32-billion model in 8 bits? | About 32 GB.
+Upper limit for tokens per second in one conversation? | Memory bandwidth divided by the size of the weights.
+1,000 users, 10 requests in the peak hour, 20 seconds each: requests in progress? | About 56, by Little's law.
+Difference between MIG and time-slicing? | MIG gives hardware slices with their own memory. Time-slicing shares everything without protection.
+Why keep a model inside one server? | NVLink between GPUs is much faster than the network between servers.
+Why is "100% GPU utilisation" weak evidence? | It only shows that some work was running.
 ```
 
 ## References
 
 - NVIDIA, *Multi-Instance GPU User Guide*: [docs.nvidia.com](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/)
-- NVIDIA, *GPU Operator documentation*: [docs.nvidia.com](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html)
-- Kwon, W. et al. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention.* SOSP '23. [arXiv:2309.06180](https://arxiv.org/abs/2309.06180)
+- NVIDIA, *GPU Operator*: [docs.nvidia.com](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html)
 - Kubernetes, *Schedule GPUs*: [kubernetes.io](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)
+- Flopper.io (December 2026), *Vera Rubin vs Blackwell*, with rack power figures: [flopper.io](https://flopper.io/docs/nvidia-vera-rubin-vs-blackwell)
+- Pope, R. et al. (2022). *Efficiently Scaling Transformer Inference.* [arXiv:2211.05102](https://arxiv.org/abs/2211.05102)
