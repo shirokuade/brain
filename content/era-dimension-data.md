@@ -1,46 +1,61 @@
 ---
 title: Dimension Data (NTT): networks and monitoring
 group: career
-summary: My first job. Cisco network support and Splunk/SolarWinds monitoring projects for banks and telcos, between client, engineering and sales.
+summary: My first job: Cisco support and Splunk and SolarWinds projects for banks and telecom companies, at the table where a need becomes a design and a design becomes a price.
 order: 2
 years: 2012–2014
 tags: dimension data, ntt, cisco, splunk, solarwinds, consulting, banking, telco
 links: career-journey, education-its, cisco-networking-aci, splunk-observability, era-infra-engineer
 ---
 
-**Dimension Data** was a global ICT systems integrator founded in South Africa; it was acquired by Japan's **NTT** in 2010 and is now part of **NTT DATA**. In Indonesia I worked for its local arm from **October 2012 to January 2014**.
+My career began at **Dimension Data Indonesia**, from October 2012 to January 2014. The company was a systems integrator, founded in South Africa, owned by Japan's **NTT** since 2010 and now part of **NTT DATA**. Its clients in my work were **banks and telecom companies**. For both, a stopped network is a stopped business.
 
-## What I did
+## Two roles in sixteen months
 
-| Role | Period | Work |
-|---|---|---|
-| Associate Engineer | 2012–2013 | Operational support for **Cisco** networks at banking and telecom clients; daily troubleshooting; requirements gathering with cross-functional teams |
-| Associate Consultant, Performance Optimization | 2013–2014 | Designed and delivered **Splunk** and **SolarWinds** monitoring and dashboards; sat between the client (needs), engineering (design) and sales (man-hour and cost estimates) |
+**Associate Engineer (2012–2013).** I supported Cisco networks: daily cases, troubleshooting, and gathering requirements together with other teams.
+
+**Associate Consultant, Performance Optimization (2013–2014).** I worked on Splunk and SolarWinds monitoring and dashboards. I analysed what clients needed, turned it into solution designs with engineering, and helped sales estimate the hours and technology cost.
 
 ```mermaid
 flowchart LR
-  C[Client<br/>needs & pain] <--> ME((Me<br/>Associate Consultant)) <--> E[Engineering<br/>solution design]
-  ME <--> S[Sales<br/>man-days, licence, price]
+  C[Client:<br/>we are blind<br/>during incidents] <--> ME((Me)) <--> E[Engineering:<br/>what is possible]
+  ME <--> S[Sales:<br/>what it costs]
 ```
 
-That triangle is the seed of my later architect and procurement work: **translate a need into a design and then into a cost**.
+That triangle is still my job. A client describes a pain, engineering describes a product, and sales needs a number. Someone has to make sure that all three describe the same thing.
 
-## The technology, briefly
+## What network support teaches
 
-- **Cisco routing and switching**: VLANs, trunking, OSPF/EIGRP/BGP basics, ACLs. Backed by my **CCNA (2013)**. See [[cisco-networking-aci]].
-- **SolarWinds NPM**: polls devices via SNMP (and flow data) for availability and interface utilisation, with alerting.
-- **Splunk**: indexes machine data; forwarders → indexers → search heads; SPL searches; dashboards. See [[splunk-observability]].
+Networks reward method. A user says "the application is slow", and the cause could be anywhere between a cable and a database. The habit that lasts is to **divide the path and test the middle**.
 
-### Typical practice: how a Splunk deployment is sized
-*How practitioners usually do it, not a claim about a specific client.*
-1. Estimate **daily ingest (GB/day)**; it drives the licence and the number of indexers.
-2. Set **retention** per data type; it drives storage (hot/warm/cold buckets).
-3. Estimate **search concurrency**; it drives search-head count.
-4. Count sources; it drives forwarder deployment and the deployment server.
-5. Turn the design into **man-days and licence cost** for the proposal.
+| Layer | First question | On a Cisco device |
+|---|---|---|
+| Physical | Link up, errors rising? | `show interfaces counters errors` |
+| Switching | Right VLAN, is the address learned? | `show vlan brief`, `show mac address-table` |
+| Routing | Is there a route, and a route **back**? | `show ip route 10.20.30.40` |
+| Filtering | Is a rule matching it? | `show access-lists` |
+| Above | Does the port answer? | `telnet 10.20.30.40 1521` from the client side |
 
-::: remember Hook
-**"Banks taught me that 'minimal downtime' is a number, not an adjective."** Use this to explain why I measure everything later on.
+The word *back* matters. Many "routing faults" are return-path faults, because people check only the direction in which they are looking. More in [[cisco-networking-aci]].
+
+## How a monitoring proposal is built
+
+*Typical practice, with invented numbers.*
+
+A client wants the logs of 300 devices and 100 servers searchable for 90 days.
+
+```text
+Devices   300 × 50 MB a day   = 15 GB
+Servers   100 × 400 MB a day  = 40 GB
+Total                           55 GB a day, licence for about 70 with growth
+
+Disk, single copy  55 × 0.5 × 90 = 2.5 TB
+```
+
+Then come the parts that decide whether the project succeeds: which **five questions** the dashboards must answer, who will maintain them, and how many days are needed to clean up device names and clocks. Hours for *installation* are easy to estimate. Hours for *agreement* are what first proposals forget. The storage arithmetic with clustering is in [[splunk-observability]].
+
+::: remember Need, design, price
+If you can't state the **need** in the client's words, the **design** in one drawing and the **price** with its assumptions, the proposal isn't ready.
 :::
 
 ::: gap Interview the copy of me
@@ -49,14 +64,14 @@ That triangle is the seed of my later architect and procurement work: **translat
 :::
 
 ```flashcards
-Who owns Dimension Data today? | NTT. It became part of NTT Ltd and then NTT DATA.
-What does SolarWinds NPM mainly use to collect data? | SNMP polling (plus flow data such as NetFlow) for availability and utilisation.
-Splunk's three main tiers? | Forwarders (collect) → indexers (store, index) → search heads (query, dashboards).
-What drives Splunk licence size? | Daily ingest volume (GB/day).
+Fastest way to locate a network fault? | Divide the path and test the middle, layer by layer.
+Which direction do people forget to check? | The return path.
+What sets a Splunk ingest licence? | Volume indexed per day.
+What do first proposals usually underestimate? | Time for agreement, clean-up and ownership rather than installation.
 ```
 
 ## References
 
-- NTT DATA, *Same local focus, greater global expertise: Dimension Data rebrands as NTT DATA*: [nttdata.com](https://www.nttdata.com/en-za/insights/blog/same-local-focus-greater-global-expertise-dimension-data-rebrands-as-ntt-data)
+- NTT DATA, *Dimension Data rebrands as NTT DATA*: [nttdata.com](https://www.nttdata.com/en-za/insights/blog/same-local-focus-greater-global-expertise-dimension-data-rebrands-as-ntt-data)
 - Splunk Validated Architectures: [help.splunk.com](https://help.splunk.com/en/splunk-cloud-platform/splunk-validated-architectures/introduction-to-splunk-validated-architectures/about-splunk-validated-architectures)
-- Cisco CCNA exam topics: [cisco.com](https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html)
+- Cisco, *CCNA exam topics*: [cisco.com](https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html)

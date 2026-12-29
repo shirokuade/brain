@@ -1,62 +1,97 @@
 ---
 title: Project management the PMP way (and how I actually run projects)
 group: practice
-summary: The PMBOK structure, predictive vs agile vs hybrid, the artefacts that matter, and how my infrastructure projects map onto them.
+summary: How I run projects, and what the PMP adds: the 2026 exam and the current PMBOK Guide, choosing an approach, a schedule and a budget read through earned value, risk reserves, and evidence on why IT projects overrun.
 order: 1
 tags: pmp, pmi, pmbok, project management, hybrid, agile, risk, stakeholder, earned value, governance, steering committee
 links: project-nonerp-platform, project-erp-migration, project-itsm-private-cloud, procurement-vendor-management, data-center-migration-playbook, certifications, era-ai-platform
 ---
 
-I have led projects since 2016 and earned the **PMP (Project Management Professional) in 2025**. The PMP is PMI's flagship credential and requires documented experience leading projects plus 35 hours of education before the exam.
+I have led projects since 2016 and earned the **PMP in 2025**. The order matters: I recognised most of the theory from things that had already gone right or wrong.
 
-## How my projects map to the life cycle
+## The work in five verbs
 
 ```mermaid
 flowchart LR
-  I[Initiate<br/>charter, business case,<br/>stakeholders] --> P[Plan<br/>scope/WBS, schedule,<br/>budget, risks, procurement]
-  P --> E[Execute<br/>build, vendors,<br/>team, communication]
-  E --> M[Monitor & control<br/>progress, change control,<br/>risks, quality]
-  M --> E
-  M --> C[Close<br/>handover, acceptance,<br/>lessons learned]
+  I[Initiate<br/>why, who decides,<br/>what is success] --> P[Plan<br/>scope, time, money,<br/>risk, buying]
+  P --> E[Execute]
+  E <--> M[Monitor<br/>and control]
+  M --> C[Close<br/>accept, hand over,<br/>learn]
+  M -->|change| P
 ```
 
-| Phase | What I did in the ERP programme ([[project-erp-migration]]) |
-|---|---|
-| Initiate | Business need: refresh and move SAP infrastructure without disrupting finance and supply chain |
-| Plan | Sizing to SAP requirements, market assessments, PoCs, procurement documents, phased plan (DR → primary → migration) |
-| Execute | Vendor delivery, team of engineers, coordination with SAP Basis, network, application teams |
-| Monitor | Progress and risk reports to management; change control |
-| Close | Go-live with ~300 engineers and 2,000+ users, hypercare, handover to operations |
+In the [[project-erp-migration|ERP programme]] these were visible things. *Initiate*: finance and supply chain must keep running. *Plan*: sizing, market assessments, proofs of concept, and the recovery site before the primary. *Execute*: vendors, network, application and SAP Basis teams. *Monitor*: progress and risk reports to management. *Close*: a go-live with about 300 engineers and more than 2,000 users.
 
-## PMBOK today
+## Choosing an approach
 
-PMI's standard moved from process-heavy (PMBOK 6, with 10 knowledge areas and 49 processes) to **principles and performance domains** in PMBOK 7 (2021). **PMBOK 8 (2025)** keeps the principle-based approach, consolidates it into a smaller set of principles and performance domains, and brings back practical process guidance organised by focus areas (initiating, planning, executing, monitoring and controlling, closing). Check the current edition on PMI's site before quoting exact counts in an interview.
+The question isn't which method is modern. It is **how expensive it is to change your mind**.
 
-The PMP exam itself (since 2021) covers three domains: **People, Process, Business Environment**, with roughly half of questions on agile or hybrid approaches.
-
-::: remember PMP exam domains: "PPB"
-**People** (lead the team), **Process** (deliver the work), **Business environment** (value, compliance, change).
-:::
-
-## Predictive, agile, hybrid
-
-| Approach | Fits | My example |
+| | Changing late is expensive | Changing late is cheap |
 |---|---|---|
-| **Predictive** (waterfall) | Fixed scope, long-lead hardware, regulated procurement | Data-center builds, ERP infrastructure |
-| **Agile** (Scrum/Kanban) | Evolving requirements, software | Finance and procurement apps today ([[era-ai-platform]]) |
-| **Hybrid** | Predictive frame + agile delivery inside | AI platform PoC: fixed governance gates, iterative build |
+| **We know what we need** | Predictive: data centres, hardware | Either; keep it simple |
+| **We are still finding out** | Prove it small first, then predictive | Agile: applications, AI use cases |
 
-## The artefacts that actually matter
+A server order can't be refactored. A screen can. Most of my work today is **hybrid**: a fixed frame for budget, security and go-live dates, with short iterations inside.
 
-- **Charter** (why, who, success criteria) and a **one-page plan** management can read.
-- **RAID log**: risks, assumptions, issues, dependencies, reviewed weekly.
-- **RACI** for cross-team work (who is responsible, accountable, consulted, informed).
-- **Change control** with impact on scope, time, cost.
-- **Status report**: RAG status, milestones, top risks, decisions needed.
-- **Lessons learned**, which I documented after execution.
+## Earned value, read like a doctor
 
-### Earned value in one minute
-*Typical practice.* **CPI = EV / AC** (cost efficiency), **SPI = EV / PV** (schedule efficiency). Below 1.0 means over budget or behind schedule.
+A project has a budget of 1,000,000 over 10 months. After month 4, the plan said 40% should be finished. In reality 30% is, and 360,000 has been spent.
+
+```text
+Planned value  PV = 400,000
+Earned value   EV = 300,000
+Actual cost    AC = 360,000
+
+CPI = EV ÷ AC = 0.83   each 1.00 spent produced 0.83 of work
+SPI = EV ÷ PV = 0.75   three quarters of the planned progress
+Forecast  1,000,000 ÷ 0.83 = 1,200,000 if nothing changes
+```
+
+The accountant's view says "360,000 of 400,000 spent: 40,000 *under* budget". Earned value says the project is late **and** expensive. The same data gives opposite conclusions, and that is the reason to learn it.
+
+Two cautions. SPI returns to 1.0 at the end of every project, however late, because all the work is finally earned. And "30% finished" must be counted in accepted pieces of work, not in feelings. A task reported as "90% done" may stay there for months.
+
+## Risk with numbers
+
+| Risk | Probability | Cost if it happens | Expected |
+|---|---|---|---|
+| Hardware arrives six weeks late | 30% | 200,000 | 60,000 |
+| Interface to a bank fails in test | 40% | 50,000 | 20,000 |
+| Key person leaves | 10% | 150,000 | 15,000 |
+| **Reserve to ask for** | | | **95,000** |
+
+The reserve isn't padding: it is the price of known uncertainty, and it can be defended line by line. It also has a limit. Expected value works for many small risks. One that could end the project needs a *plan*, not 10% of a number ([[risk-management]]).
+
+### What the evidence says
+
+Flyvbjerg and colleagues studied **5,392 IT projects** and found that cost overruns follow a **power law**, not the bell curve managers assume. Most overruns are small, and a few are enormous. The likely cause is dependency: one component's problem sets off others ([2022](https://ora.ox.ac.uk/objects/uuid:a6ea9269-366c-4c7a-8b05-782f5fa3b0d2)). For a project manager this means *average* overrun is a useless comfort. Reduce dependencies, deliver in separable pieces, and watch for the chain reaction.
+
+## Papers worth writing
+
+- **One-page charter:** why, success criteria, limits, who decides.
+- **RAID log:** risks, assumptions, issues, dependencies, each with an owner and a date.
+- **Decision log:** what was decided, by whom, and what was rejected. It is the document you will be happiest to have a year later.
+- **Status on one page:** what changed, what worries me, **what I need from you**.
+
+If a steering group leaves without a decision, the meeting was a presentation ([[stakeholder-management]]).
+
+## The standards today
+
+**The exam changed on 9 July 2026.** I passed the earlier version, so learn from the new outline if you are preparing now. The weights moved clearly towards business value:
+
+| Domain | Before | Since 9 July 2026 |
+|---|---|---|
+| People | 42% | 33% |
+| Process | 50% | 41% |
+| Business environment | 8% | **26%** |
+
+It still has 180 questions, now in 240 minutes, with artificial intelligence and sustainability added ([PMI](https://www.pmi.org/certifications/project-management-pmp/new-exam)).
+
+**The PMBOK Guide** also moved. The sixth edition described 49 processes in ten knowledge areas. The seventh (2021) replaced them with principles and performance domains, which many practitioners found hard to use at a desk. The eighth (2025) keeps principles and domains, and brings practical processes back.
+
+::: remember Three questions for any status report
+**What did we finish? What will hurt us next? What do you need to decide?**
+:::
 
 ::: gap Interview the copy of me
 - A project that went off track: what signal did I see first and what did I do?
@@ -65,15 +100,17 @@ The PMP exam itself (since 2021) covers three domains: **People, Process, Busine
 :::
 
 ```flashcards
-PMP exam domains? | People, Process, Business Environment.
-CPI formula? | EV / AC. Below 1 = over budget.
-SPI formula? | EV / PV. Below 1 = behind schedule.
-What is a RAID log? | Risks, Assumptions, Issues, Dependencies.
-RACI "A"? | Accountable: exactly one person owns the outcome.
+CPI and SPI formulas? | CPI = EV ÷ AC. SPI = EV ÷ PV. Below 1 is unfavourable.
+Why can a project be "under budget" and in trouble? | Less was spent because less was done. Earned value shows it.
+Weakness of SPI near the end? | It returns to 1.0 even if the project is late.
+PMP domain weights since July 2026? | People 33%, Process 41%, Business environment 26%.
+How are IT cost overruns distributed? | A power law: mostly small, a few extreme.
+What should decide predictive or agile? | How well the need is known and how expensive late change is.
 ```
 
 ## References
 
-- PMI, *A Guide to the Project Management Body of Knowledge (PMBOK Guide)*, current edition: [pmi.org/standards/pmbok](https://www.pmi.org/standards/pmbok)
-- PMI, PMP Examination Content Outline: [pmi.org/certifications/project-management-pmp](https://www.pmi.org/certifications/project-management-pmp)
-- Flyvbjerg, B. & Gardner, D. (2023). *How Big Things Get Done.* Currency. (Evidence on why large projects overrun: "think slow, act fast".)
+- PMI, *Updated PMP exam (2026)*: [pmi.org](https://www.pmi.org/certifications/project-management-pmp/new-exam)
+- PMI, *PMBOK Guide*: [pmi.org](https://www.pmi.org/standards/pmbok)
+- Flyvbjerg, B. et al. (2022). *The Empirical Reality of IT Project Cost Overruns: Discovering a Power-Law Distribution.* Journal of Management Information Systems 39(3), 607–639: [ora.ox.ac.uk](https://ora.ox.ac.uk/objects/uuid:a6ea9269-366c-4c7a-8b05-782f5fa3b0d2)
+- Flyvbjerg, B., Gardner, D. (2023). *How Big Things Get Done.* Currency.

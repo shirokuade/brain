@@ -1,97 +1,119 @@
 ---
 title: SAP ERP infrastructure: DR site, primary site and the $13.6M migration
 group: career
-summary: Designed the SAP ERP DR site (2019–20) and new primary site (2020–21) on Oracle SPARC/Solaris, NetApp, NetBackup and Cisco ACI, then migrated ERP and non-ERP to the new data center with minimal downtime.
+summary: The SAP recovery site, the new primary site and a $13.6M migration with minimal downtime. What I did, why the order of the phases matters, and the arithmetic that turns "minimal" into a number.
 order: 6
 years: 2019–2022
 tags: sap, erp, oracle, sparc, solaris, m12-2s, supercluster, netapp, netbackup, cisco aci, migration, cutover, dr
 links: career-journey, project-itsm-private-cloud, project-bcp-chargeback, sap-infrastructure, oracle-sparc-solaris, oracle-supercluster, oracle-database-rac, oracle-data-guard, oracle-licensing, netapp-ontap, netbackup-backup, cisco-networking-aci, data-center-migration-playbook, bcp-dr-fundamentals, project-management-pmp, procurement-vendor-management
 ---
 
-**My biggest project.** Pertamina's SAP ERP runs finance, procurement and supply chain for one of Indonesia's largest companies. Between 2019 and 2022 I was **project manager and technical lead** for its infrastructure: first a new disaster-recovery site, then a new primary site, then the migration of the ERP and non-ERP environments into the new data center.
+**This is my biggest project.** SAP runs finance, procurement and supply chain at Pertamina. If it stops, invoices, purchases and deliveries stop with it. Between 2019 and 2022 I was **project manager and technical lead** for its infrastructure.
 
 ```numbers
-$13.6M | migration programme (IDR 220bn)
-3 | phases: DR site → primary site → migration
-~300 | engineers coordinated at go-live
-2,000+ | users in go-live validation
-minimal | downtime at cutover
+$13.6M | ERP and non-ERP migration
+3 | phases
+~300 | engineers at go-live
+2,000+ | users at go-live
 ```
 
-## The three phases
+## Three phases, in this order
 
 ```mermaid
 timeline
-  title SAP ERP infrastructure programme
-  2019–2020 : Design & build the DR site : SPARC/Solaris, NetApp, NetBackup, Cisco ACI
-  2020–2021 : Design & build the new primary site : sized to SAP performance & availability
-  2021–2022 : Migrate ERP + non-ERP to the new DC : rehearsed cutover, go-live, hypercare
+  title SAP ERP infrastructure, 2019 to 2022
+  2019–2020 : Recovery site designed and delivered
+  2020–2021 : New primary site designed and delivered
+  2021–2022 : ERP and non-ERP moved to the new data centre
 ```
 
-## The stack
+Building the **recovery site first** looks backwards, since nobody works there. It is a good order for three reasons. The risky phases that follow happen with a working copy elsewhere. The team learns the new platform where a mistake costs less. And the primary design inherits every correction.
+
+## The platform
 
 ```mermaid
 flowchart TB
-  subgraph APP[SAP application layer]
-    SAPAPP[SAP NetWeaver ABAP/Java<br/>app servers · ASCS/ERS]
-  end
-  subgraph DB[Database layer]
-    ORA[(Oracle Database<br/>RAC / single instance)]
-  end
-  subgraph COMP[Compute]
-    SPARC[Oracle SPARC servers<br/>M12-2S · SuperCluster<br/>Solaris LDoms & zones]
-  end
-  subgraph STOR[Storage & protection]
-    NA[(NetApp)] --- NBU[Veritas NetBackup]
-  end
-  NET[Cisco ACI fabric] --- COMP
-  SAPAPP --> ORA --> SPARC --> NA
-  ORA -. Data Guard / ADG .-> DR[(DR site standby)]
+  APP[SAP application servers] --> DB[(Oracle Database)]
+  DB --> SP[Oracle SPARC servers<br/>with Solaris virtual servers]
+  SP --> ST[(NetApp storage)]
+  ST --> BK[Veritas NetBackup]
+  NET[Cisco ACI network] --- APP
+  NET --- SP
+  DB -.->|replication| DR[(Recovery site)]
 ```
 
-Deep dives: [[sap-infrastructure]] · [[oracle-sparc-solaris]] · [[oracle-supercluster]] · [[oracle-database-rac]] · [[oracle-data-guard]] · [[netapp-ontap]] · [[netbackup-backup]] · [[cisco-networking-aci]]
+| Layer | Chapter | The question that decided the design |
+|---|---|---|
+| SAP | [[sap-infrastructure]] | How many SAPS, and which parts are single points of failure? |
+| Database | [[oracle-database-rac]], [[oracle-data-guard]] | How much data may be lost, and how fast must a role change be? |
+| Servers | [[oracle-sparc-solaris]], [[oracle-supercluster]] | How many licensed cores buy the needed performance? ([[oracle-licensing]]) |
+| Storage and backup | [[netapp-ontap]], [[netbackup-backup]] | What latency at peak, and how long does a restore take? |
+| Network | [[cisco-networking-aci]] | Which systems must keep their addresses? |
 
-## What I did (from my CV)
+## What I did
 
-- **Designed** the DR site and then the primary site, **sized to SAP performance and availability requirements**.
-- Ran **vendor market assessments and proofs of concept**, and reported progress and risks to management.
-- **Managed the $13.6M migration** of ERP and non-ERP environments to the new data center with **minimal downtime**, coordinating network, application and **SAP Basis** teams through cutover and go-live.
-- Oversaw infrastructure for **Solaris-based virtual servers, mission-critical servers and high-performance storage**.
-- Coordinated about **300 engineers and 2,000+ users** for the go-live event.
+- **Designed and delivered** both sites, sized to SAP performance and availability requirements.
+- Ran **vendor market assessments and proofs of concept**.
+- **Managed the migration**, coordinating network, application and SAP Basis teams through cutover and go-live.
+- Oversaw the infrastructure for **Solaris virtual servers, mission-critical servers and high-performance storage**.
+- Coordinated about **300 engineers and more than 2,000 users** for the go-live.
+- Reported progress and risk to management.
 
-## Typical practice: how a minimal-downtime SAP migration is run
-*How practitioners usually do it. Replace with what actually happened.*
+## How "minimal downtime" is made
+
+*Typical practice, with invented numbers. It describes the method, not our exact runbook.*
+
+Suppose the database is 30 TB and the link between sites is 10 Gbit/s, of which about 70% is usable: 875 MB a second.
+
+```text
+Copy everything during the outage
+30,000,000 MB ÷ 875 MB/s = 34,300 s = 9.5 hours, before any check
+
+Copy ahead, and replicate changes continuously
+Final changes at cutover: 5 GB → about 6 seconds
+```
+
+The size of the database disappears from the downtime. That is the whole trick, and with Oracle it is called a **Data Guard switchover**: the old primary finishes, sends its last changes, and the two databases exchange roles without losing data. What remains in the window is human:
+
+| Step | Minutes |
+|---|---|
+| Stop users, interfaces and jobs, and confirm that they stopped | 45 |
+| Stop SAP | 20 |
+| Change database roles | 15 |
+| Change names, addresses, mounts | 30 |
+| Start SAP, technical checks | 45 |
+| Business users test | 90 |
+| Decision, open to all | 15 |
+| **Total** | **260, about 4 h 20 min** |
+
+Look at where the time is. The database step is 6% of it. **Testing and coordination dominate**, which is why rehearsals shorten an outage more than faster hardware does. And the decision to go back must be made *before* there is no time left to do so. If going back needs 90 minutes and the window closes at 06:00, the last honest go/no-go is at 04:30.
 
 ```mermaid
 flowchart LR
-  D[1 Discover<br/>landscape, interfaces,<br/>batch, DNS, certs] --> B[2 Build target<br/>burn-in, baseline]
-  B --> R[3 Replicate<br/>Data Guard / SnapMirror]
-  R --> M[4 Mock cutovers<br/>time every step]
-  M --> C[5 Cutover<br/>freeze → sync → switchover<br/>→ tech checks → business tests]
-  C --> G{Go / No-go}
-  G -->|Go| H[6 Hypercare]
-  G -->|No-go| RB[Rollback to old DC]
+  D[Discover<br/>interfaces, jobs,<br/>fixed addresses] --> B[Build<br/>and measure]
+  B --> R[Replicate]
+  R --> M[Rehearse<br/>with a stopwatch]
+  M --> C[Cut over]
+  C --> G{Go?}
+  G -->|yes| H[Extra support<br/>first weeks]
+  G -->|no| X[Return to<br/>the old site]
 ```
 
-1. **Discovery**: SAP landscape (DEV/QAS/PRD), interfaces (banks, tax, partners), batch jobs, hard-coded IPs, certificates.
-2. **Build** the target and baseline performance against the old site.
-3. **Replicate** data ahead of time so cutover only needs a final sync: Oracle **Data Guard** switchover is the standard minimal-downtime method for Oracle; storage replication is an alternative ([[oracle-data-guard]]).
-4. **Rehearse**: at least one full mock cutover to produce a timed runbook and prove the downtime window.
-5. **Cutover**: change freeze → final sync → role switch → start SAP → technical checks → **business validation by key users** → go/no-go.
-6. **Rollback** stays possible until sign-off: the old primary becomes the standby.
-7. **Hypercare**: extra support for the first weeks.
+Discovery finds what replication can't move: a bank that only accepts the old address, a job on somebody's desk, a certificate tied to a host name. The full method is in [[data-center-migration-playbook]], and the SAP steps are in [[sap-cutover-runbook]].
 
-Full playbook: [[data-center-migration-playbook]]. SAP-specific runbook with transactions: [[sap-cutover-runbook]]. HA/DR design reasoning: [[sap-ha-dr]].
+## Coordinating 300 engineers
 
-::: remember "Minimal downtime" = R-R-R
-**Replicate early, Rehearse twice, keep Rollback ready.**
+At this scale the problem isn't technical knowledge. It is that 300 capable people can't all talk to each other. *Common practice* is one timed runbook, one channel for decisions, one named owner per step, and progress reported at fixed times rather than on request. Each person needs to know three things: **my step, what I wait for, whom I tell.**
+
+::: remember Replicate, rehearse, return
+**Replicate** early so that size stops mattering. **Rehearse** with a stopwatch. Keep the way to **return** open until the business says yes.
 :::
 
-::: story STAR: "Tell me about your most complex project"
-**S:** Pertamina's SAP ERP needed new primary and DR infrastructure and a move to a new data center, without stopping finance and supply chain.
-**T:** As PM and technical lead, design both sites and deliver the migration on budget with minimal downtime.
-**A:** Sized SPARC/Solaris, NetApp, NetBackup and Cisco ACI to SAP requirements; ran market assessments and PoCs; built the DR site first so the migration had a safety net; rehearsed cutover with network, application and SAP Basis teams; ran go-live with about 300 engineers and 2,000+ users validating.
-**R:** A $13.6M programme delivered with minimal downtime and a DR site in place from day one.
+::: story In STAR form
+**S:** SAP needed new recovery and primary infrastructure, and a move to a new data centre, while finance and supply chain kept running.
+**T:** As project manager and technical lead, design both sites and deliver the migration.
+**A:** Sized SPARC, NetApp, NetBackup and Cisco ACI to SAP requirements, ran market assessments and proofs of concept, delivered the recovery site first, and coordinated network, application and SAP Basis teams through cutover.
+**R:** A $13.6M migration completed with minimal downtime, with about 300 engineers and more than 2,000 users in the go-live.
 :::
 
 ::: gap Interview the copy of me: the details interviewers ask for
@@ -104,14 +126,15 @@ Full playbook: [[data-center-migration-playbook]]. SAP-specific runbook with tra
 :::
 
 ```flashcards
-Why build the DR site before the new primary? | It gives a safety net: production is protected while the riskier primary build and migration happen.
-Standard minimal-downtime method for moving an Oracle DB? | Data Guard: build a standby at the target, then switchover (role swap).
-What is SAP Basis? | The SAP technical administration team/discipline: installs, transports, kernel, DB/OS interface.
-What makes a cutover reversible? | Keep the old primary as standby; no destructive steps before go/no-go.
+Why build the recovery site first? | Later phases are protected, and the primary design inherits the lessons.
+Why does database size stop mattering in a switchover? | The data was copied in advance; only the last changes move.
+Largest part of a cutover window? | Testing and coordination, not the database.
+Latest honest go/no-go time? | End of the window minus the time needed to go back.
+What can replication not discover? | Interfaces, fixed addresses, certificates and forgotten jobs.
 ```
 
 ## References
 
-- SAP Help Portal (SAP NetWeaver, installation and system copy guides): [help.sap.com](https://help.sap.com/docs/)
-- Oracle Data Guard Concepts and Administration: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/index.html)
-- Oracle MAA (Maximum Availability Architecture): [oracle.com/database/technologies/high-availability/maa.html](https://www.oracle.com/database/technologies/high-availability/maa.html)
+- Oracle, *Data Guard Role Transitions*: [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/23/sbydb/managing-oracle-data-guard-role-transitions.html)
+- Oracle, *Role Transition, Assessment, and Tuning* (High Availability Best Practices): [docs.oracle.com](https://docs.oracle.com/en/database/oracle/oracle-database/19/haovw/role-transition-assessment-tuning-and-troubleshooting.html)
+- SAP Help Portal: [help.sap.com](https://help.sap.com/docs/)

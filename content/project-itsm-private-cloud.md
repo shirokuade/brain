@@ -1,73 +1,80 @@
 ---
 title: ITSM platform, private-cloud automation and VDI
 group: career
-summary: $2.4M BMC ITSM shared-service platform for 50,000 users, a vRealize self-service portal that cut provisioning time 87%, and VDI from 30 to 300 desktops.
+summary: A $2.4M service-request platform for 50,000 users and a self-service portal that cut provisioning time by 87%: two projects that turned infrastructure into a service, with the sizing arithmetic behind them.
 order: 5
 years: 2018–2020
 tags: bmc, itsm, remedy, helix, vrealize, aria, self-service, vdi, horizon, rhel, oracle, all-flash
 links: career-journey, project-nonerp-platform, project-erp-migration, vrealize-automation, vdi-horizon, linux-rhel, oracle-database-rac, netapp-ontap, itil4-service-management, capacity-planning, chargeback-finops, sre-bridge
 ---
 
-Three projects ran side by side in this period. Together they moved the team from **building infrastructure** to **offering it as a service**.
+Until 2018 my projects produced infrastructure. These two produced something people could **ask for**. That is a bigger change than it sounds, because a server only has to work, while a service has to be understood by someone who will never see the server.
 
 ```mermaid
 flowchart LR
-  A[BMC ITSM platform<br/>$2.4M · 50,000 users] --> S((IT as a<br/>service))
-  B[vRealize self-service<br/>−87% provisioning] --> S
-  C[VDI 30 → 300<br/>dedicated desktops] --> S
+  A[Service-request platform<br/>$2.4M, 50,000 users] --> S((Infrastructure<br/>as a service))
+  B[vRealize portal<br/>87% less provisioning time] --> S
+  S --> C[Later: price list<br/>and chargeback]
 ```
 
-## 1. BMC ITSM shared-service platform ($2.4M)
+## 1. The service-request platform
 
-**What:** Project manager (2018–2019) for the **BMC ITSM shared-service pilot** and the **$2.4M ITSM modernisation**: new infrastructure for a **service-request platform for 50,000 users** in Pertamina's shared-services organisation.
+I was project manager (2018–2019) for the **BMC ITSM shared-service pilot** and the **$2.4M modernisation** that followed, for Pertamina's shared-services organisation: a request platform for **50,000 users**. I led the team through design and **capacity sizing** of the critical systems, and we commissioned **Red Hat Enterprise Linux** servers as the base for applications and databases. In the same period I delivered **all-flash storage** and an **Oracle database backend migration** to improve performance and reliability.
 
-**What I did**
-- Led design and **capacity sizing** of the critical systems.
-- Commissioned **Red Hat Enterprise Linux** servers as the base for application and database tiers ([[linux-rhel]]).
-- Moved the backend to **Oracle Database** on **all-flash** storage for performance ([[netapp-ontap]]).
+### What do 50,000 users mean for a server?
 
-### Typical practice: sizing for 50,000 named users
-*How practitioners usually approach it.*
-- Convert **named users → concurrent users** (often a few percent to ~10% for a service portal) and transactions per hour at peak.
-- Use the vendor's **sizing guide** (BMC publishes Helix/Remedy sizing guidance) for app, mid-tier and DB nodes.
-- Design **HA**: at least two app/mid-tier nodes behind a load balancer, database with a standby.
-- Database workloads are random-I/O heavy: **flash** gives sub-millisecond latency and predictable response times.
+*Typical practice, with assumed percentages.* The number of users is almost useless by itself. What matters is how many are active **at the same moment**, and that follows from Little's law: *concurrent = arrivals per hour × time each one stays*.
 
-## 2. Private cloud automation with vRealize (−87%)
+```text
+Users                                  50,000
+Active in the busiest hour, 8%          4,000
+Average visit                              10 minutes
+Concurrent sessions  4,000 × 10 ÷ 60 =    667
+Page requests, one each 20 s  667 ÷ 20 =   33 per second
+```
 
-**What:** A **VMware vRealize** self-service portal (now called VMware Aria Automation) so teams could request servers and databases without manual tickets. **Provisioning time fell by 87%.** It also included an **automated disposal** process that reclaimed unused resources.
+So "50,000 users" becomes "about 700 sessions and 33 requests a second". That is a modest system for normal days. Then ask what isn't normal: the Monday after a password policy changes, or a portal announcement sent to everybody at once. If 20% arrive within ten minutes, the same formula gives 10,000 sessions. **Size for the normal peak, and design how the system behaves in the abnormal one:** a queue, a static page, a staggered announcement.
+
+The database deserves separate attention. Ticket systems do many small random reads and writes, exactly where flash storage helps most. Moving from about 8 ms to under 1 ms per read changes a screen that needs 200 reads in sequence from 1.6 seconds to 0.2 ([[storage-fundamentals]]).
+
+## 2. The self-service portal: 87% faster
+
+I launched a private-cloud initiative on **VMware vRealize**: a **self-service portal** with **automated provisioning of servers and databases**, and an **automated disposal process** for unused resources. Provisioning time fell by **87%**.
+
+What does 87% mean? The new time is 13% of the old one, so delivery became about **7.7 times faster**. If a request took five working days, it now takes about five hours. Cuts of that size rarely come from faster machines. They come from removing the waiting between teams, which [[vrealize-automation]] explains step by step.
 
 ```mermaid
 sequenceDiagram
   participant U as Requester
-  participant P as vRealize portal
-  participant A as Approver
-  participant O as Orchestrator workflows
-  participant I as vSphere / IPAM / AD / Backup
-  U->>P: Pick catalogue item (VM, DB) + size
-  P->>A: Approval policy (if needed)
-  A-->>P: Approve
-  P->>O: Run blueprint
-  O->>I: Clone template, IP, DNS, join AD, register backup, monitoring
-  I-->>U: Ready, with lease expiry date
-  Note over P,I: Lease expires → reminder → automated reclaim
+  participant P as Portal
+  participant W as Workflows
+  participant I as Infrastructure
+  U->>P: Choose a server or database and a size
+  P->>W: Start the standard build
+  W->>I: Create and configure
+  I-->>U: Ready to use
+  Note over P,I: When no longer used: automated disposal
 ```
 
-Deep dive: [[vrealize-automation]]. Why it matters today: this *is* platform engineering (an internal developer platform), before the term was popular. See [[sre-bridge]].
+The **disposal** half is the part I'd defend first. Without it, a fast portal fills the storage faster than the old process ever could.
 
-## 3. VDI from 30 to 300 desktops
+## 3. Also in these years
 
-Scaled **VMware Horizon** virtual desktops **ten times, from 30 to 300 dedicated desktops**, giving developers isolated environments so proprietary code stayed in the data center. Deep dive: [[vdi-horizon]].
+I coordinated with **banking partners** during the deployment of an SAP finance module, to keep connectivity stable and transactions reliable ([[sap-infrastructure]]). The virtual desktop service, launched with the [[project-nonerp-platform|non-ERP platform]], later grew from **30 to 300 dedicated desktops** ([[vdi-horizon]]).
 
-## 4. SAP finance rollout: banking connectivity
+## The lesson that lasted
 
-Coordinated with **banking partners** during the deployment of a new SAP finance module, keeping data connectivity stable and transactions reliable. (Context for [[sap-infrastructure]].)
+A portal, a price list and a service owner are three views of one idea: **the people who use infrastructure should be able to see it, choose it and give it back.** Today the industry calls this platform engineering. The languages are Terraform and Kubernetes, and the questions are the same ([[sre-bridge]], [[terraform-iac]]).
 
-::: story STAR: "Tell me about something you automated"
-**S:** Server requests went through tickets and manual build steps, taking days, and nobody removed servers when projects ended.
-**T:** Make provisioning self-service without losing control.
-**A:** Built a vRealize catalogue of standard blueprints with approval policies, wired the workflows to IP management, AD, backup and monitoring, and added leases with automated reclaim.
-**R:** Provisioning time down **87%**, and capacity returned automatically when leases expired, which later fed the [[chargeback-finops|chargeback model]].
+::: remember Users, active, at once
+**Users** are a number for the slide. **Active users** are a number for the licence. **Users at once** are the number for the server.
+:::
+
+::: story In STAR form
+**S:** Servers and databases were provisioned slowly, and unused resources stayed allocated.
+**T:** Offer them as self-service, without losing control of capacity.
+**A:** Launched a vRealize portal with automated provisioning for servers and databases, plus an automated disposal process.
+**R:** Provisioning time down 87%, with better use of resources.
 :::
 
 ::: gap Interview the copy of me
@@ -78,14 +85,16 @@ Coordinated with **banking partners** during the deployment of a new SAP finance
 :::
 
 ```flashcards
-ITSM project value and users? | $2.4M, 50,000 users, BMC ITSM on RHEL with an Oracle backend on all-flash.
-What is vRealize Automation called now? | VMware Aria Automation (renamed in 2022; VMware is now part of Broadcom).
-What stops VM sprawl in a self-service portal? | Leases with expiry, reminders and automated reclaim, plus showback.
-VDI growth? | 30 → 300 dedicated Horizon desktops (×10).
+ITSM project value and audience? | $2.4M, 50,000 users.
+Little's law for sessions? | Concurrent = arrival rate × time each session lasts.
+4,000 visits an hour of 10 minutes each: how many at once? | About 667.
+An 87% cut in time equals what speed-up? | About 7.7 times faster (1 ÷ 0.13).
+What is vRealize Automation called in VCF 9? | VCF Automation; it was Aria Automation in between.
+Which half of a self-service portal is easy to forget? | Disposal of what is no longer used.
 ```
 
 ## References
 
-- VMware Aria Automation documentation: [techdocs.broadcom.com](https://techdocs.broadcom.com/us/en/vmware-cis/aria/aria-automation.html)
+- Little, J. D. C. (1961). *A Proof for the Queuing Formula: L = λW.* Operations Research 9(3): [doi.org/10.1287/opre.9.3.383](https://doi.org/10.1287/opre.9.3.383)
 - BMC Helix ITSM documentation: [docs.bmc.com](https://docs.bmc.com/xwiki/bin/view/Service-Management/IT-Service-Management/BMC-Helix-ITSM)
-- Skelton, M. & Pais, M. (2019). *Team Topologies* (platform teams and self-service). IT Revolution.
+- Skelton, M., Pais, M. (2019). *Team Topologies.* IT Revolution Press. ISBN 9781942788812.
