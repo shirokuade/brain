@@ -4,10 +4,10 @@ group: practice
 summary: Projects fail between people more often than between machines. Finding who can stop you, understanding why a sensible person says no, a steering meeting that ends in a decision, and why consensus is slower and then faster.
 order: 16
 tags: stakeholder management, raci, power interest grid, steering committee, communication plan, sponsor, change management, adkar, consensus
-links: leading-across-cultures, leading-difficult-conversations, project-management-pmp, risk-management, procurement-vendor-management, project-bcp-chargeback, service-ownership-lifecycle
+links: steering-committee-practice, leading-across-cultures, leading-difficult-conversations, project-management-pmp, risk-management, procurement-vendor-management, project-bcp-chargeback, service-ownership-lifecycle
 ---
 
-*This page is the overview. Two deep dives follow: [[leading-across-cultures|teams in several countries]] and [[leading-difficult-conversations|difficult conversations and decisions in the Nordics]].*
+*This page is the overview. Three deep dives follow: [[leading-across-cultures|teams in several countries]], [[leading-difficult-conversations|difficult conversations and decisions in the Nordics]], and [[steering-committee-practice|a steering committee through one project]].*
 
 A price list for infrastructure ([[project-bcp-chargeback]]) and a go-live with about 300 engineers and more than 2,000 users ([[project-erp-migration]]) have something in common. The technical part can be planned. Whether people **accept** it has to be earned.
 

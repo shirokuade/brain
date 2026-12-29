@@ -4,10 +4,10 @@ group: infra
 summary: Preparing Linux for a large database: why HugePages save gigabytes with the arithmetic shown, the changed advice on Transparent HugePages, disks for ASM, a checklist, and questions with answers.
 order: 10.3
 tags: linux, oracle linux, rhel, oracle database, preinstall rpm, hugepages, transparent hugepages, sga, shmmax, sysctl, limits.conf, tuned, io scheduler, udev, asm, asmlib, afd, numa, swappiness, database tuning
-links: linux-rhel, linux-boot-storage, linux-security-patching, linux-performance, oracle-database-rac, rac-operations, sparc-to-x86-migration, sql-server-internals
+links: linux-server-year, linux-rhel, linux-boot-storage, linux-security-patching, linux-performance, oracle-database-rac, rac-operations, sparc-to-x86-migration, sql-server-internals
 ---
 
-*Part 3 of the [[linux-rhel|Linux chapter]]. Previous: [[linux-security-patching|security and patching]].*
+*Part 3 of the [[linux-rhel|Linux chapter]]. Previous: [[linux-security-patching|security and patching]]. Next: [[linux-server-year|a server year]].*
 
 The Oracle databases of my ERP years stood on SPARC and Solaris ([[oracle-sparc-solaris]]). When such systems move, they usually move to Linux on x86 ([[sparc-to-x86-migration]]). This page is what I would check there. It comes from Oracle's and Red Hat's documents.
 

@@ -4,7 +4,7 @@ group: infra
 summary: Chapter hub. What makes Enterprise Linux an enterprise product, the first five minutes on a sick server, the traps with memory and disk, which release to choose with dates, and how a container is only a process.
 order: 10
 tags: linux, rhel, red hat, systemd, lvm, selinux, dnf, kernel tuning, hugepages, cgroups, containers
-links: linux-boot-storage, linux-security-patching, linux-database-tuning, era-infra-engineer, project-itsm-private-cloud, oracle-sparc-solaris, kubernetes, ai-platform-architecture
+links: linux-server-year, linux-boot-storage, linux-security-patching, linux-database-tuning, era-infra-engineer, project-itsm-private-cloud, oracle-sparc-solaris, kubernetes, ai-platform-architecture
 ---
 
 I administered production **Red Hat Enterprise Linux**, and in the $2.4M service-request project we commissioned the **RHEL servers** that carried application and database ([[project-itsm-private-cloud]]). The AI stack I work on now stands on Linux as well ([[ai-platform-architecture]]).
@@ -16,6 +16,7 @@ I administered production **Red Hat Enterprise Linux**, and in the $2.4M service
 | 1 | [[linux-boot-storage|Boot, systemd, storage, multipath]] | From firmware to login, unit files, growing disks online, rescue |
 | 2 | [[linux-security-patching|SELinux, hardening, patching]] | Reading denials, baselines, patch rings, upgrades |
 | 3 | [[linux-database-tuning|Tuning Linux for databases]] | HugePages arithmetic, limits, disks for Oracle |
+| 4 | [[linux-server-year|150 servers through one year]] | Releases, access, certificates, timers, four faults |
 | Also | [[linux-performance|Performance method]] | From symptom to cause |
 
 ## What you pay for

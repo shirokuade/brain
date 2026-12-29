@@ -4,7 +4,7 @@ group: practice
 summary: Five years of the same 100 machines, once bought and once rented. Why the answer changes with one assumption, what money in the future is worth, the costs both sides forget, the price of one invoice, and seven interview questions with finance on the other side of the table.
 order: 8.1
 tags: business case, tco, npv, discounting, cloud versus on premises, break even, sensitivity, capex, opex, depreciation, unit cost, finops, cost optimisation, interview questions, finance
-links: chargeback-finops, capacity-forecast-practice, capacity-planning, azure-cost-design-questions, vmware-broadcom-changes, project-bcp-chargeback, stakeholder-management, pm-money-change, tender-rfp-evaluation, architecture-worked-case
+links: chargeback-first-year, chargeback-finops, capacity-forecast-practice, capacity-planning, azure-cost-design-questions, vmware-broadcom-changes, project-bcp-chargeback, stakeholder-management, pm-money-change, tender-rfp-evaluation, architecture-worked-case
 ---
 
 *A deep dive that continues [[chargeback-finops|chargeback, showback and FinOps]]. It goes together with [[capacity-forecast-practice|the forecast]].*

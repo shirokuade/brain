@@ -4,10 +4,10 @@ group: practice
 summary: Feedback that changes something, leading people who don't report to you, delegating in steps, how a proposal is anchored in a Swedish company and when a union must be asked first, a conflict played through, and seven interview questions with answers.
 order: 16.2
 tags: leadership, feedback, conflict, delegation, influence without authority, matrix organisation, förankring, mbl, union, consensus, disagreement, one to one, performance, interview questions, nordic
-links: stakeholder-management, leading-across-cultures, software-team-lead, pm-difficult-situations, service-owner-decisions, project-erp-migration, itil-incident-problem-change
+links: steering-committee-practice, stakeholder-management, leading-across-cultures, software-team-lead, pm-difficult-situations, service-owner-decisions, project-erp-migration, itil-incident-problem-change
 ---
 
-*Part 2 of the chapter on [[stakeholder-management|stakeholders and leadership]]. Previous: [[leading-across-cultures|teams in several countries]].*
+*Part 2 of the chapter on [[stakeholder-management|stakeholders and leadership]]. Previous: [[leading-across-cultures|teams in several countries]]. Next: [[steering-committee-practice|a steering committee through one project]].*
 
 A technical lead rarely has the power to order anything. Most of the people needed report to somebody else. What remains are conversations. These are typical ones, with invented people.
 

@@ -831,8 +831,35 @@
     "cloud cost",
     "unit economics"
    ],
-   "words": 977,
-   "text": " This page is the overview. A deep dive follows infrastructure business case the business case, own room or cloud . As infrastructure and cloud architect I built the pricing and chargeback model with finance for a VMware private cloud, which presented IT as a service provider to the group's subsidiaries project bcp chargeback . The numbers below are invented to show the method. Why put a price on a server? When infrastructure is free, demand has no limit and nobody returns anything. A price does three jobs. It recovers cost , it makes waste visible to the person who can stop it, and it turns \"IT is expensive\" into a conversation about which service, how much of it, and whether it is worth it. A rate card, step by step 1. The yearly cost pool Cost Calculation Per year Servers 1,500,000 ÷ 5 years 300,000 Storage 1,000,000 ÷ 5 years 200,000 Hypervisor and management licences Subscription 250,000 Hardware support 100,000 Power, cooling, space 100,000 People who run it 250,000 Total 1,200,000 2. Split it over what customers can count. Say compute carries 800,000 and storage 400,000. Within compute, divide the cost between processor and memory. A half and half split is a common simple start. 3. Divide by what you expect to sell, not by what you own 4. A price someone can recognise. A machine with 4 vCPU, 16 GB and 200 GB costs 23.8 + 23.8 + 9.5, about 57 a month . The mistake that sinks models is in step 3. Dividing by the full 8,000 vCPU gives a rate of 4.17, which looks more attractive. With 70% sold it recovers only 70% of the cost, and the platform loses 360,000 a year while everyone praises its prices. Then the opposite trap if customers leave and the same cost is spread over fewer of them, rates rise and more leave. Agree in advance who carries unused capacity. A strategic platform usually needs a central budget for its first two years. Showback, then chargeback Showback Chargeback What happens You report what each unit used and what it would cost The amount moves between budgets Needs Metering and tidy ownership data Finance, tax and legal agreement, a dispute process Changes behaviour Somewhat Strongly Risk Reports nobody reads Arguments about cents Run showback for several months first. It exposes wrong owners and strange numbers while they are still embarrassing and not yet expensive. Between separate legal entities, such as subsidiaries, real invoices raise transfer pricing and tax questions, so finance designs that part, not IT . Prices are design decisions People respond to what you charge for, so choose deliberately Charge for what was reserved, not only for what was used. A large idle machine blocks capacity for others. Show expensive software separately. If an Oracle licence hides inside \"VM price\", everyone subsidises it and no one questions it oracle licensing . Make the right choice the cheap one. A lower price for automatic expiry fills the test environment with things that disappear by themselves. Keep the card on one page. Ten lines people understand beat sixty precise ones. FinOps the same discipline, faster In the cloud, engineers spend money by deploying, so finance can't act as gatekeeper before each purchase. The FinOps Foundation's 2026 definition calls FinOps \"an operational framework and cultural practice which maximizes the business value of technology \". The word used to be cloud . The framework now covers SaaS, data centres , data platforms and AI as well 2026 update https //www.finops.org/insights/2026 finops framework/ , which brings on premises chargeback back into the same field. Phase Question On premises equivalent Inform Who spends what, and on what? Metering, the rate card Optimize What can be smaller, off, or bought better? Reclaiming, right sizing, vendor negotiation Operate How do we keep it that way? Quotas, leases, monthly review The mature measure is unit cost cost per invoice processed, per active user, per thousand answers from an assistant. A bill that rises 20% while the business do"
+   "words": 983,
+   "text": " This page is the overview. Two deep dives follow infrastructure business case the business case, own room or cloud and chargeback first year the first year of chargeback . As infrastructure and cloud architect I built the pricing and chargeback model with finance for a VMware private cloud, which presented IT as a service provider to the group's subsidiaries project bcp chargeback . The numbers below are invented to show the method. Why put a price on a server? When infrastructure is free, demand has no limit and nobody returns anything. A price does three jobs. It recovers cost , it makes waste visible to the person who can stop it, and it turns \"IT is expensive\" into a conversation about which service, how much of it, and whether it is worth it. A rate card, step by step 1. The yearly cost pool Cost Calculation Per year Servers 1,500,000 ÷ 5 years 300,000 Storage 1,000,000 ÷ 5 years 200,000 Hypervisor and management licences Subscription 250,000 Hardware support 100,000 Power, cooling, space 100,000 People who run it 250,000 Total 1,200,000 2. Split it over what customers can count. Say compute carries 800,000 and storage 400,000. Within compute, divide the cost between processor and memory. A half and half split is a common simple start. 3. Divide by what you expect to sell, not by what you own 4. A price someone can recognise. A machine with 4 vCPU, 16 GB and 200 GB costs 23.8 + 23.8 + 9.5, about 57 a month . The mistake that sinks models is in step 3. Dividing by the full 8,000 vCPU gives a rate of 4.17, which looks more attractive. With 70% sold it recovers only 70% of the cost, and the platform loses 360,000 a year while everyone praises its prices. Then the opposite trap if customers leave and the same cost is spread over fewer of them, rates rise and more leave. Agree in advance who carries unused capacity. A strategic platform usually needs a central budget for its first two years. Showback, then chargeback Showback Chargeback What happens You report what each unit used and what it would cost The amount moves between budgets Needs Metering and tidy ownership data Finance, tax and legal agreement, a dispute process Changes behaviour Somewhat Strongly Risk Reports nobody reads Arguments about cents Run showback for several months first. It exposes wrong owners and strange numbers while they are still embarrassing and not yet expensive. Between separate legal entities, such as subsidiaries, real invoices raise transfer pricing and tax questions, so finance designs that part, not IT . Prices are design decisions People respond to what you charge for, so choose deliberately Charge for what was reserved, not only for what was used. A large idle machine blocks capacity for others. Show expensive software separately. If an Oracle licence hides inside \"VM price\", everyone subsidises it and no one questions it oracle licensing . Make the right choice the cheap one. A lower price for automatic expiry fills the test environment with things that disappear by themselves. Keep the card on one page. Ten lines people understand beat sixty precise ones. FinOps the same discipline, faster In the cloud, engineers spend money by deploying, so finance can't act as gatekeeper before each purchase. The FinOps Foundation's 2026 definition calls FinOps \"an operational framework and cultural practice which maximizes the business value of technology \". The word used to be cloud . The framework now covers SaaS, data centres , data platforms and AI as well 2026 update https //www.finops.org/insights/2026 finops framework/ , which brings on premises chargeback back into the same field. Phase Question On premises equivalent Inform Who spends what, and on what? Metering, the rate card Optimize What can be smaller, off, or bought better? Reclaiming, right sizing, vendor negotiation Operate How do we keep it that way? Quotas, leases, monthly review The mature measure is unit cost cost per invoice processed, per active user, per thousand answers from "
+  },
+  {
+   "slug": "chargeback-first-year",
+   "title": "Cost deep dive 2: the first year of chargeback",
+   "group": "practice",
+   "summary": "The rate card was the easy part. Finding an owner for a thousand machines, the first bill and the complaints it brings, a dispute process, four ways to split shared costs, a year-end gap worked out in numbers, legal entities, Kubernetes and AI, and seven interview questions.",
+   "years": "",
+   "order": 8.2,
+   "tags": [
+    "chargeback",
+    "showback",
+    "cost allocation",
+    "metering",
+    "ownership",
+    "tagging",
+    "shared costs",
+    "dispute process",
+    "true-up",
+    "transfer pricing",
+    "kubernetes cost",
+    "opencost",
+    "ai cost",
+    "finops",
+    "interview questions"
+   ],
+   "words": 2597,
+   "text": " A deep dive that continues chargeback finops chargeback, showback and FinOps . Previous infrastructure business case own room or cloud . I built a pricing and chargeback model together with finance for a VMware private cloud. That story is in project bcp chargeback . This page describes what typically happens in the twelve months after such a rate card is approved. The company, the names and all amounts here are invented. The company has 1,000 virtual machines and four business units. The platform costs 1,200,000 a year. The rate card from the chargeback finops overview is approved 5.95 for a vCPU, 1.49 for a GB of memory and 0.048 for a GB of storage, each per month. 1. Whose machine is this? A price multiplied by a machine without an owner is a cost that comes back to IT. So the first quarter isn't about money at all. It's about a list. The team exports all machines from vCenter and compares them with the CMDB and with the finance system's list of cost centres Result of the comparison Machines What happens Owner known, cost centre valid 800 Ready Owner has left, or the cost centre is closed 140 Ask the head of that department No information at all 60 Look for traces For the last 60, the useful traces are who logged in, which systems it talks to, who ordered the backup, and what the name might mean. If nobody answers after that, a careful sequence follows. Announce it with a date. Disconnect the network for two weeks, because that can be undone in a minute. Switch it off for a month. Keep a backup and delete the machine. tip Check the calendar before you switch anything off A machine that is used only for the yearly closing looks dead for eleven months. Ask finance and HR about yearly jobs before you call anything unused. Then close the door. Cleaning up is pointless if new machines arrive without an owner. The FinOps Foundation describes the mature state as ownership fields that are \"enforced as a precondition for provisioning\" https //www.finops.org/framework/capabilities/allocation . In a self service portal this is one required field, with a list to choose from and no free text vrealize automation . Free text gives you \"Finance\", \"finance dept\" and \"FIN\" in the first week. An owner is a role, not only a person. Store the cost centre, the service and a named contact. People change jobs, and services remain. 2. Three months of bills that cost nothing In month 4, each unit receives a statement. It says clearly for information, nothing will be charged before July. A good statement fits on one page and answers four questions The line \"what changed\" is read first, and the line \"probably unused\" pays for the whole exercise. If the units return 90 machines at 57 each per month, that is 61,560 a year at list price. Be careful with this number in front of finance. Returning a machine doesn't lower the company's bill on that day. The hosts are already bought. The saving becomes real when the freed space means that you don't buy the next host, or renew fewer licences. Say \"61,560 of capacity is free again\", and then say what it lets you postpone. 3. The first real bill In month 7, money moves. For this, three things must have been agreed with finance beforehand 1. Where the budget comes from. Before, IT held the 1,200,000. If the units must now pay, the money must be moved to them first, usually based on the months of showback. Without this step, a unit receives a bill for something that it never had a budget for, and the project is finished politically. 2. When it is booked. For example, usage is closed on day 2, the statement goes out on day 4, and finance books on day 6. Late IT numbers delay the whole company's monthly closing. 3. What happens with errors. Corrections go into the next month and are listed as a separate line. Never change a bill that was already sent. Disputes, and how to end them Complaints are a good sign, because somebody is reading. Most fall into five types Complaint What is often behind it Answer \"That isn'"
   },
   {
    "slug": "cisco-networking-aci",
@@ -1965,8 +1992,8 @@
     "interview questions",
     "nordic"
    ],
-   "words": 1840,
-   "text": " Part 2 of the chapter on stakeholder management stakeholders and leadership . Previous leading across cultures teams in several countries . A technical lead rarely has the power to order anything. Most of the people needed report to somebody else. What remains are conversations. These are typical ones, with invented people. 1. Feedback what I saw, what it did, a question \"You're unreliable\" is a judgement about a person. It can only be denied. Try three sentences instead What I saw \"The change on Tuesday started without the test being entered.\" What it did \"Operations searched for two hours, because they didn't know about it.\" A question \"What happened there?\" Then be quiet. The third sentence isn't politeness. Often you'll learn something that you didn't know that the tool was down, that somebody had pushed. Within two days, or not at all. Feedback about March, given in September, is a list of charges. Praise as precisely as you criticise. \"Good job\" teaches nothing. \"You called the network team before the change, and that saved us the night\" will be repeated. Criticism in private. That applies everywhere. In a setting where losing face weighs heavily, even praise for one person in front of the group can be uncomfortable. Ask how people like to have it. In a direct culture, wrapping it up too much is unfair as well \"there might perhaps be a small improvement\" can be missed completely. 2. Delegating in steps \"I've delegated it and it went wrong\" usually means that two people had two different steps in mind. Say which one you mean Step \"You...\" For example 1 look into it and tell me, I'll decide A new area, or a high risk 2 propose something, we'll decide together 3 decide, but tell me before you act 4 decide and act, tell me afterwards Most daily work 5 decide. I don't need to know Go up one step after each success and say it aloud \"From now on, changes to the test systems are step 4.\" It costs nothing, and hardly anything motivates more. If you never get beyond 2, you're the bottleneck, and you'll notice it on your holiday. 3. Leading without being the boss Why should the network team help you, when their boss has other goals? \"Because the project is important\" is your reason. Ways that work 1. Find out what they're measured by. If your work makes their number worse, no friendliness will help. Then the two bosses must talk, and it's your job to bring that about. 2. Give before you ask. Bring them the prepared list of ports, and not the question. 3. Make it visible. Thank them by name in the report that their boss reads. 4. Ask for something small and exact. \"Two hours on Thursday for these six rules\" gets a yes. \"Support for the project\" gets a nod. 5. Escalate together. \"We both want this, and we can't solve it at our level. Shall we write to them jointly?\" Then it isn't a complaint. It's a question about priorities. 4. How a proposal travels through a Nordic company The stakeholder management overview mentions förankring , anchoring. What does it look like in the calendar? An invented example, a new backup system The meeting in week 6 looks like a formality, and newcomers think that the decision was made there. It was made in the coffee breaks before. Three practical hints Show what has changed because of whom. \"Point 4 is new. Karin noticed that the lab has no line at night.\" It's the currency in which consent is paid. Nobody says no. You hear \"Interesting, have you thought about...?\" That's often a no with a way out. Write it down and come back with an answer. A consensus isn't unanimity. Ask at the end \"Can everyone live with this, even if it isn't your favourite?\" And if it doesn't go on, somebody must still decide. Say beforehand who and when. When must a union be asked? In Sweden this isn't only politeness. An employer that is bound by a collective agreement must negotiate with the union on its own initiative before it decides on significant changes https //ledarna.se/ledarna in english/labor law/obligation to negoti"
+   "words": 1847,
+   "text": " Part 2 of the chapter on stakeholder management stakeholders and leadership . Previous leading across cultures teams in several countries . Next steering committee practice a steering committee through one project . A technical lead rarely has the power to order anything. Most of the people needed report to somebody else. What remains are conversations. These are typical ones, with invented people. 1. Feedback what I saw, what it did, a question \"You're unreliable\" is a judgement about a person. It can only be denied. Try three sentences instead What I saw \"The change on Tuesday started without the test being entered.\" What it did \"Operations searched for two hours, because they didn't know about it.\" A question \"What happened there?\" Then be quiet. The third sentence isn't politeness. Often you'll learn something that you didn't know that the tool was down, that somebody had pushed. Within two days, or not at all. Feedback about March, given in September, is a list of charges. Praise as precisely as you criticise. \"Good job\" teaches nothing. \"You called the network team before the change, and that saved us the night\" will be repeated. Criticism in private. That applies everywhere. In a setting where losing face weighs heavily, even praise for one person in front of the group can be uncomfortable. Ask how people like to have it. In a direct culture, wrapping it up too much is unfair as well \"there might perhaps be a small improvement\" can be missed completely. 2. Delegating in steps \"I've delegated it and it went wrong\" usually means that two people had two different steps in mind. Say which one you mean Step \"You...\" For example 1 look into it and tell me, I'll decide A new area, or a high risk 2 propose something, we'll decide together 3 decide, but tell me before you act 4 decide and act, tell me afterwards Most daily work 5 decide. I don't need to know Go up one step after each success and say it aloud \"From now on, changes to the test systems are step 4.\" It costs nothing, and hardly anything motivates more. If you never get beyond 2, you're the bottleneck, and you'll notice it on your holiday. 3. Leading without being the boss Why should the network team help you, when their boss has other goals? \"Because the project is important\" is your reason. Ways that work 1. Find out what they're measured by. If your work makes their number worse, no friendliness will help. Then the two bosses must talk, and it's your job to bring that about. 2. Give before you ask. Bring them the prepared list of ports, and not the question. 3. Make it visible. Thank them by name in the report that their boss reads. 4. Ask for something small and exact. \"Two hours on Thursday for these six rules\" gets a yes. \"Support for the project\" gets a nod. 5. Escalate together. \"We both want this, and we can't solve it at our level. Shall we write to them jointly?\" Then it isn't a complaint. It's a question about priorities. 4. How a proposal travels through a Nordic company The stakeholder management overview mentions förankring , anchoring. What does it look like in the calendar? An invented example, a new backup system The meeting in week 6 looks like a formality, and newcomers think that the decision was made there. It was made in the coffee breaks before. Three practical hints Show what has changed because of whom. \"Point 4 is new. Karin noticed that the lab has no line at night.\" It's the currency in which consent is paid. Nobody says no. You hear \"Interesting, have you thought about...?\" That's often a no with a way out. Write it down and come back with an answer. A consensus isn't unanimity. Ask at the end \"Can everyone live with this, even if it isn't your favourite?\" And if it doesn't go on, somebody must still decide. Say beforehand who and when. When must a union be asked? In Sweden this isn't only politeness. An employer that is bound by a collective agreement must negotiate with the union on its own initiative before it decides on significant "
   },
   {
    "slug": "linux-boot-storage",
@@ -2033,8 +2060,8 @@
     "swappiness",
     "database tuning"
    ],
-   "words": 1246,
-   "text": " Part 3 of the linux rhel Linux chapter . Previous linux security patching security and patching . The Oracle databases of my ERP years stood on SPARC and Solaris oracle sparc solaris . When such systems move, they usually move to Linux on x86 sparc to x86 migration . This page is what I would check there. It comes from Oracle's and Red Hat's documents. 1. Begin with the package It creates users and groups, and sets kernel values and limits as Oracle recommends. After that, change only what your size requires, and write down why. Copied settings from old blog posts are one of the main sources of strange behaviour they were right for a different kernel. 2. HugePages, with the arithmetic A process finds its memory through a table. Each entry describes one page and takes 8 bytes. Normally a page has 4 KB. Oracle's shared memory SGA is used by all its processes, and each has its own table . For an SGA of 96 GB Pages of 4 KB HugePages of 2 MB Entries per process 25.2 million 49,152 Table per process 192 MB 384 KB 500 processes that touch everything about 94 GB about 188 MB The tables could become as large as the database memory itself. The real effect is smaller, because not every process touches everything, but servers that become slow at 400 users and recover at 200 often have exactly this problem. HugePages have a second advantage they are never moved to disk. Setting them With ONLY , the database refuses to start if the pages are missing. That seems strict, and it is the right choice. Otherwise it starts with normal pages, and you find out at month end. The default outside Exadata is TRUE use what is there, silently. Three traps memlock for the user oracle must be larger than the SGA. Automatic Memory Management MEMORY TARGET does not work with them. Use SGA TARGET and PGA AGGREGATE TARGET . Reserved pages belong to the database alone. If you reserve 200 GB for an SGA of 96 GB, 104 GB are lost to everybody. The similar name, and new advice Transparent HugePages are another function the kernel combines pages on its own, in the background. For years the rule was to switch it off for databases, because this caused sudden pauses. The advice has changed. For Oracle Linux with the kernel UEK7 or later , Oracle now recommends madvise the kernel does it only where a program asks for it. For older kernels, the recommendation is still to disable it. always is wrong for a database in both cases. For Red Hat's own kernel, check the installation guide of your database version. Many interviewers still expect \"disable it\". Give both parts of the answer. remember Huge by order, not by surprise HugePages that you order are good. Pages that the kernel makes huge by surprise cause pauses. madvise means only on request. 3. The other settings, briefly Setting Meaning kernel.shmmax , shmall How much shared memory is allowed. Must be larger than the SGA fs.aio max nr Simultaneous disk requests. Too small with many databases on one server vm.swappiness Low prefer giving up cache to moving programs to disk nofile , nproc Open files and processes for the user oracle tuned adm profile A set of settings for a purpose, such as throughput performance I/O scheduler none or mq deadline . The storage system sorts requests by itself NUMA. A server with two processors has two halves of memory. Reaching the other half takes longer. numactl hardware shows them. A virtual machine with more processors than one half has should know about it vsphere internals . 4. Disks for ASM Oracle ASM needs disks with a fixed name and the correct owner after each restart. /dev/sdc can be /dev/sdf tomorrow. Method State udev rules by WWID Works everywhere, only text files ASMLib v3 Recommended by Oracle for kernels from 5.14, can also reject writes that do not come from Oracle ASM Filter Driver Does not filter from kernel 5.14 on, and is desupported with 26ai. Plan to leave it The dangerous moment is not the installation. It is two years later, when somebody sees an \"empty\" disk wi"
+   "words": 1250,
+   "text": " Part 3 of the linux rhel Linux chapter . Previous linux security patching security and patching . Next linux server year a server year . The Oracle databases of my ERP years stood on SPARC and Solaris oracle sparc solaris . When such systems move, they usually move to Linux on x86 sparc to x86 migration . This page is what I would check there. It comes from Oracle's and Red Hat's documents. 1. Begin with the package It creates users and groups, and sets kernel values and limits as Oracle recommends. After that, change only what your size requires, and write down why. Copied settings from old blog posts are one of the main sources of strange behaviour they were right for a different kernel. 2. HugePages, with the arithmetic A process finds its memory through a table. Each entry describes one page and takes 8 bytes. Normally a page has 4 KB. Oracle's shared memory SGA is used by all its processes, and each has its own table . For an SGA of 96 GB Pages of 4 KB HugePages of 2 MB Entries per process 25.2 million 49,152 Table per process 192 MB 384 KB 500 processes that touch everything about 94 GB about 188 MB The tables could become as large as the database memory itself. The real effect is smaller, because not every process touches everything, but servers that become slow at 400 users and recover at 200 often have exactly this problem. HugePages have a second advantage they are never moved to disk. Setting them With ONLY , the database refuses to start if the pages are missing. That seems strict, and it is the right choice. Otherwise it starts with normal pages, and you find out at month end. The default outside Exadata is TRUE use what is there, silently. Three traps memlock for the user oracle must be larger than the SGA. Automatic Memory Management MEMORY TARGET does not work with them. Use SGA TARGET and PGA AGGREGATE TARGET . Reserved pages belong to the database alone. If you reserve 200 GB for an SGA of 96 GB, 104 GB are lost to everybody. The similar name, and new advice Transparent HugePages are another function the kernel combines pages on its own, in the background. For years the rule was to switch it off for databases, because this caused sudden pauses. The advice has changed. For Oracle Linux with the kernel UEK7 or later , Oracle now recommends madvise the kernel does it only where a program asks for it. For older kernels, the recommendation is still to disable it. always is wrong for a database in both cases. For Red Hat's own kernel, check the installation guide of your database version. Many interviewers still expect \"disable it\". Give both parts of the answer. remember Huge by order, not by surprise HugePages that you order are good. Pages that the kernel makes huge by surprise cause pauses. madvise means only on request. 3. The other settings, briefly Setting Meaning kernel.shmmax , shmall How much shared memory is allowed. Must be larger than the SGA fs.aio max nr Simultaneous disk requests. Too small with many databases on one server vm.swappiness Low prefer giving up cache to moving programs to disk nofile , nproc Open files and processes for the user oracle tuned adm profile A set of settings for a purpose, such as throughput performance I/O scheduler none or mq deadline . The storage system sorts requests by itself NUMA. A server with two processors has two halves of memory. Reaching the other half takes longer. numactl hardware shows them. A virtual machine with more processors than one half has should know about it vsphere internals . 4. Disks for ASM Oracle ASM needs disks with a fixed name and the correct owner after each restart. /dev/sdc can be /dev/sdf tomorrow. Method State udev rules by WWID Works everywhere, only text files ASMLib v3 Recommended by Oracle for kernels from 5.14, can also reject writes that do not come from Oracle ASM Filter Driver Does not filter from kernel 5.14 on, and is desupported with 26ai. Plan to leave it The dangerous moment is not the installation. It is two years later"
   },
   {
    "slug": "linux-performance",
@@ -2082,8 +2109,8 @@
     "cgroups",
     "containers"
    ],
-   "words": 849,
-   "text": " I administered production Red Hat Enterprise Linux , and in the $2.4M service request project we commissioned the RHEL servers that carried application and database project itsm private cloud . The AI stack I work on now stands on Linux as well ai platform architecture . This chapter Part Page What you get 1 linux boot storage Boot, systemd, storage, multipath From firmware to login, unit files, growing disks online, rescue 2 linux security patching SELinux, hardening, patching Reading denials, baselines, patch rings, upgrades 3 linux database tuning Tuning Linux for databases HugePages arithmetic, limits, disks for Oracle Also linux performance Performance method From symptom to cause What you pay for The kernel is free. The subscription buys time and certainty . Fixes are moved back into the version you already run, so security improves while behaviour stays the same. This is why a RHEL kernel looks old and isn't version 4.18.0 553 contains years of later fixes. A scanner that reads only the version number will report holes that were closed long ago. Check the advisory, not the number Vendors such as Oracle and SAP certify against these stable releases, which often decides the choice. Which release? Release Full support ends Maintenance ends Advice RHEL 7 August 2019 June 2024 Migrate; treat what remains as a risk with an owner RHEL 8 May 2024 May 2029 Fine to run; not for new systems RHEL 9 May 2027 May 2032 Widely certified, safe default RHEL 10 May 2030 May 2035 New systems, once your vendors support it Confirm on Red Hat's life cycle page https //access.redhat.com/support/policy/updates/errata before you put a date in a contract. In April 2026 Red Hat also announced an option for a 14 year life cycle https //redhat.com/en/about/press releases/red hat enhances enterprise stability red hat enterprise linux extended life cycle premium , which matters for industrial systems. The first five minutes on a sick server Read before you act. Restarting destroys the evidence. If you must restart to save the service, copy the output first. Four classic misunderstandings \"Memory is full.\" Linux uses free memory as a file cache and gives it back on request. available is the honest number. \"Load is 40, the processor is overloaded.\" On Linux, load also counts processes waiting for disk. Load 40 with an idle processor means a storage problem. \"The disk is full, but I deleted the file.\" A program still holds it open. lsof +L1 finds it, and restarting that program frees the space. \"The disk isn't full, but writing fails.\" Millions of tiny files used up the inodes. df i shows it. Permission denied, although permissions are right That is usually SELinux , which checks not only who you are but what kind of program touches what kind of file. Switching it off is the popular answer and the wrong one. In most cases a file has the wrong label because it was moved, not copied More in linux security patching . From process to container There is no container object in the kernel. There is a process with a restricted view and a budget. When memory passes the limit, the kernel kills it, with no warning and no chance to save. Choosing that limit well is the problem behind my research vera paper , kubernetes memory internals . remember Look, copy, then touch Look at load, memory, disk and log. Copy what you saw. Only then touch anything. References Red Hat, RHEL Life Cycle access.redhat.com https //access.redhat.com/support/policy/updates/errata Red Hat, RHEL documentation docs.redhat.com https //docs.redhat.com/en/documentation/red hat enterprise linux/ Linux kernel, Control Group v2 docs.kernel.org https //docs.kernel.org/admin guide/cgroup v2.html Gregg, B. 2017 , Linux Load Averages Solving the Mystery brendangregg.com https //www.brendangregg.com/blog/2017 08 08/linux load averages.html "
+   "words": 865,
+   "text": " I administered production Red Hat Enterprise Linux , and in the $2.4M service request project we commissioned the RHEL servers that carried application and database project itsm private cloud . The AI stack I work on now stands on Linux as well ai platform architecture . This chapter Part Page What you get 1 linux boot storage Boot, systemd, storage, multipath From firmware to login, unit files, growing disks online, rescue 2 linux security patching SELinux, hardening, patching Reading denials, baselines, patch rings, upgrades 3 linux database tuning Tuning Linux for databases HugePages arithmetic, limits, disks for Oracle 4 linux server year 150 servers through one year Releases, access, certificates, timers, four faults Also linux performance Performance method From symptom to cause What you pay for The kernel is free. The subscription buys time and certainty . Fixes are moved back into the version you already run, so security improves while behaviour stays the same. This is why a RHEL kernel looks old and isn't version 4.18.0 553 contains years of later fixes. A scanner that reads only the version number will report holes that were closed long ago. Check the advisory, not the number Vendors such as Oracle and SAP certify against these stable releases, which often decides the choice. Which release? Release Full support ends Maintenance ends Advice RHEL 7 August 2019 June 2024 Migrate; treat what remains as a risk with an owner RHEL 8 May 2024 May 2029 Fine to run; not for new systems RHEL 9 May 2027 May 2032 Widely certified, safe default RHEL 10 May 2030 May 2035 New systems, once your vendors support it Confirm on Red Hat's life cycle page https //access.redhat.com/support/policy/updates/errata before you put a date in a contract. In April 2026 Red Hat also announced an option for a 14 year life cycle https //redhat.com/en/about/press releases/red hat enhances enterprise stability red hat enterprise linux extended life cycle premium , which matters for industrial systems. The first five minutes on a sick server Read before you act. Restarting destroys the evidence. If you must restart to save the service, copy the output first. Four classic misunderstandings \"Memory is full.\" Linux uses free memory as a file cache and gives it back on request. available is the honest number. \"Load is 40, the processor is overloaded.\" On Linux, load also counts processes waiting for disk. Load 40 with an idle processor means a storage problem. \"The disk is full, but I deleted the file.\" A program still holds it open. lsof +L1 finds it, and restarting that program frees the space. \"The disk isn't full, but writing fails.\" Millions of tiny files used up the inodes. df i shows it. Permission denied, although permissions are right That is usually SELinux , which checks not only who you are but what kind of program touches what kind of file. Switching it off is the popular answer and the wrong one. In most cases a file has the wrong label because it was moved, not copied More in linux security patching . From process to container There is no container object in the kernel. There is a process with a restricted view and a budget. When memory passes the limit, the kernel kills it, with no warning and no chance to save. Choosing that limit well is the problem behind my research vera paper , kubernetes memory internals . remember Look, copy, then touch Look at load, memory, disk and log. Copy what you saw. Only then touch anything. References Red Hat, RHEL Life Cycle access.redhat.com https //access.redhat.com/support/policy/updates/errata Red Hat, RHEL documentation docs.redhat.com https //docs.redhat.com/en/documentation/red hat enterprise linux/ Linux kernel, Control Group v2 docs.kernel.org https //docs.kernel.org/admin guide/cgroup v2.html Gregg, B. 2017 , Linux Load Averages Solving the Mystery brendangregg.com https //www.brendangregg.com/blog/2017 08 08/linux load averages.html "
   },
   {
    "slug": "linux-security-patching",
@@ -2118,6 +2145,36 @@
    ],
    "words": 1217,
    "text": " Part 2 of the linux rhel Linux chapter . Previous linux boot storage boot and storage . Next linux database tuning tuning for databases . Most break ins do not use brilliant new attacks. They use a known hole for which a fix existed. Patching is therefore a security service with a schedule and an owner, and in the EU often a legal duty nis2 dora compliance . My own work included patching production Windows and Red Hat servers. The methods below are typical practice. 1. SELinux the second lock Normal Linux permissions ask who are you? SELinux also asks what kind of program are you, and what kind of file is this? A web server process may read files of the type \"web content\". It may not read a password file, even if an attacker controls it and even if it runs as root. A denial, solved A web server shows \"403 Forbidden\", and the permissions look right. Read it as a sentence the web server httpd t wanted to read a file of the type \"home directory\" user home t . Somebody moved the file from a home directory with mv , and the label came with it. remember Label, switch, port, and only then a module Four steps in this order. An own policy module audit2allow comes last, and only after reading what it allows. It writes a rule for everything that was denied , including what the attacker tried. To investigate without stopping the service, make one program permissive semanage permissive a httpd t and leave the rest of the server protected. Put the removal of this exception in the same change. 2. A baseline that matters Area Rule Login Keys or central identity, no direct root, administrators through a jump server with a second factor sudo Personal accounts, logged. No shared password Services Everything that is not needed is off Firewall Closed by default, open what is used Logs Sent away at once, because an attacker deletes local ones Encryption One setting for the whole system update crypto policies show Measure against a published standard such as the CIS Benchmarks , with OpenSCAP. Two pieces of advice do not aim for 100%, since some rules break applications, and document each exception with a reason and a date. And build the baseline into the template . Hardening 300 servers afterwards is a project. Hardening one template is an afternoon terraform iac . 3. Patching in rings The same set for all rings. If ring 2 takes \"the newest\" from the internet on day 14, it receives packages that ring 0 never saw. Red Hat Satellite solves this with content views , a frozen collection that moves from ring to ring. An invented calculation. 300 servers, 20 minutes each with checks. One after another, this takes 100 hours . Ten at a time 10 hours , or two nights. The limit is not the tool. It is how many servers of one application may be away at the same time. So the real work is a list which says which servers belong together. Order by danger and not by score alone 1. Already used by attackers CISA publishes a catalogue and reachable from outside days, not weeks. 2. Critical and reachable internally the next ring. 3. The rest the normal month. The last command is important. An updated library does not help a program that started before. The scanner reports \"fixed\" and the hole is still open in memory. What to report. \"98% patched\" sounds good. Better \"6 of 300 servers miss the critical fix from 3 December. 4 are planned for Saturday, 2 have an exception, approved by the owner until 31 January.\" 4. Live patching, and its limits kpatch repairs a running kernel. In 2025, Red Hat changed the rhythm live patches now exist for selected kernels, about one per quarter , and each is supported for about a year instead of six months. So live patching works only if your servers run one of these selected kernels. This is a planning decision, made at the previous restart. It covers important kernel holes, and not every fix, and not other packages. Red Hat advises against running longer than a year without a restart. Use it to move a restart to a good night, and not"
+  },
+  {
+   "slug": "linux-server-year",
+   "title": "Linux deep dive 4: 150 Red Hat servers through one year",
+   "group": "infra",
+   "summary": "Which release to stand on, who may log in and what sudo really allows, certificates that now live for 200 days, Secure Boot keys, timers instead of cron, evidence for the vendor, four faults solved step by step, and seven interview questions.",
+   "years": "",
+   "order": 10.4,
+   "tags": [
+    "linux",
+    "rhel",
+    "red hat",
+    "life cycle",
+    "eus",
+    "active directory",
+    "sssd",
+    "sudo",
+    "certificates",
+    "tls",
+    "secure boot",
+    "systemd timer",
+    "journald",
+    "kdump",
+    "sos report",
+    "troubleshooting",
+    "chrony",
+    "interview questions"
+   ],
+   "words": 2673,
+   "text": " Part 4 of the linux rhel Linux chapter . Previous linux database tuning tuning for databases . I administered and patched production Red Hat servers. This page describes a typical year with an invented estate of 150 servers, as a companion to windows server year the Windows year . Patching has its own page linux security patching , and so does storage linux boot storage . Here is the rest of the work. Dates come from Red Hat's publications as of December 2026. Release Servers This year's question RHEL 7 5 Who owns the risk, and when does it end? RHEL 8 45 What moves first? Maintenance ends in May 2029 RHEL 9 80 Which minor release do we stand on? RHEL 10 20 New systems start here 1. January decide where to stand A new minor release appears about every six months. Most servers simply follow. Some can't, because a vendor has certified its product for 9.6 and not for \"the newest 9\". For these, there is a lock The lock has a trap. An old minor release doesn't receive all security fixes https //access.redhat.com/solutions/238533 , unless you have extended support for it and its repositories are switched on. Without this, the server says \"no updates available\", and it's true, and it's unsafe. For 9.6, extended support ends in May 2027 https //access.redhat.com/support/policy/updates/errata legacy , and for 9.8 in May 2028. In 2026 Red Hat began to replace these offers with a new one, Extended Life Cycle, Premium , so check what your contract contains. So keep a list of locks with the server, the reason, the owner and an end date. A lock without an end date is a decision that nobody will ever look at again. One date for 2027 full support for RHEL 9 ends in May. After that come mostly security and urgent fixes, and hardly any new hardware support. Nothing breaks. But new projects should start on RHEL 10 from now on, if the vendor of the application agrees. 2. February who may log in? An auditor asks \"Who can become root on the payment server?\" With local accounts, the answer takes a week. With a central directory, it's one command. RHEL can join Active Directory directly Two conditions cause most failures the server must use the directory's DNS , and its clock must be right, since Kerberos accepts only a small difference. After joining, the server has its own password in the directory. The service SSSD renews it by default after 30 days https //docs.redhat.com/en/documentation/red hat enterprise linux/9/html single/integrating rhel systems directly with windows active directory/integrating rhel systems directly with windows active directory . This explains a strange fault after you return to an old snapshot, nobody can log in. The snapshot remembers a password that is no longer valid. The way back is to join again, for which you need one local emergency account , kept in a safe and tested twice a year. What sudo really allows It looks narrow, and it is. Compare it with rules that only look narrow Rule allows What it gives in reality vi /etc/hosts A shell as root editors can start programs less /var/log/messages The same !sh inside less /opt/scripts/clean.sh Everything, if the team may edit the script cp Everything copy your own file over a system file The question is never \"is this command harmless?\" It is \" what can this command start, or overwrite? \" For editing there's sudoedit , which lets you change a copy as yourself. For reading logs, membership in the group systemd journal is enough, without sudo. Test the result from the view of the user sudo l U anna@example.com . 3. March certificates get shorter Since 15 March 2026 , public TLS certificates may be valid for at most 200 days . The next steps https //www.digicert.com/faq/tls ssl certificate validity are 100 days in March 2027 and 47 days in March 2029. For 60 public certificates, this means Fifty five renewals can be done by a careful person with a calendar. Four hundred and sixty six can't. The preparation is the same as with the machines nobody owns first a list of all ce"
   },
   {
    "slug": "llm-agent-teams",
@@ -4223,8 +4280,35 @@
     "adkar",
     "consensus"
    ],
-   "words": 1011,
-   "text": " This page is the overview. Two deep dives follow leading across cultures teams in several countries and leading difficult conversations difficult conversations and decisions in the Nordics . A price list for infrastructure project bcp chargeback and a go live with about 300 engineers and more than 2,000 users project erp migration have something in common. The technical part can be planned. Whether people accept it has to be earned. Who can stop you? Lists of stakeholders tend to contain those who like the project. Ask the opposite who could stop this, or quietly not help? Typical forgotten answers are the security officer, the works council, the person who approves firewall changes, and the assistant who controls the director's calendar. The grid is a snapshot, and people move. A security officer sits quietly in the upper left until the week before go live, and then arrives in the upper right with a veto. Visit that corner early. Why a reasonable person says no Resistance usually has a good reason that nobody has said aloud. What you hear What it may mean What helps \"We have no time\" It isn't in my targets Speak to whoever sets the targets \"The old system is better\" I am the expert in the old one A visible role in the new one \"What about security?\" I heard of this last An apology, and involvement from now on \"Let's wait for the strategy\" I don't want to be the one who decides A smaller decision that can be reversed Before a difficult meeting, try to write the other side's argument so well that they would sign it. If you can't, you aren't ready to disagree. With chargeback the pattern is well known. A department hears \"you will pay\" while the project says \"transparency\". Both are true. Showing the bill for some months before charging it lets people find the errors, influence the rules and reduce their use before it costs them chargeback finops . One person accountable Activity Sponsor Project manager Infrastructure Application owner Vendor Budget A R C C Design I A R C C Go or no go A R C C I Acceptance test I C C A/R R does the work. A answers for it, and there is exactly one. C is asked before. I is told after. The value isn't in the finished table. It is in the argument while filling it in, when two people discover that each thought the other was accountable. A steering meeting that decides 1. Send one page two days before , with the decision as the first line. 2. Speak with the key members beforehand. A steering group is a poor place for a first reaction. 3. Present options with consequences \"A costs 40,000 and keeps the date. B costs nothing and moves it four weeks. I recommend A.\" 4. Read the decision aloud , with name and date, before anyone leaves. The status colour deserves honesty. Green means the plan will hold without help. Yellow means I have a problem and a plan. Red means I need you . Projects that go from green to red in one week were yellow for months, and someone knew. Bad news Say it early, in one sentence, with what you know, what you don't, and when you'll know more \"The storage arrives three weeks late. I don't yet know if it moves the go live. I'll tell you on Thursday at ten.\" Then call on Thursday at ten, even if you have nothing. Trust comes from the second call. Helping people change Prosci's ADKAR model https //www.prosci.com/methodology/adkar names five steps in order awareness, desire, knowledge, ability, reinforcement . Its best use is diagnosis. Find the first step that is missing, since work on later ones is wasted. More training won't help someone who doesn't see why the change is needed. Two ways to decide In a hierarchical organisation, the decision comes quickly from the top, and the discussion happens afterwards, during implementation. In consensus oriented cultures such as the Swedish, the discussion comes first. The word is förankring , anchoring. It feels slow to newcomers, and then implementation is fast, since objections were already handled. Neither is better. But using one method i"
+   "words": 1017,
+   "text": " This page is the overview. Three deep dives follow leading across cultures teams in several countries , leading difficult conversations difficult conversations and decisions in the Nordics , and steering committee practice a steering committee through one project . A price list for infrastructure project bcp chargeback and a go live with about 300 engineers and more than 2,000 users project erp migration have something in common. The technical part can be planned. Whether people accept it has to be earned. Who can stop you? Lists of stakeholders tend to contain those who like the project. Ask the opposite who could stop this, or quietly not help? Typical forgotten answers are the security officer, the works council, the person who approves firewall changes, and the assistant who controls the director's calendar. The grid is a snapshot, and people move. A security officer sits quietly in the upper left until the week before go live, and then arrives in the upper right with a veto. Visit that corner early. Why a reasonable person says no Resistance usually has a good reason that nobody has said aloud. What you hear What it may mean What helps \"We have no time\" It isn't in my targets Speak to whoever sets the targets \"The old system is better\" I am the expert in the old one A visible role in the new one \"What about security?\" I heard of this last An apology, and involvement from now on \"Let's wait for the strategy\" I don't want to be the one who decides A smaller decision that can be reversed Before a difficult meeting, try to write the other side's argument so well that they would sign it. If you can't, you aren't ready to disagree. With chargeback the pattern is well known. A department hears \"you will pay\" while the project says \"transparency\". Both are true. Showing the bill for some months before charging it lets people find the errors, influence the rules and reduce their use before it costs them chargeback finops . One person accountable Activity Sponsor Project manager Infrastructure Application owner Vendor Budget A R C C Design I A R C C Go or no go A R C C I Acceptance test I C C A/R R does the work. A answers for it, and there is exactly one. C is asked before. I is told after. The value isn't in the finished table. It is in the argument while filling it in, when two people discover that each thought the other was accountable. A steering meeting that decides 1. Send one page two days before , with the decision as the first line. 2. Speak with the key members beforehand. A steering group is a poor place for a first reaction. 3. Present options with consequences \"A costs 40,000 and keeps the date. B costs nothing and moves it four weeks. I recommend A.\" 4. Read the decision aloud , with name and date, before anyone leaves. The status colour deserves honesty. Green means the plan will hold without help. Yellow means I have a problem and a plan. Red means I need you . Projects that go from green to red in one week were yellow for months, and someone knew. Bad news Say it early, in one sentence, with what you know, what you don't, and when you'll know more \"The storage arrives three weeks late. I don't yet know if it moves the go live. I'll tell you on Thursday at ten.\" Then call on Thursday at ten, even if you have nothing. Trust comes from the second call. Helping people change Prosci's ADKAR model https //www.prosci.com/methodology/adkar names five steps in order awareness, desire, knowledge, ability, reinforcement . Its best use is diagnosis. Find the first step that is missing, since work on later ones is wasted. More training won't help someone who doesn't see why the change is needed. Two ways to decide In a hierarchical organisation, the decision comes quickly from the top, and the discussion happens afterwards, during implementation. In consensus oriented cultures such as the Swedish, the discussion comes first. The word is förankring , anchoring. It feels slow to newcomers, and then implementation is fast, since"
+  },
+  {
+   "slug": "steering-committee-practice",
+   "title": "Leadership deep dive 3: a steering committee through one project",
+   "group": "practice",
+   "summary": "Who sits in the room and what each person may decide, limits that make meetings unnecessary, a complete one-page decision paper, minutes in five lines, the sponsor who disappears, a department that quietly resists, go-live communication, and why failing projects are so hard to stop.",
+   "years": "",
+   "order": 16.3,
+   "tags": [
+    "steering committee",
+    "project board",
+    "sponsor",
+    "governance",
+    "decision paper",
+    "tolerance",
+    "manage by exception",
+    "minutes",
+    "resistance",
+    "communication plan",
+    "escalation of commitment",
+    "de-escalation",
+    "prince2",
+    "pmp",
+    "interview questions"
+   ],
+   "words": 2471,
+   "text": " Part 3 of stakeholder management stakeholder management . Previous leading difficult conversations difficult conversations and decisions in the Nordics . I have managed infrastructure projects with many departments and vendors around the table, among them the project erp migration ERP data centre migration . This page isn't about one of them. It follows an invented project from the first meeting of its steering committee to the last. The methods are typical practice, with sources where research exists. The project. A company with 14 warehouses replaces its old warehouse system. The budget is 1,200,000 and the time is ten months. The project manager is called Sara, and the sponsor is Henrik, the head of logistics. 1. Who sits in the room PRINCE2 names three interests https //www.open.edu/openlearn/money business/project governance and project management office pmo/content section 3.1 that belong on a project board the executive , who owns the business reason, the senior user , who will live with the result, and the senior supplier , who provides people and technology. The project manager reports to the board and isn't a member of it. Person Interest May decide Henrik, head of logistics Executive, sponsor Budget, go or no go, stopping Leila, warehouse manager South Senior user What is good enough for daily work Jonas, head of IT operations Senior supplier People, technical standards Finance controller Adviser Nothing, but is heard on money Three people decide. That's enough. If fifteen people sit in the room, it's an information meeting, and the real decision will be taken elsewhere. Offer the other twelve a good monthly email. The test for a member can this person say yes in the meeting, without asking someone else first? If not, you've invited a messenger. 2. Limits that make meetings unnecessary In the first meeting, Sara asks for one thing how far may I go without asking you? PRINCE2 calls this tolerance , and the principle manage by exception . Subject Sara decides alone The committee decides Cost Up to 5% more, so 60,000 Above that Time Up to 3 weeks Above that, or if the peak season is affected Scope Details within a function Removing or adding a function Risk Risks inside the project Risks that hit daily business The rule has a second half that people forget. Sara must report when she expects to pass a limit, and not when she has passed it. A forecast leaves options open. A fact leaves only explanations. 3. The paper for month five In month five, connecting the scanners turns out to be harder than expected. The forecast is 1,310,000. That is 110,000 more, or 9.2%, and outside of Sara's limit. She writes one page Look at what makes it work The first line is the decision , as a question that can be answered with yes. There is a real alternative . Two absurd options beside the favourite are noticed at once and cost trust. It contains the argument against the recommendation. Everybody would find it anyway. If it's in the paper, Sara is an adviser. If somebody else says it in the meeting, she is a salesperson. It says what not deciding costs . Leila and finance already know. Sara spoke to both before. A surprise in the meeting produces a \"let's look at it again next month\". 4. The meeting, and five lines afterwards Sara plans 45 minutes. Five for open actions, five for the status, thirty for the decision, five to read the result aloud. The status is short because everybody received it in writing. If you read slides aloud, people learn that they don't have to prepare. The minutes go out the same day , because on the third day, people remember different meetings There is no record of who said what. This allows people to change their minds in the room without losing face. If someone disagrees strongly and wants it written down, write it down. A decision log , one row for each decision with its date, person and reason, is worth more than all the minutes. In month nine, somebody will ask \"Who actually decided that the reports are"
   },
   {
    "slug": "storage-fundamentals",
@@ -5002,6 +5086,10 @@
   },
   {
    "source": "ad-operations-security",
+   "target": "linux-server-year"
+  },
+  {
+   "source": "ad-operations-security",
    "target": "netbackup-backup"
   },
   {
@@ -5734,6 +5822,10 @@
   },
   {
    "source": "automation-self-service",
+   "target": "linux-server-year"
+  },
+  {
+   "source": "automation-self-service",
    "target": "private-cloud-day-two"
   },
   {
@@ -6410,6 +6502,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "chargeback-first-year"
+  },
+  {
+   "source": "capacity-planning",
    "target": "dc-move-planning"
   },
   {
@@ -6690,6 +6786,10 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "chargeback-first-year"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "contract-negotiation-exit"
   },
   {
@@ -6782,6 +6882,46 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "vrealize-automation"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "infrastructure-business-case"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "kubernetes-operations"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "llm-gateway-observability"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "private-cloud-day-two"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "project-bcp-chargeback"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "chargeback-first-year",
+   "target": "steering-committee-practice"
+  },
+  {
+   "source": "chargeback-first-year",
    "target": "vrealize-automation"
   },
   {
@@ -8393,6 +8533,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "leading-across-cultures",
+   "target": "steering-committee-practice"
+  },
+  {
    "source": "leading-difficult-conversations",
    "target": "major-incident-practice"
   },
@@ -8417,6 +8561,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "leading-difficult-conversations",
+   "target": "steering-committee-practice"
+  },
+  {
    "source": "linux-boot-storage",
    "target": "linux-database-tuning"
   },
@@ -8431,6 +8579,10 @@
   {
    "source": "linux-boot-storage",
    "target": "linux-security-patching"
+  },
+  {
+   "source": "linux-boot-storage",
+   "target": "linux-server-year"
   },
   {
    "source": "linux-boot-storage",
@@ -8466,6 +8618,10 @@
   },
   {
    "source": "linux-database-tuning",
+   "target": "linux-server-year"
+  },
+  {
+   "source": "linux-database-tuning",
    "target": "oracle-database-rac"
   },
   {
@@ -8491,6 +8647,10 @@
   {
    "source": "linux-performance",
    "target": "linux-rhel"
+  },
+  {
+   "source": "linux-performance",
+   "target": "linux-server-year"
   },
   {
    "source": "linux-performance",
@@ -8542,6 +8702,10 @@
   },
   {
    "source": "linux-rhel",
+   "target": "linux-server-year"
+  },
+  {
+   "source": "linux-rhel",
    "target": "oracle-sparc-solaris"
   },
   {
@@ -8566,6 +8730,10 @@
   },
   {
    "source": "linux-security-patching",
+   "target": "linux-server-year"
+  },
+  {
+   "source": "linux-security-patching",
    "target": "nis2-dora-compliance"
   },
   {
@@ -8583,6 +8751,22 @@
   {
    "source": "linux-security-patching",
    "target": "zero-trust-security"
+  },
+  {
+   "source": "linux-server-year",
+   "target": "problem-change-practice"
+  },
+  {
+   "source": "linux-server-year",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "linux-server-year",
+   "target": "sre-failing-safely"
+  },
+  {
+   "source": "linux-server-year",
+   "target": "windows-server-year"
   },
   {
    "source": "llm-agent-teams",
@@ -9389,6 +9573,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "pm-difficult-situations",
+   "target": "steering-committee-practice"
+  },
+  {
    "source": "pm-money-change",
    "target": "pm-schedule"
   },
@@ -9451,6 +9639,10 @@
   {
    "source": "pm-schedule",
    "target": "software-delivery-flow"
+  },
+  {
+   "source": "pm-schedule",
+   "target": "steering-committee-practice"
   },
   {
    "source": "private-cloud-day-two",
@@ -9661,6 +9853,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "project-erp-migration",
+   "target": "steering-committee-practice"
+  },
+  {
    "source": "project-itsm-private-cloud",
    "target": "project-management-pmp"
   },
@@ -9727,6 +9923,10 @@
   {
    "source": "project-management-pmp",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "project-management-pmp",
+   "target": "steering-committee-practice"
   },
   {
    "source": "project-nonerp-platform",
@@ -9903,6 +10103,10 @@
   {
    "source": "risk-in-numbers",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "risk-in-numbers",
+   "target": "steering-committee-practice"
   },
   {
    "source": "risk-in-numbers",
@@ -10213,6 +10417,10 @@
    "target": "stakeholder-management"
   },
   {
+   "source": "service-ownership-lifecycle",
+   "target": "steering-committee-practice"
+  },
+  {
    "source": "sla-slo-kpi",
    "target": "splunk-observability"
   },
@@ -10419,6 +10627,10 @@
   {
    "source": "srm-deep-dive",
    "target": "vsphere-internals"
+  },
+  {
+   "source": "stakeholder-management",
+   "target": "steering-committee-practice"
   },
   {
    "source": "stakeholder-management",
