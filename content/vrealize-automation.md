@@ -1,55 +1,128 @@
 ---
-title: vRealize / Aria Automation: self-service private cloud
+title: vRealize Automation: a self-service private cloud
 group: infra
-summary: Blueprints, catalogues, approvals, leases and orchestration workflows, and how they cut provisioning time by 87%.
+summary: How a server request goes from a ticket to a finished machine. The moving parts, a blueprint you can read, where the time really goes, day-two actions and expiry, how these projects fail, and what the product is called today.
 order: 4
-tags: vrealize, aria automation, vro, orchestrator, self-service, private cloud, blueprints, leases, platform engineering
-links: project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, chargeback-finops, sre-bridge, kubernetes
+tags: vrealize, aria automation, vcf automation, orchestrator, self-service, private cloud, blueprint, cloud template, lease, day 2, platform engineering, golden path
+links: project-itsm-private-cloud, project-bcp-chargeback, vmware-vsphere, chargeback-finops, terraform-iac, sre-bridge, kubernetes, vmware-broadcom-changes, capacity-planning
 ---
 
-**vRealize Automation (vRA)**, renamed **VMware Aria Automation** in 2022, turns a vSphere estate into a self-service private cloud. I implemented it at Pertamina and **cut server provisioning time by 87%** ([[project-itsm-private-cloud]]).
+I introduced a **VMware vRealize** self-service portal at Pertamina. It cut the time to provision a server by **87%**, and it included an automated **disposal** process that returned unused resources ([[project-itsm-private-cloud]]). The rest of this page explains the technology and typical practice.
+
+## Where the time goes
+
+Building a VM takes minutes. *Getting* one took organisations days, because the work passed through several queues:
+
+| Step in a manual process | Working time | Waiting time |
+|---|---|---|
+| Request read and clarified | 10 min | 1 day |
+| Approval | 5 min | 1 day |
+| VM cloned | 15 min | 4 hours |
+| IP address and DNS | 10 min | 1 day |
+| Domain join, access rights | 10 min | 4 hours |
+| Backup and monitoring | 15 min | 1 day |
+| **Total** | **about 1 hour** | **about 4–5 days** |
+
+*Illustrative figures, not measurements from my project.* The lesson is general: **automation wins by removing the handovers, not by typing faster.** A portal that still opens tickets to five teams saves an hour and changes nothing.
 
 ## The moving parts
 
 ```mermaid
 flowchart LR
-  CAT[Service catalogue<br/>Linux VM · Windows VM · DB] --> BP[Blueprint / cloud template<br/>image, size, network, policies]
-  BP --> POL{Approval &<br/>governance policies}
-  POL --> VRO[Orchestrator workflows<br/>vRO]
-  VRO --> INT1[vSphere: clone & customise]
-  VRO --> INT2[IPAM / DNS]
-  VRO --> INT3[Active Directory join]
-  VRO --> INT4[Backup registration]
-  VRO --> INT5[Monitoring / CMDB]
-  INT1 --> LEASE[Lease & expiry → reclaim]
+  CAT[Catalogue<br/>what people may ask for] --> POL{Policies<br/>quota, approval, lease}
+  POL --> BP[Blueprint<br/>what will be built]
+  BP --> VC[vCenter<br/>clone and customise]
+  BP --> ORC[Orchestrator workflows]
+  ORC --> IP[IP address and DNS]
+  ORC --> AD[Directory join]
+  ORC --> BK[Backup]
+  ORC --> CM[Monitoring and CMDB]
+  VC --> LIFE[Day-two actions<br/>resize, extend, retire]
+  LIFE -->|lease ends| REC[Reclaim everything<br/>that was created]
 ```
 
-| Term | Meaning |
-|---|---|
-| **Catalogue item** | What users can request |
-| **Blueprint / cloud template** | Declarative definition of the machine and its settings (YAML in newer versions) |
-| **Business group / project** | Who may request what, with quotas |
-| **Approval policy** | Who must approve, for which sizes or costs |
-| **Lease** | How long a resource lives before reminders and automatic reclaim |
-| **vRealize Orchestrator (vRO)** | Workflow engine that integrates external systems |
-| **vRealize Operations (vROps)** | Capacity and performance analytics, right-sizing |
+**Events connect the two halves.** The engine announces moments in a machine's life, such as "address needed" or "about to be destroyed", and Orchestrator workflows subscribe to them. That is how a company's own rules enter the product without changing it.
 
-## Why −87% is believable
+## A template you can read
 
-Manual provisioning is mostly **waiting**: ticket queues, handoffs between the VM, network, AD and backup teams. Automation removes the handoffs, so a multi-day process becomes minutes of machine time plus any approval. The automated **disposal** process mattered just as much: it stopped sprawl and returned capacity.
+Newer versions describe the result in YAML:
 
-::: remember The modern name for what I built
-An **internal developer platform**: a paved road with self-service, guardrails and lifecycle. Today the same idea is built with Terraform modules, Kubernetes operators and portals like Backstage. Say that sentence in platform-engineering interviews. See [[sre-bridge]].
+```yaml
+formatVersion: 1
+inputs:
+  size:
+    type: string
+    enum: [small, medium, large]
+    default: small
+  owner:
+    type: string
+    title: Cost centre
+resources:
+  app_vm:
+    type: Cloud.Machine
+    properties:
+      image: rhel9-hardened
+      flavor: ${input.size}
+      constraints:
+        - tag: 'env:prod'
+      tags:
+        - key: cost-centre
+          value: ${input.owner}
+      networks:
+        - network: ${resource.app_net.id}
+  app_net:
+    type: Cloud.Network
+    properties:
+      networkType: existing
+```
+
+Read it as a contract. The user chooses **a size and a cost centre**, nothing else. Image, network and placement are decided by the platform team. Few choices make the service quick to use, easy to patch and possible to price.
+
+## Design decisions that matter
+
+| Decision | Good default | Why |
+|---|---|---|
+| Number of catalogue items | Five to ten | Every item is a promise to maintain |
+| Sizes | Three or four fixed sizes | Predictable capacity and price ([[chargeback-finops]]) |
+| Approval | Automatic below a limit, manual above | Approving everything rebuilds the queue |
+| Lease | 30–90 days for test, reviewed yearly for production | Without expiry, nothing is ever returned |
+| Naming, address and directory entries | Created **and removed** by the workflow | Orphaned records cause strange faults years later |
+| Changes to templates | In version control, tested | The template is production code |
+
+**Retirement is the half that teams forget.** Building without expiry just makes sprawl faster. A complete disposal warns the owner, powers off, waits, takes a last backup if policy says so, deletes, and then releases the address, DNS name, directory object, monitoring and CMDB entry.
+
+## How these projects fail
+
+- **The portal goes around the old process rather than replacing it.** Senior people still phone a friend. Close the side door once the portal works.
+- **Workflows without error handling.** Step 6 of 9 fails and a half-built machine is left behind. Every step needs an undo.
+- **One person understands Orchestrator.** Treat the workflows as software, with reviews and documentation.
+- **Success is measured in number of VMs.** Measure lead time, failure rate and capacity returned.
+
+## What it is called today
+
+The product has had several names: vRealize Automation, then **VMware Aria Automation** (2022), and with VMware Cloud Foundation 9 **VCF Automation**. Broadcom documents an upgrade from Aria Automation 8.18.1 to [VCF Automation 9.1](https://blogs.vmware.com/cloud-foundation/2026/07/27/modernizing-infrastructure-vmware-aria-automation-8-18-1-to-vmware-cloud-foundation-automation-9-1-upgrade-technical-deep-dive/). Two consequences for an architect: it now comes as part of the VCF bundle ([[vmware-broadcom-changes]]), and the built-in **Pipelines** component [isn't available in version 9](https://knowledge.broadcom.com/external/article/378424/broadcom-is-announcing-deprecation-of-vm.html).
+
+The *idea* outlived the product names. A catalogue with safe defaults, automatic policy and a full lifecycle is what platform teams now call a **golden path**, built with Terraform, Kubernetes operators and developer portals ([[terraform-iac]], [[sre-bridge]]).
+
+::: remember Request, build, change, return
+A private cloud has four verbs. Most projects automate the second and forget the fourth.
 :::
 
+
+
 ```flashcards
-vRealize Automation's current name? | VMware Aria Automation.
-What does vRO do? | Runs integration workflows (IPAM, AD, backup, CMDB) during provisioning.
-What prevents VM sprawl? | Leases with expiry, reminders and automated reclaim.
-Where does most manual provisioning time go? | Waiting in queues and handoffs between teams.
+Where does most of the time go in manual provisioning? | Waiting between teams, not doing the work.
+What does Orchestrator add to the automation engine? | The company's own steps: addresses, directory, backup, CMDB.
+Why keep choices in the catalogue few? | Easier to use, patch, plan and price.
+What must a disposal workflow remove besides the VM? | IP address, DNS, directory object, monitoring and CMDB entries.
+vRealize Automation's name in VCF 9? | VCF Automation (Aria Automation in between).
+Which component is missing in version 9? | Pipelines.
+Better success measure than number of VMs? | Lead time, failure rate and capacity returned.
 ```
 
 ## References
 
-- VMware Aria Automation documentation: [techdocs.broadcom.com](https://techdocs.broadcom.com/us/en/vmware-cis/aria/aria-automation.html)
-- CNCF Platforms White Paper (2023): [tag-app-delivery.cncf.io](https://tag-app-delivery.cncf.io/whitepapers/platforms/)
+- Broadcom (2026), *VMware Aria Automation 8.18.1 to VCF Automation 9.1 upgrade: technical deep dive*: [blogs.vmware.com](https://blogs.vmware.com/cloud-foundation/2026/07/27/modernizing-infrastructure-vmware-aria-automation-8-18-1-to-vmware-cloud-foundation-automation-9-1-upgrade-technical-deep-dive/)
+- Broadcom, *Deprecation of VCF Automation Pipelines*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/378424/broadcom-is-announcing-deprecation-of-vm.html)
+- CNCF (2023), *Platforms White Paper*: [tag-app-delivery.cncf.io](https://tag-app-delivery.cncf.io/whitepapers/platforms/)
+- Skelton, M., Pais, M. (2019). *Team Topologies.* IT Revolution Press. ISBN 9781942788812.

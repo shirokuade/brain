@@ -355,7 +355,7 @@
    "slug": "chargeback-finops",
    "title": "Chargeback, showback and FinOps",
    "group": "practice",
-   "summary": "How to turn infrastructure cost into unit prices, how to bill or show it, and how the same idea became FinOps in the cloud.",
+   "summary": "Turning a pile of infrastructure cost into a price people accept. A complete worked rate card, the choice of utilisation that decides whether you recover your cost, showback before chargeback, how prices change behaviour, and the same discipline in the cloud.",
    "years": "",
    "order": 8.0,
    "tags": [
@@ -363,14 +363,18 @@
     "showback",
     "finops",
     "unit cost",
+    "rate card",
     "tco",
+    "depreciation",
     "cost allocation",
     "tagging",
+    "utilisation",
     "private cloud pricing",
-    "cloud cost"
+    "cloud cost",
+    "unit economics"
    ],
-   "words": 303,
-   "text": " As infrastructure and cloud architect I created a pricing and chargeback model with finance for the VMware private cloud, positioning IT as a service provider to subsidiaries project bcp chargeback . From cost to price Example unit rates per vCPU month, per GB RAM month, per GB month of storage per tier, per GB protected by backup, per VDI desktop month. remember Showback before chargeback Show the bill for a few months, then send it. People change behaviour when they see costs; they fight when surprised by invoices. Typical pitfalls Under recovery rates based on 100% utilisation never cover costs. Price at a realistic target utilisation. Too many line items keep the catalogue simple enough to understand. Licences hidden in \"VM\" price Oracle or Windows Datacenter costs must land on the services that cause them oracle licensing . FinOps the cloud version The FinOps Foundation defines FinOps as an operational framework and cultural practice that maximises the business value of cloud through collaboration between engineering, finance and business. Its lifecycle has three phases Inform → Optimize → Operate . Tagging plays the role my metering did; reservations and savings plans replace hardware purchase decisions. References FinOps Foundation, FinOps Framework finops.org/framework https //www.finops.org/framework/ FinOps Foundation, Invoicing & Chargeback capability finops.org https //www.finops.org/framework/capabilities/invoicing chargeback/ "
+   "words": 961,
+   "text": " As infrastructure and cloud architect I built the pricing and chargeback model with finance for a VMware private cloud, which presented IT as a service provider to the group's subsidiaries project bcp chargeback . The numbers below are invented to show the method. Why put a price on a server? When infrastructure is free, demand has no limit and nobody returns anything. A price does three jobs. It recovers cost , it makes waste visible to the person who can stop it, and it turns \"IT is expensive\" into a conversation about which service, how much of it, and whether it is worth it. A rate card, step by step 1. The yearly cost pool Cost Calculation Per year Servers 1,500,000 ÷ 5 years 300,000 Storage 1,000,000 ÷ 5 years 200,000 Hypervisor and management licences Subscription 250,000 Hardware support 100,000 Power, cooling, space 100,000 People who run it 250,000 Total 1,200,000 2. Split it over what customers can count. Say compute carries 800,000 and storage 400,000. Within compute, divide the cost between processor and memory. A half and half split is a common simple start. 3. Divide by what you expect to sell, not by what you own 4. A price someone can recognise. A machine with 4 vCPU, 16 GB and 200 GB costs 23.8 + 23.8 + 9.5, about 57 a month . The mistake that sinks models is in step 3. Dividing by the full 8,000 vCPU gives a rate of 4.17, which looks more attractive. With 70% sold it recovers only 70% of the cost, and the platform loses 360,000 a year while everyone praises its prices. Then the opposite trap if customers leave and the same cost is spread over fewer of them, rates rise and more leave. Agree in advance who carries unused capacity. A strategic platform usually needs a central budget for its first two years. Showback, then chargeback Showback Chargeback What happens You report what each unit used and what it would cost The amount moves between budgets Needs Metering and tidy ownership data Finance, tax and legal agreement, a dispute process Changes behaviour Somewhat Strongly Risk Reports nobody reads Arguments about cents Run showback for several months first. It exposes wrong owners and strange numbers while they are still embarrassing and not yet expensive. Between separate legal entities, such as subsidiaries, real invoices raise transfer pricing and tax questions, so finance designs that part, not IT . Prices are design decisions People respond to what you charge for, so choose deliberately Charge for what was reserved, not only for what was used. A large idle machine blocks capacity for others. Show expensive software separately. If an Oracle licence hides inside \"VM price\", everyone subsidises it and no one questions it oracle licensing . Make the right choice the cheap one. A lower price for automatic expiry fills the test environment with things that disappear by themselves. Keep the card on one page. Ten lines people understand beat sixty precise ones. FinOps the same discipline, faster In the cloud, engineers spend money by deploying, so finance can't act as gatekeeper before each purchase. The FinOps Foundation's 2026 definition calls FinOps \"an operational framework and cultural practice which maximizes the business value of technology \". The word used to be cloud . The framework now covers SaaS, data centres , data platforms and AI as well 2026 update https //www.finops.org/insights/2026 finops framework/ , which brings on premises chargeback back into the same field. Phase Question On premises equivalent Inform Who spends what, and on what? Metering, the rate card Optimize What can be smaller, off, or bought better? Reclaiming, right sizing, vendor negotiation Operate How do we keep it that way? Quotas, leases, monthly review The mature measure is unit cost cost per invoice processed, per active user, per thousand answers from an assistant. A bill that rises 20% while the business doubles is good news, and only a unit cost can say so. remember Pool, split, divide, show Pool the cost. Split it int"
   },
   {
    "slug": "cisco-networking-aci",
@@ -1491,28 +1495,31 @@
   },
   {
    "slug": "observability-opentelemetry",
-   "title": "Modern observability (metrics, logs, traces, OpenTelemetry)",
-   "group": "cloud",
-   "summary": "From Splunk dashboards to the observability stack cloud-native teams run. The three signals, OpenTelemetry, Prometheus and Grafana, golden signals, alerting on symptoms, and observability for LLM apps.",
+   "title": "Observability and OpenTelemetry",
+   "group": "infra",
+   "summary": "What changes when a request crosses thirty services. How traces are stitched together, a working Collector pipeline, sampling and cardinality, burn-rate alerts explained with numbers, and how the same ideas apply to LLM applications.",
    "years": "",
-   "order": 12.0,
+   "order": 13.1,
    "tags": [
     "observability",
     "opentelemetry",
+    "otel",
+    "collector",
+    "traces",
+    "spans",
+    "context propagation",
+    "sampling",
+    "cardinality",
     "prometheus",
     "grafana",
     "loki",
     "tempo",
-    "metrics",
-    "logs",
-    "traces",
-    "golden signals",
-    "red",
-    "alerting",
-    "slo"
+    "burn rate",
+    "slo",
+    "llm"
    ],
-   "words": 426,
-   "text": " I ran monitoring with Splunk and SolarWinds splunk observability . Cloud native teams in Europe mostly talk about observability being able to ask new questions of a running system without shipping new code. This page bridges the two. Three signals plus one Signal Answers Typical tool Metrics Is something wrong? How much? Prometheus, Azure Monitor Logs What exactly happened? Splunk, Loki, Elastic Traces Where in the chain of services is the time going? Tempo, Jaeger, Application Insights Profiles emerging Which code burns the CPU? Pyroscope, Parca OpenTelemetry a CNCF project is the vendor neutral standard for generating and shipping telemetry. Instrument once, send to any backend it stops vendor lock in at the agent level. What to measure Four golden signals Google SRE latency, traffic, errors, saturation. RED for services rate, errors, duration. USE for resources utilization, saturation, errors linux performance . remember Alert on symptoms, investigate causes Page a human when users are hurting SLO burn rate high, errors up , not when a CPU hits 80%. Causes go on dashboards for investigation. Fewer, better alerts prevent alert fatigue. SLO burn rate alerting Instead of static thresholds, alert when the error budget sla slo kpi is being consumed too fast e.g. a fast window 1 hour at 14.4× burn would spend 2% of a 30 day budget and a slow window 6 hours at 6× . The Google SRE Workbook gives the recipe. Observability for LLM applications LLM apps need extra signals tokens in/out, time to first token, cost per request, retrieval hit quality and evaluation scores. Tools like Langfuse trace prompts and responses; OpenTelemetry has emerging GenAI semantic conventions for the same. See llmops evaluation . References OpenTelemetry documentation opentelemetry.io https //opentelemetry.io/docs/ Prometheus overview prometheus.io https //prometheus.io/docs/introduction/overview/ Beyer, B. et al. 2016 . Site Reliability Engineering , chapter 6, Monitoring Distributed Systems sre.google https //sre.google/sre book/monitoring distributed systems/ Beyer, B. et al. 2018 . The Site Reliability Workbook , chapter 5, Alerting on SLOs sre.google https //sre.google/workbook/alerting on slos/ "
+   "words": 998,
+   "text": " Classic monitoring asks questions you wrote down in advance is the disk full, is the port open? Observability is the ability to ask a new question about a running system without changing it. The difference became important when one click started to touch dozens of services, and \"which server is broken?\" stopped having an answer. I come from the first world splunk observability . This page is the bridge to the second. One request, one trace A trace is the whole journey. A span is one step with a start, an end and attributes. Services pass the trace identifier along in the W3C traceparent header, which is called context propagation . If one service in the chain drops the header, the trace breaks into two halves there. That is the most common fault in a new installation, and old proxies and message queues are the usual places. Signal Answers Cost driver Metrics Is something wrong, how much, since when? Number of label combinations Logs What exactly happened? Volume Traces Where did the time go? Number of requests kept Profiles Which code burns the processor? Sampling rate OpenTelemetry one standard, any back end OpenTelemetry is the CNCF standard for producing and shipping these signals. The point for an architect is contractual applications are instrumented once , and the storage behind them can be replaced. The Collector sits between. Order matters the memory limiter comes first, so that a flood is refused before it is processed. The privacy step is the reason many organisations run a Collector even when they have only one back end. The two ways it becomes expensive Cardinality. Every distinct combination of label values is its own time series. Take 50 endpoints, 5 status classes and 20 instances 5,000 series, which is fine. Add user id with 10,000 users and it is 50 million, and the metrics database falls over. Unbounded values go in traces and logs, never in metric labels. Trace volume. Keeping everything is rarely affordable. Method Decides Trade off Head sampling At the first service, before anything is known Cheap; may discard the one failure you needed Tail sampling After the trace is complete Keeps all errors and slow requests; needs memory, and all spans of a trace must reach the same Collector A sensible start tail sampling that keeps every error, everything slower than the target, and 5% of the rest. Burn rate alerts, with the numbers A 99.9% target over 30 days allows 0.1% failures the error budget sla slo kpi . The burn rate says how fast you are spending it. A rate of 1 uses it up in exactly 30 days. Alert Burn rate Window Budget spent when it fires Response Fast 14.4 1 hour 2% 14.4 × 1 h ÷ 720 h Page someone Medium 6 6 hours 5% 6 × 6 ÷ 720 Page someone Slow 1 3 days 10% 1 × 72 ÷ 720 Open a ticket These values come from Google's SRE Workbook https //sre.google/workbook/alerting on slos/ . For the 99.9% service, a burn rate of 14.4 means 1.44% of requests are failing right now. The workbook adds a short second window five minutes for the fast alert , so the alert clears soon after the problem ends. The same ideas for LLM applications One question to an assistant may trigger a search, a re ranking, two model calls and a tool. That is a trace. The attributes change tokens in and out, time to first token, model version, retrieved documents, evaluation score. OpenTelemetry is standardising names for these in its GenAI conventions, and Langfuse can receive OpenTelemetry data llm gateway observability . One rule is stricter here prompts often contain personal or confidential text, so decide what may be recorded before you switch tracing on. remember Metrics tell, traces point, logs explain Metrics tell you that users are hurting. Traces point to where . Logs explain why . References OpenTelemetry, Documentation and Collector configuration opentelemetry.io https //opentelemetry.io/docs/collector/configuration/ W3C, Trace Context w3.org https //www.w3.org/TR/trace context/ Beyer, B. et al. 2018 . The Site Reliability Workb"
   },
   {
    "slug": "ontap-internals",
@@ -2266,7 +2273,7 @@
    "slug": "service-ownership-lifecycle",
    "title": "Service ownership and the service lifecycle",
    "group": "practice",
-   "summary": "What a service owner is accountable for, how a service moves from idea to retirement, and the catalogue, SLA and cost model that make it real.",
+   "summary": "What it means to be accountable for a service rather than a system. The one-page service definition, how promises chain from vendor to customer with real arithmetic, a yearly rhythm, retiring a service without drama, and how the role compares with a product owner.",
    "years": "",
    "order": 4.0,
    "tags": [
@@ -2275,13 +2282,16 @@
     "service catalogue",
     "sla",
     "ola",
+    "underpinning contract",
     "kpi",
-    "product management",
+    "roadmap",
     "retirement",
-    "end of life"
+    "end of life",
+    "product owner",
+    "service review"
    ],
-   "words": 411,
-   "text": " Across my career I handled the lifecycle of several services the private cloud and VDI as an architect, then CCTV, multimedia and network services as service owner for 11 offices era service delivery . Service ownership is where engineering, money and customers meet. The lifecycle What the service owner owns Area Concretely Definition Service description and catalogue entry what is in and out Levels SLA with customers, OLAs with internal teams, underpinning contracts with vendors Money Cost model, pricing / chargeback chargeback finops Suppliers Vendor performance and renewals procurement vendor management Risk & continuity DR plans, security, end of support deadlines Improvement KPIs, reviews, roadmap Lifecycle Refresh and retirement plans remember SLA, OLA, UC SLA faces the customer, OLA faces internal teams, UC underpinning contract faces the vendor. The SLA can only be as strong as the weakest OLA or UC behind it. Service owner vs product owner The modern equivalent in product organisations is the product owner / product manager of an internal platform same accountability for value, roadmap and users, with more emphasis on discovery and iteration. ITIL Version 5's shift to \"product and service management\" reflects this itil4 service management . Useful when applying for \"Product Owner, IT platforms\" roles. gap Interview the copy of me A service I retired or replaced how did I manage users and data? KPIs I reported monthly, and one I changed because it drove the wrong behaviour. References AXELOS 2020 . ITIL 4 Service Level Management practice guide. Kim, G. et al. 2016 . The DevOps Handbook. IT Revolution services and ownership in DevOps organisations . "
+   "words": 940,
+   "text": " I have carried several services through their lives private cloud and VDI as an architect, then CCTV, multimedia and office networks as service owner across eleven offices era service delivery . A system owner asks \"is it running?\" A service owner asks \"is it worth what it costs, to the people who depend on it, and will that still be true in three years?\" The page every service needs If this fits on one page and people agree with it, the service has an owner. If nobody can fill it in, it has only administrators. Line Example illustrative For whom, to do what Meeting rooms for all office staff start a video call in under a minute Included Room equipment, remote support, yearly check Not included Events, home equipment Promise Rooms usable 99% of office hours; a broken room answered in 1 hour, fixed in 1 working day Cost Per room per month chargeback finops Depends on Office network, identity, one hardware vendor Main risk Room controllers lose vendor support next year Owner and deputy Two names Promises form a chain An SLA faces the customer, an OLA faces an internal team, and an underpinning contract faces a supplier. Two calculations keep the promise honest. Time adds up. Routing takes 0.5 hours, network diagnosis 2, the vendor's arrival 4, and the repair 1.5. That is 8 hours with nothing left over . An 8 hour SLA will be missed whenever any step is late. Either buy a faster contract or promise next working day. Availability multiplies. A service that needs the network 99.9% , identity 99.9% and a vendor platform 99.5% can reach at best 0.999 × 0.999 × 0.995 = 99.3% , before its own faults. Promising 99.9% on top of those would be a hope, not a commitment sla slo kpi . Check the clock as well. A contract measured in business hours can't support a promise measured round the clock. The lifecycle Two gates deserve strictness. Into live. Operations should be able to refuse. A short acceptance list monitoring in place, a restore tested, known faults written down, support contract active, access documented, and the people on call trained. Projects are measured on delivery dates, so without this gate the unfinished work moves quietly to the night shift. Out of live. Retirement is a project with its own plan 1. Find out who really uses it. Ask the logs, not only the owners. 2. Offer the alternative before announcing the end. 3. Decide what must be kept by law, and move it somewhere readable. 4. Switch off, but don't delete, for a month. Someone always appears. 5. End contracts, licences, certificates, firewall rules, accounts and backups. 6. Report the saving. It pays for the next improvement. The yearly rhythm When What Result Monthly Service review with vendors performance, open risks Actions with names and dates Quarterly Talk with customers about value, not only incidents Changes to the roadmap Every half year Cost, capacity and end of support dates Budget request with reasons Yearly Continue, change or retire? A decision, written down Watch for the watermelon green outside, red inside. Every SLA is met and the users are unhappy. It usually means that the measure is easy rather than important. \"Tickets closed in time\" is a favourite, since a ticket can be closed without the problem being solved. Keep one measure that comes from the users themselves. Service owner or product owner? Service owner Product owner Starts from A running promise A user problem Main tool SLA, contracts, reviews Backlog, experiments Horizon Whole life, including the end Next most valuable change Typical blind spot Improving what nobody needs Forgetting operations and retirement Internal platforms need both. ITIL now describes product and service management together itil4 service management . remember Promise, price, partner, plan What we promise, what it costs, who we depend on, and where it goes next. If you can answer those four without looking them up, you own the service. References AXELOS 2019 . ITIL Foundation, ITIL 4 Edition. TSO. ISBN 978011331607"
   },
   {
    "slug": "sla-slo-kpi",
@@ -2449,26 +2459,31 @@
   },
   {
    "slug": "splunk-observability",
-   "title": "Monitoring and observability: Splunk, SolarWinds, Grafana",
+   "title": "Monitoring: Splunk, SolarWinds, PRTG, SCOM and Prometheus",
    "group": "infra",
-   "summary": "From centralising logs in Splunk in 2014 to Langfuse and Grafana on an AI platform today: metrics, logs, traces and how to alert well.",
+   "summary": "The monitoring tools of my career, what each one is good at, how Splunk stores and searches data, a worked storage sizing, searches that earn their place, and the discipline that keeps alerts believable.",
    "years": "",
    "order": 13.0,
    "tags": [
     "splunk",
+    "spl",
+    "indexer",
+    "search head",
+    "forwarder",
+    "replication factor",
+    "search factor",
     "solarwinds",
+    "snmp",
     "prtg",
     "scom",
-    "grafana",
     "prometheus",
+    "grafana",
     "langfuse",
-    "observability",
     "logging",
-    "alerting",
-    "slo"
+    "alerting"
    ],
-   "words": 384,
-   "text": " Monitoring is the thread that runs through my whole career Splunk and SolarWinds projects for banks at era dimension data Dimension Data , centralised infrastructure logs in Splunk with a real time dashboard at Pertamina project nonerp platform , PRTG and SCOM in operations, Prometheus in my vera paper KTH research , and Langfuse and Grafana on the era ai platform AI platform today. The three pillars plus one Tool Model Where I used it Splunk Log/event indexing, SPL search, dashboards Dimension Data clients; Pertamina DC logs SolarWinds NPM SNMP/flow network monitoring Dimension Data clients PRTG, SCOM Infrastructure and Windows monitoring Pertamina operations Prometheus + kube state metrics Pull based metrics, PromQL KTH research 3,353 traces Grafana Dashboards over many sources AI platform Langfuse LLM traces prompts, tokens, latency, cost, evaluations AI platform Alerting that people don't ignore typical practice Alert on symptoms users feel error rate, latency, availability , investigate causes with dashboards. Google SRE's four golden signals latency, traffic, errors, saturation. SLO burn rate alerts instead of static thresholds page when the error budget is burning fast. Every page must be actionable ; otherwise it becomes a ticket or a dashboard. remember Golden signals \"LTES\" Latency, Traffic, Errors, Saturation. For an LLM platform add tokens and cost per request . gap Interview the copy of me What did my Splunk dashboard show, and one incident it caught early? Which signals do I watch on the AI platform time to first token, tokens/sec, GPU memory ? References Beyer, B. et al. 2016 . Site Reliability Engineering , ch. 6 \"Monitoring Distributed Systems\". sre.google https //sre.google/sre book/monitoring distributed systems/ Prometheus documentation prometheus.io/docs https //prometheus.io/docs/introduction/overview/ OpenTelemetry documentation opentelemetry.io/docs https //opentelemetry.io/docs/ Langfuse documentation langfuse.com/docs https //langfuse.com/docs "
+   "words": 860,
+   "text": " Monitoring runs through everything I have done. I delivered Splunk and SolarWinds projects at era dimension data Dimension Data , sent the logs of two data centres into Splunk for the project nonerp platform non ERP platform , used PRTG and SCOM in operations, collected my research data with Prometheus vera paper , and use Langfuse and Grafana on the era ai platform AI platform . The tools changed completely. The question never did will we know before the users tell us? What each tool is for Tool How it learns Strong at Blind to SolarWinds, PRTG Polls devices over SNMP and reads flow records Is the link up, how full is it What happened inside an application SCOM An agent with knowledge packs for Microsoft products Windows, AD, SQL Server health Anything without a pack Splunk Receives events and indexes the text Asking a question you didn't plan for Cheap long term numbers; volume costs money Prometheus Scrapes /metrics endpoints at an interval Numbers over time, alert rules, Kubernetes Individual events Langfuse Receives traces from LLM applications What was asked, answered, and what it cost The hardware underneath Polling tools tell you that something is wrong. Logs tell you why . A team that has only one of them spends its incidents guessing. How Splunk works An indexer writes two things the compressed raw data and the index files that make it searchable. Data moves through buckets hot being written , warm, cold cheaper disk , then frozen deleted or archived . A search head sends each search to all indexers, so more indexers make searches faster as well as storage larger. Fields are mostly extracted when you search , not when data arrives. That is why Splunk accepts any text, and why a badly written search can read a month of data to find ten lines. Sizing storage a worked example Splunk's own planning figure for syslog like data is that it shrinks to about half 15% raw data plus 35% index files documentation https //help.splunk.com/en/data management/manage splunk enterprise indexers/10.0/deploy the indexer cluster/system requirements and other deployment considerations for indexer clusters . In a cluster, raw data is stored replication factor times and index files search factor times. Notice that the answer is larger than what was ingested 18 TB . People who remember only \"Splunk compresses by half\" underestimate a cluster by more than two times. Searches worth keeping The first one deserves the emphasis. A dead sender looks exactly like a healthy quiet server. Every logging platform needs an alert on absence. Two habits keep a shared platform fast always name the index and time range first, and filter before you calculate. Alerts people believe 1. Page on what users feel errors, slowness, unavailability. High CPU is a clue, not an emergency. 2. Every page needs an action. If the response is \"wait and see\", it belongs on a dashboard. 3. One failure, one alert. A core switch going down shouldn't send four hundred messages. Use dependencies and grouping. 4. Review monthly. Delete the alerts nobody acted on. An ignored alert is worse than a missing one, because it teaches people to ignore the next one too. remember LTES Latency, Traffic, Errors, Saturation Google's four golden signals. For an LLM service add time to first token and cost per request. References Splunk, System requirements and other deployment considerations for indexer clusters help.splunk.com https //help.splunk.com/en/data management/manage splunk enterprise indexers/10.0/deploy the indexer cluster/system requirements and other deployment considerations for indexer clusters Beyer, B. et al. 2016 . Site Reliability Engineering , ch. 6, Monitoring Distributed Systems sre.google https //sre.google/sre book/monitoring distributed systems/ Prometheus, Overview prometheus.io https //prometheus.io/docs/introduction/overview/ Langfuse documentation langfuse.com https //langfuse.com/docs "
   },
   {
    "slug": "sql-server-ha-performance",
@@ -2987,24 +3002,27 @@
   },
   {
    "slug": "vrealize-automation",
-   "title": "vRealize / Aria Automation: self-service private cloud",
+   "title": "vRealize Automation: a self-service private cloud",
    "group": "infra",
-   "summary": "Blueprints, catalogues, approvals, leases and orchestration workflows, and how they cut provisioning time by 87%.",
+   "summary": "How a server request goes from a ticket to a finished machine. The moving parts, a blueprint you can read, where the time really goes, day-two actions and expiry, how these projects fail, and what the product is called today.",
    "years": "",
    "order": 4.0,
    "tags": [
     "vrealize",
     "aria automation",
-    "vro",
+    "vcf automation",
     "orchestrator",
     "self-service",
     "private cloud",
-    "blueprints",
-    "leases",
-    "platform engineering"
+    "blueprint",
+    "cloud template",
+    "lease",
+    "day 2",
+    "platform engineering",
+    "golden path"
    ],
-   "words": 355,
-   "text": " vRealize Automation vRA , renamed VMware Aria Automation in 2022, turns a vSphere estate into a self service private cloud. I implemented it at Pertamina and cut server provisioning time by 87% project itsm private cloud . The moving parts Term Meaning Catalogue item What users can request Blueprint / cloud template Declarative definition of the machine and its settings YAML in newer versions Business group / project Who may request what, with quotas Approval policy Who must approve, for which sizes or costs Lease How long a resource lives before reminders and automatic reclaim vRealize Orchestrator vRO Workflow engine that integrates external systems vRealize Operations vROps Capacity and performance analytics, right sizing Why −87% is believable Manual provisioning is mostly waiting ticket queues, handoffs between the VM, network, AD and backup teams. Automation removes the handoffs, so a multi day process becomes minutes of machine time plus any approval. The automated disposal process mattered just as much it stopped sprawl and returned capacity. remember The modern name for what I built An internal developer platform a paved road with self service, guardrails and lifecycle. Today the same idea is built with Terraform modules, Kubernetes operators and portals like Backstage. Say that sentence in platform engineering interviews. See sre bridge . References VMware Aria Automation documentation techdocs.broadcom.com https //techdocs.broadcom.com/us/en/vmware cis/aria/aria automation.html CNCF Platforms White Paper 2023 tag app delivery.cncf.io https //tag app delivery.cncf.io/whitepapers/platforms/ "
+   "words": 922,
+   "text": " I introduced a VMware vRealize self service portal at Pertamina. It cut the time to provision a server by 87% , and it included an automated disposal process that returned unused resources project itsm private cloud . The rest of this page explains the technology and typical practice. Where the time goes Building a VM takes minutes. Getting one took organisations days, because the work passed through several queues Step in a manual process Working time Waiting time Request read and clarified 10 min 1 day Approval 5 min 1 day VM cloned 15 min 4 hours IP address and DNS 10 min 1 day Domain join, access rights 10 min 4 hours Backup and monitoring 15 min 1 day Total about 1 hour about 4–5 days Illustrative figures, not measurements from my project. The lesson is general automation wins by removing the handovers, not by typing faster. A portal that still opens tickets to five teams saves an hour and changes nothing. The moving parts Events connect the two halves. The engine announces moments in a machine's life, such as \"address needed\" or \"about to be destroyed\", and Orchestrator workflows subscribe to them. That is how a company's own rules enter the product without changing it. A template you can read Newer versions describe the result in YAML Read it as a contract. The user chooses a size and a cost centre , nothing else. Image, network and placement are decided by the platform team. Few choices make the service quick to use, easy to patch and possible to price. Design decisions that matter Decision Good default Why Number of catalogue items Five to ten Every item is a promise to maintain Sizes Three or four fixed sizes Predictable capacity and price chargeback finops Approval Automatic below a limit, manual above Approving everything rebuilds the queue Lease 30–90 days for test, reviewed yearly for production Without expiry, nothing is ever returned Naming, address and directory entries Created and removed by the workflow Orphaned records cause strange faults years later Changes to templates In version control, tested The template is production code Retirement is the half that teams forget. Building without expiry just makes sprawl faster. A complete disposal warns the owner, powers off, waits, takes a last backup if policy says so, deletes, and then releases the address, DNS name, directory object, monitoring and CMDB entry. How these projects fail The portal goes around the old process rather than replacing it. Senior people still phone a friend. Close the side door once the portal works. Workflows without error handling. Step 6 of 9 fails and a half built machine is left behind. Every step needs an undo. One person understands Orchestrator. Treat the workflows as software, with reviews and documentation. Success is measured in number of VMs. Measure lead time, failure rate and capacity returned. What it is called today The product has had several names vRealize Automation, then VMware Aria Automation 2022 , and with VMware Cloud Foundation 9 VCF Automation . Broadcom documents an upgrade from Aria Automation 8.18.1 to VCF Automation 9.1 https //blogs.vmware.com/cloud foundation/2026/07/27/modernizing infrastructure vmware aria automation 8 18 1 to vmware cloud foundation automation 9 1 upgrade technical deep dive/ . Two consequences for an architect it now comes as part of the VCF bundle vmware broadcom changes , and the built in Pipelines component isn't available in version 9 https //knowledge.broadcom.com/external/article/378424/broadcom is announcing deprecation of vm.html . The idea outlived the product names. A catalogue with safe defaults, automatic policy and a full lifecycle is what platform teams now call a golden path , built with Terraform, Kubernetes operators and developer portals terraform iac , sre bridge . remember Request, build, change, return A private cloud has four verbs. Most projects automate the second and forget the fourth. References Broadcom 2026 , VMware Aria Automation 8.18.1 to VCF Automation"
   },
   {
    "slug": "vsphere-design-operations",
@@ -3430,6 +3448,10 @@
   },
   {
    "source": "azure-app-service",
+   "target": "observability-opentelemetry"
+  },
+  {
+   "source": "azure-app-service",
    "target": "sql-server"
   },
   {
@@ -3774,6 +3796,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "splunk-observability"
+  },
+  {
+   "source": "capacity-planning",
    "target": "storage-fundamentals"
   },
   {
@@ -3799,6 +3825,10 @@
   {
    "source": "capacity-planning",
    "target": "vmware-vsphere"
+  },
+  {
+   "source": "capacity-planning",
+   "target": "vrealize-automation"
   },
   {
    "source": "capacity-planning",
@@ -3919,6 +3949,10 @@
   {
    "source": "chargeback-finops",
    "target": "sla-slo-kpi"
+  },
+  {
+   "source": "chargeback-finops",
+   "target": "stakeholder-management"
   },
   {
    "source": "chargeback-finops",
@@ -4614,6 +4648,10 @@
   },
   {
    "source": "itil-incident-problem-change",
+   "target": "splunk-observability"
+  },
+  {
+   "source": "itil-incident-problem-change",
    "target": "sre-bridge"
   },
   {
@@ -4639,10 +4677,6 @@
   {
    "source": "itil4-service-management",
    "target": "sla-slo-kpi"
-  },
-  {
-   "source": "itil4-service-management",
-   "target": "splunk-observability"
   },
   {
    "source": "itil4-service-management",
@@ -4907,10 +4941,6 @@
   {
    "source": "llm-serving-vllm",
    "target": "llmops-evaluation"
-  },
-  {
-   "source": "llm-serving-vllm",
-   "target": "observability-opentelemetry"
   },
   {
    "source": "llm-serving-vllm",
@@ -5179,10 +5209,6 @@
   {
    "source": "object-storage-s3",
    "target": "storage-fundamentals"
-  },
-  {
-   "source": "observability-opentelemetry",
-   "target": "rag-and-agents"
   },
   {
    "source": "observability-opentelemetry",
@@ -5750,6 +5776,10 @@
   },
   {
    "source": "risk-management",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "risk-management",
    "target": "stakeholder-management"
   },
   {
@@ -5875,6 +5905,10 @@
   {
    "source": "service-ownership-lifecycle",
    "target": "stakeholder-management"
+  },
+  {
+   "source": "sla-slo-kpi",
+   "target": "splunk-observability"
   },
   {
    "source": "sla-slo-kpi",
