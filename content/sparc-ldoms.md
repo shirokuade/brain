@@ -1,127 +1,15 @@
 ---
 title: SPARC deep dive 1: Oracle VM Server for SPARC (LDoms)
 group: erp
-summary: How SPARC logical domains really work. The firmware hypervisor, control, service, I/O and guest domains, virtual disk and network services, a worked build with ldm commands, redundant service domains, live migration, and whole-core allocation for Oracle licensing.
+summary: How one large SPARC server becomes several servers: a hypervisor in firmware, the five roles of a domain, a build with ldm commands, two service domains, and the exact rules under which Oracle accepts it as a licence limit.
 order: 2.1
 tags: ldoms, oracle vm server for sparc, ldm, hypervisor, control domain, service domain, io domain, root domain, guest domain, vds, vsw, vcc, sr-iov, live migration, whole core, hard partitioning
 links: oracle-sparc-solaris, sparc-m12-xscf, solaris-zfs-zones, sparc-to-x86-migration, oracle-licensing, oracle-supercluster, sap-infrastructure, vmware-vsphere
 ---
 
-*Part 1 of the [[oracle-sparc-solaris|SPARC and Solaris chapter]]. Next: [[solaris-zfs-zones|Solaris administration: ZFS, zones, boot environments]].*
+*Part 1 of the [[oracle-sparc-solaris|SPARC and Solaris chapter]]. Next: [[solaris-zfs-zones|Solaris administration]].*
 
-On the SAP ERP platform, the database and application "servers" were mostly **logical domains** carved out of large SPARC machines such as the M12-2S. If you know VMware, LDoms feel familiar in purpose and very different in mechanics. This page explains the mechanics.
-
-## 1. The big idea: a hypervisor in firmware
-
-On x86, ESXi is software that boots on the server. On SPARC, a thin **hypervisor is part of the system firmware** and is always running. It does very little: it partitions CPU threads, memory and I/O between domains and passes messages between them. Everything that looks like "virtualisation management" (creating domains, virtual disks, virtual switches) is done by **Solaris itself**, running in a privileged domain.
-
-Two consequences shape every design decision:
-
-1. **CPUs and memory are partitioned, not time-shared.** A domain owns its CPU threads (or whole cores) outright. There is no CPU overcommit and no "CPU ready" problem as on VMware. Performance is predictable, but idle capacity in one domain can't be borrowed by another.
-2. **I/O goes through service domains.** A guest domain's virtual disk or network card is served by another Solaris domain that owns the physical device. If that service domain reboots, the guest loses its I/O, unless you design redundancy.
-
-## 2. The domain roles
-
-```mermaid
-flowchart TB
-  HV[SPARC firmware hypervisor]
-  subgraph CTL["Control domain (primary)"]
-    LDM[ldmd + ldm CLI]
-    VDS[vds: virtual disk server]
-    VSW[vsw: virtual switch]
-    VCC[vcc: console concentrator]
-  end
-  subgraph SEC["Second service / root domain"]
-    VDS2[vds]
-    VSW2[vsw]
-  end
-  G1[Guest domain<br/>SAP DB]
-  G2[Guest domain<br/>SAP app]
-  HV --- CTL
-  HV --- SEC
-  HV --- G1
-  HV --- G2
-  VDS -- vdisk --> G1
-  VDS2 -- vdisk, mpgroup --> G1
-  VSW -- vnet --> G1
-  VSW2 -- vnet, IPMP --> G1
-  VDS -- vdisk --> G2
-  VSW -- vnet --> G2
-```
-
-| Role | What it does | Notes |
-|---|---|---|
-| **Control domain** | Runs the Logical Domains Manager (`ldmd`) and the `ldm` command; there is exactly one, named `primary` | Usually also a service and I/O domain |
-| **Service domain** | Provides virtual devices to others: **vds** (disks), **vsw** (network), **vcc** (consoles) | Design two for redundancy |
-| **I/O domain** | Owns physical I/O devices directly (a PCIe slot or an SR-IOV virtual function) | Native I/O performance for a demanding database |
-| **Root domain** | Owns a whole **PCIe root complex** | The strongest I/O isolation short of a separate server |
-| **Guest domain** | Uses only virtual devices | Where most workloads run |
-
-::: remember C-S-I-R-G
-**C**ontrol commands, **S**ervice serves, **I**/O owns a device, **R**oot owns a bus, **G**uest just runs. In small setups the control domain plays C, S, I and R at once.
-:::
-
-## 3. A worked build (typical practice)
-
-The sequence a Solaris team follows on a fresh system, using the `ldm` command in the control domain. Values are illustrative.
-
-```bash
-# 1. Create the virtual services in the control domain
-ldm add-vds  primary-vds0 primary                       # virtual disk server
-ldm add-vcc  port-range=5000-5100 primary-vcc0 primary  # consoles for guests
-ldm add-vsw  net-dev=net0 primary-vsw0 primary          # virtual switch on physical NIC net0
-
-# 2. Shrink the control domain to what it needs (whole cores and fixed memory)
-ldm start-reconf primary
-ldm set-core   2   primary
-ldm set-memory 32G primary
-ldm add-spconfig initial      # save the layout to the service processor
-shutdown -y -g0 -i6           # reboot the control domain to apply
-
-# 3. Create a guest domain for an SAP database
-ldm add-domain sapdb1
-ldm set-core   8    sapdb1                    # whole cores: predictable and licence-friendly
-ldm set-memory 256G sapdb1
-ldm add-vnet   vnet0 primary-vsw0 sapdb1
-ldm add-vdsdev /dev/dsk/c0t600A098038303053d0s2 sapdb1-boot@primary-vds0
-ldm add-vdisk  bootdisk sapdb1-boot@primary-vds0 sapdb1
-ldm set-variable auto-boot\?=true sapdb1
-ldm bind-domain  sapdb1
-ldm start-domain sapdb1
-telnet localhost 5000          # console; then install Solaris (or boot an install image)
-
-# 4. Save the configuration again so it survives a power cycle
-ldm add-spconfig after-sapdb1
-ldm list ; ldm list-bindings sapdb1
-```
-
-Things that catch people out:
-
-- **Save the configuration to the service processor** (`ldm add-spconfig`) after every change. A domain layout that only exists in memory is lost at the next power cycle.
-- **Back up the constraints** with `ldm list-constraints -x > layout.xml` so domains can be recreated on another machine.
-- **Allocate whole cores, not threads.** Splitting a core's 8 threads between domains makes performance noisy and breaks hard-partitioning licensing rules.
-
-## 4. Redundancy: never one service domain
-
-With a single service domain, patching or rebooting it takes every guest's disks and network away. Production designs use **two service (or root) domains**, each owning half the physical I/O (one HBA and one NIC each), and give each guest:
-
-- **Disk multipathing:** export the same LUN from both service domains in one **mpgroup** (`ldm add-vdsdev mpgroup=sapdb1mp ...`) so the guest fails over to the other path automatically.
-- **Network redundancy:** one vnet from each virtual switch, combined inside the guest with **IPMP** (IP multipathing).
-
-Now either service domain can be rebooted for patching while guests keep running. This is the SPARC equivalent of dual fabrics in a SAN ([[san-fibre-channel]]).
-
-## 5. Live migration and dynamic reconfiguration
-
-- **Live migration:** `ldm migrate-domain sapdb1 root@m12-b` moves a running guest to another SPARC system with compatible CPUs and access to the same storage. It is used for hardware maintenance, much like vMotion, but less often, because large ERP domains with hundreds of gigabytes of memory take time to copy.
-- **Dynamic reconfiguration:** cores and memory can usually be added to or removed from a running guest (`ldm set-core 12 sapdb1`), which helps month-end peaks, subject to licensing.
-
-## 6. Why whole cores matter for licensing
-
-Oracle's **Partitioning Policy** lists Oracle VM Server for SPARC as **hard partitioning**: you may license only the cores assigned to the domain, provided the configuration follows Oracle's rules (in practice, whole-core allocation with the documented constraints). The same policy treats VMware as **soft partitioning**, where you license the whole host or cluster. For an Oracle-heavy SAP estate this is a large cost difference and one reason SPARC stayed in ERP data centres for so long. Details and caveats: [[oracle-licensing]].
-
-::: tip Interview angle: LDoms vs VMware in one answer
-"LDoms partition the machine in firmware: CPUs and memory are dedicated, so performance is predictable and Oracle counts it as hard partitioning, which can cut licence cost. VMware time-shares the hardware, which gives better consolidation and mobility but needs the whole cluster licensed for Oracle. I'd choose by workload: LDoms or dedicated hosts for big Oracle databases, VMware for the long tail of application servers."
-:::
+A large SPARC machine is normally divided into **logical domains** (LDoms). The product is called Oracle VM Server for SPARC. If you know VMware, the purpose is familiar and the mechanics are very different. The page shows typical practice with invented values.
 
 ::: gap Interview the copy of me
 - How many domains per M12-2S system, and which tiers lived where (DB, ASCS, app servers)?
@@ -129,19 +17,153 @@ Oracle's **Partitioning Policy** lists Oracle VM Server for SPARC as **hard part
 - Did we ever use live migration, or always planned downtime?
 :::
 
+## 1. A hypervisor that does little
+
+VMware ESXi is software which is installed on a server. On SPARC, the **hypervisor is part of the firmware** and always there. It divides processor threads and memory, and passes messages between domains. Everything else, such as virtual disks and switches, is done by **Solaris itself** in a privileged domain.
+
+This has two consequences:
+
+1. **Processors are divided and not shared.** A domain owns its cores. Nobody can take them, and nobody can borrow them while they are idle. The waiting time that VMware calls "CPU ready" does not exist here ([[vsphere-internals]]).
+2. **Disk and network come from another domain.** If that domain restarts, its guests lose their disks, unless you planned for it.
+
+## 2. Five roles
+
+```mermaid
+flowchart TB
+  subgraph A[Control and service domain]
+    A1[Virtual disks]
+    A2[Virtual switch]
+  end
+  subgraph B[Second service domain]
+    B1[Virtual disks]
+    B2[Virtual switch]
+  end
+  G[Guest domain:<br/>database]
+  A1 -->|path 1| G
+  B1 -->|path 2| G
+  A2 -->|network 1| G
+  B2 -->|network 2| G
+```
+
+| Role | Task |
+|---|---|
+| **Control domain** | Runs the `ldm` command. There is exactly one, named `primary` |
+| **Service domain** | Gives virtual disks, networks and consoles to others |
+| **I/O domain** | Owns a physical device directly |
+| **Root domain** | Owns a complete PCIe bus with everything on it |
+| **Guest domain** | Uses virtual devices only. Most work happens here |
+
+::: remember One commands, others serve, guests work
+A domain can have several roles. On a small system, `primary` commands, serves and owns the devices. Never run a business application in it, because its restart concerns everybody.
+:::
+
+## 3. A build
+
+```bash
+# 1. Services in the control domain
+ldm add-vds primary-vds0 primary
+ldm add-vcc port-range=5000-5100 primary-vcc0 primary
+ldm add-vsw net-dev=net0 primary-vsw0 primary
+
+# 2. Make the control domain small, because at first it owns everything
+ldm start-reconf primary
+ldm set-core 2 primary
+ldm set-memory 32G primary
+ldm add-spconfig initial
+init 6
+
+# 3. A guest for a database
+ldm add-domain sapdb1
+ldm set-core 8 sapdb1
+ldm set-domain max-cores=8 sapdb1        # the licence limit, see section 6
+ldm set-memory 256G sapdb1
+ldm add-vnet vnet0 primary-vsw0 sapdb1
+ldm add-vdsdev /dev/dsk/<lun>s2 sapdb1-boot@primary-vds0
+ldm add-vdisk boot sapdb1-boot@primary-vds0 sapdb1
+ldm bind-domain sapdb1
+ldm start-domain sapdb1
+
+# 4. Save, twice
+ldm add-spconfig after-sapdb1
+ldm list-constraints -x > /backup/layout.xml
+```
+
+**Why save twice?** `add-spconfig` writes the layout to the machine's controller, so it survives a power failure. The XML file survives the *loss of the machine*. A layout that was changed and not saved disappears with the next power cycle. The machine then starts with last year's domains, often at the moment when people have other problems. Make both commands part of every change.
+
+## 4. Two service domains
+
+With only one service domain, you cannot patch it without stopping all guests. A production system therefore has two, each with its own cards, and each guest has two paths:
+
+- **Disks:** the same disk is offered by both service domains in one *multipath group* (`mpgroup`). If one disappears, the guest uses the other.
+- **Network:** one virtual card from each switch, joined in the guest with **IPMP**.
+
+It is the same thinking as with two separate storage networks ([[san-fibre-channel]]). And as there, it only counts when tested: restart one service domain during working hours *in the test environment*, and watch the guest. A forgotten second path is invisible until then.
+
+## 5. Changing and moving
+
+**Changing size.** Cores and memory can be added to a running domain. The database must also use them, and the licence must allow them.
+
+**Moving while running.** `ldm migrate-domain sapdb1 root@other-machine` copies the memory to another machine and continues there. The other machine needs a compatible processor, the same disks and networks. For a domain of 256 GB on a 10 Gbit/s network with 1 GB/s in practice, one pass takes **over 4 minutes**. Memory that changed meanwhile must be copied again.
+
+Before you use this for Oracle databases, read the next section.
+
+## 6. The licence rules, exactly
+
+Oracle accepts these domains as **hard partitioning**: you license the cores of the domain and not of the machine. But only if the conditions of its document are fulfilled:
+
+| Condition | How to check |
+|---|---|
+| The domain uses **whole cores** | `ldm list -o resmgmt sapdb1` shows the whole-core constraint |
+| `max-cores` equals the number of licensed cores | The same output |
+| No live migration of such a domain | See below |
+
+Many descriptions name only the first condition. Without the second, a domain can grow while it is running, and it is no longer a limit.
+
+**Live migration does not conform.** Oracle's document says that domains with hard-partitioned licences may not be moved live. If they are, or if they belong to a pool of servers that allows it, then the cores of the *physical servers* count.
+
+An invented machine shows what is at stake. It has 48 cores with a factor of 0.5. The database domain has 8.
+
+| Case | Cores | Licences |
+|---|---|---|
+| Both conditions fulfilled | 8 | **4** |
+| The whole machine counts | 48 | **24** |
+
+One convenient command can multiply the licences by six. Save the output of `ldm list -o resmgmt` every quarter as evidence ([[oracle-licensing]]).
+
+## 7. LDoms and VMware
+
+| | Logical domains | VMware |
+|---|---|---|
+| Processors | Owned | Shared by time |
+| More virtual than physical processors | No | Yes, usual |
+| Best use | A few large, steady databases | Many small, irregular servers |
+| Automatic restart on another machine | Needs cluster software | Built in |
+| Oracle's view | Hard partitioning, with conditions | Not accepted as a limit |
+
+In an interview: *"Domains give a database cores that nobody can take, and Oracle accepts them as a licence limit if the cores are whole and capped. VMware uses hardware better for many small servers. I would decide by workload, and calculate the licences for both."*
+
+## When something is wrong
+
+| Symptom | Likely cause |
+|---|---|
+| After a power failure, domains are missing | Layout not saved with `add-spconfig` |
+| All guests stand still for a moment | The only service domain is overloaded or restarting |
+| A guest is slow although it has free processor time | Look at the *service* domain: does it have enough cores for all disk traffic? |
+| A domain cannot be started: not enough cores | Another domain owns them. Nothing is shared here |
+
 ```flashcards
-Where does the SPARC hypervisor run? | In system firmware, always present.
-Which domain runs the ldm command? | The control domain (named primary).
-What do vds, vsw and vcc provide? | Virtual disks, virtual network switches, guest consoles.
-Root domain vs I/O domain? | Root domain owns a whole PCIe root complex; I/O domain owns individual devices or SR-IOV functions.
-How do guests survive a service-domain reboot? | Two service domains: disk mpgroups and IPMP over two vnets.
-Command to save a domain layout to the service processor? | ldm add-spconfig <name>.
-Why allocate whole cores? | Predictable performance and Oracle hard-partitioning licensing.
-Is CPU overcommitted in LDoms? | No, CPU threads/cores are dedicated to a domain.
+Where is the SPARC hypervisor? | In the firmware, always present.
+Which domain runs ldm? | The control domain, called primary.
+Why two service domains? | So that one can be patched while guests continue through the other.
+Which two saves belong to every change? | ldm add-spconfig on the controller, and the XML constraints outside the machine.
+Two settings for Oracle hard partitioning? | Whole cores, and max-cores equal to the licensed cores.
+May such a domain be migrated live? | No. Then the physical servers have to be licensed.
+Can a domain borrow idle cores from another? | No, cores are owned.
 ```
 
 ## References
 
-- Oracle, *Oracle VM Server for SPARC documentation library* (Administration Guide, Reference Manual for `ldm`): [docs.oracle.com](https://docs.oracle.com/en/virtualization/oracle-vm-server-sparc/)
-- Oracle, *Partitioning Policy* (hard vs soft partitioning): [oracle.com](https://www.oracle.com/assets/partitioning-070609.pdf)
-- Oracle Solaris 11.4 documentation (IPMP, networking): [docs.oracle.com](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/)
+- Oracle, *VM Server for SPARC: configuring the system with hard partitions*: [docs.oracle.com](https://docs.oracle.com/en/virtualization/oracle-vm-server-sparc/ldoms-admin/configuring-system-hard-partitions.html)
+- Oracle, *How to apply the max-cores constraint*: [docs.oracle.com](https://docs.oracle.com/en/virtualization/oracle-vm-server-sparc/ldoms-admin/how-apply-max-cores-constraint.html)
+- Oracle, *Hard partitioning with Oracle VM Server for SPARC* (PDF): [oracle.com](https://oracle.com/docs/tech/ovm-sparc-hard-partitioning.pdf)
+- Oracle, *Partitioning policy*: [oracle.com](https://www.oracle.com/assets/partitioning-070609.pdf)
