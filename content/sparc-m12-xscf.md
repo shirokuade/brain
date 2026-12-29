@@ -134,5 +134,5 @@ Which sizing step often changes the hardware choice? | The licence calculation.
 
 - Oracle, *Fujitsu SPARC M12-2S data sheet*: [oracle.com](https://oracle.com/a/ocom/docs/servers/fujitsu-sparc-servers/fujitsu-m12s-ds-3629110.pdf)
 - Oracle, *Fujitsu SPARC M12 FAQ*: [oracle.com](https://oracle.com/a/ocom/docs/fujitsu-m12-faq-3662238.pdf)
-- Fujitsu, *SPARC M12 manuals* (partition configuration): [jp.fujitsu.com](https://jp.fujitsu.com/platform/server/sparc/manual/en/c120-e680/3.1.html)
+- Fujitsu, *SPARC M12-2S System Operation and Administration Guide* and *Domain Configuration Guide* (manuals C120-E679 and C120-E680). In December 2026 the online address leads only to the Fujitsu home page, so ask your support contact for the PDF.
 - SAP, *Benchmark results*: [sap.com](https://www.sap.com/about/benchmark.html)

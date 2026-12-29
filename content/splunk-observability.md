@@ -4,8 +4,10 @@ group: infra
 summary: The monitoring tools of my career, what each one is good at, how Splunk stores and searches data, a worked storage sizing, searches that earn their place, and the discipline that keeps alerts believable.
 order: 13
 tags: splunk, spl, indexer, search head, forwarder, replication factor, search factor, solarwinds, snmp, prtg, scom, prometheus, grafana, langfuse, logging, alerting
-links: observability-opentelemetry, era-dimension-data, project-nonerp-platform, era-ai-platform, sre-bridge, vera-paper, itil-incident-problem-change, sla-slo-kpi, capacity-planning
+links: splunk-in-practice, alerting-on-call, observability-opentelemetry, era-dimension-data, project-nonerp-platform, era-ai-platform, sre-bridge, vera-paper, itil-incident-problem-change, sla-slo-kpi, capacity-planning
 ---
+
+*This page is the overview. Two deep dives follow: [[splunk-in-practice|Splunk in practice]] and [[alerting-on-call|alerts and on-call work]].*
 
 Monitoring runs through everything I have done. I delivered **Splunk and SolarWinds** projects at [[era-dimension-data|Dimension Data]], sent the logs of two data centres into **Splunk** for the [[project-nonerp-platform|non-ERP platform]], used **PRTG and SCOM** in operations, collected my research data with **Prometheus** ([[vera-paper]]), and use **Langfuse and Grafana** on the [[era-ai-platform|AI platform]].
 

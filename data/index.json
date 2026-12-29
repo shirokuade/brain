@@ -167,6 +167,38 @@
    "text": " Part 5 of the ai platform architecture AI platform chapter . Previous rag deep dive answers from documents . From my CV I evaluated enterprise AI platforms Azure AI, AWS Bedrock, Databricks, Dataiku , defined a framework to classify use cases , and applied Azure AI to sort incident tickets . The framework below is a general one for learning, and not the document from my work. gap Interview the copy of me Which approach did we use for ticket classification in Azure AI, and what accuracy or reassignment improvement did we see? Which criteria and weights did the platform evaluation use, and what was the recommendation? Which use cases made the first wave? 1. Five questions for every idea After the first presentation about AI, a company has 60 ideas. Five questions make a list of six Question Why Pattern what does it do? Write, find, sort, act, predict Each needs another technology Data how confidential is it? Decides where it may run Risk what happens if it is wrong, and who notices? Decides on controls and legal duties Value who saves what, how often? Decides if it is worth it Feasibility do we have the data, and can we say what is right ? Decides if it will ever end remember PDRVF \"Please Do Read Various Files\" Pattern, Data, Risk, Value, Feasibility. First classify, then choose tools. In reality it is often the other way round somebody buys a tool and looks for a use. The last question removes most ideas. If two experts do not agree on the correct answer, you cannot test the system. Then the first project is to agree, and this has nothing to do with AI. Risk and the law. Under the EU AI Act, systems for choosing job applicants or judging employees belong to the high risk class. A chatbot must say that it is one. Classify early, since some ideas become expensive because of their duties and not because of technology ai governance . 2. Comparing platforms fairly Strong when Look carefully at Microsoft Foundry formerly Azure AI Foundry The company already uses Microsoft and Entra ID Which region processes the data, costs with growth AWS Bedrock Many models through one interface, AWS in use A second cloud to operate Databricks The data is already there Price if you only need a chat Dataiku Analysts work without much code Large numbers of requests Own servers Confidential data, steady high use People who can operate it These are different kinds of product. A table with points from 1 to 5 hides this. Better take three real use cases and let each platform solve them, with your data and your test questions. Two weeks of this teach more than two months of presentations. The rest follows the normal rules weights before the offers, and price separate from quality tender rfp evaluation . Names and functions change every few months. Check the date of every comparison, including this one. 3. A business case, and its weak point An invented example sorting tickets. A gain of 7,500 a month. Now the weak point do 500 hours disappear? They are spread over 80 people, about 6 hours each. Nobody leaves, and no money comes back. The honest benefit is speed 1,000 tickets each month reach the right team hours earlier. Say this yourself. The finance manager will find it anyway, and will then doubt all other numbers. 4. The same example, built 1. Data. Old tickets with the team that solved them, and not the first one. Remove teams that no longer exist. 2. A simple beginning. A classical text classifier is quick, cheap and runs anywhere. A language model with the list of teams and examples needs no training, and understands rare cases better. Test both. The simple one wins more often than its reputation suggests. 3. Measure per team. 85% correct in total can mean 95% for the password team and 10% for the network team, which has few but urgent tickets. 4. First only suggest. The person at the desk sees the suggestion. After a month, you know how often it is right. 5. Then automatic, only when sure. If the system is sure in 60% of cases and right in 97% of"
   },
   {
+   "slug": "alerting-on-call",
+   "title": "Monitoring deep dive 2: alerts people believe, and on-call work people survive",
+   "group": "infra",
+   "summary": "Why a 99.99% accurate check still cries wolf all day, how to cut 400 alerts to 20 in four weeks, what a good alert says at three in the morning, how many people an on-call rota needs, and interview questions with full answers.",
+   "years": "",
+   "order": 13.2,
+   "tags": [
+    "alerting",
+    "on-call",
+    "alert fatigue",
+    "false positive",
+    "base rate",
+    "threshold",
+    "hysteresis",
+    "dependency",
+    "deduplication",
+    "runbook",
+    "escalation",
+    "rota",
+    "scom",
+    "solarwinds",
+    "prtg",
+    "prometheus",
+    "alertmanager",
+    "sre",
+    "incident response",
+    "interview questions"
+   ],
+   "words": 1950,
+   "text": " Part 2 of the splunk observability monitoring chapter . Previous splunk in practice Splunk in practice . A monitoring system is easy to judge. Go to the team at nine in the morning and ask what do you do when an alert comes in? If somebody laughs, you know enough. This page shows how it gets that far and how to come back. It describes typical practice, and the cases are invented. 1. The arithmetic of crying wolf You watch 1,000 servers, each checked every five minutes. The check is excellent it is wrong only once in 10,000 times. Of 30 alerts, one is real. After two weeks the team has learnt, quite correctly, that alerts mean nothing. This isn't carelessness. It is statistics, the same effect that spoils medical tests for rare diseases, and camera alarms edge ai vss . The cheapest cure alert only when two checks in a row fail. The price is five minutes. For almost every disk, fan or certificate that is a splendid trade. For the payment service it isn't, and there you measure more often instead. The calculation assumes that errors are independent. A busy network makes several checks fail together, so reality is a little worse. 2. Four questions for every alert Only the last box may ring at night. In a normal company that is perhaps a dozen kinds of alert, and not three hundred. \"And count it\" isn't a detail. A script that restarts a service every night hides a fault. If it runs more than three times a week, it becomes a problem ticket itil incident problem change . 3. Better than \"above 90%\" Weak alert Better Why Disk above 90% Full in less than 4 days at the present rate 10% of 20 TB is a lot; 10% of 50 GB isn't Processor above 95% Response time above the target A busy processor is what you paid for Service stopped The function fails a test login, a test order Services can run and do nothing Any error in the log More errors than usual at this hour One error is noise Backup failed No good backup for 26 hours Also catches the backup that never started The last line is the most valuable of all. \"Failed\" needs a program that is still able to report. Absence of success needs nothing from the broken side. The same idea protects certificates, replication and log collection splunk in practice . Against flickering let the alert begin at 90% and end only at 80%. Otherwise a value that moves between 89 and 91 produces forty messages in an hour. In Prometheus, the disk that will be full looks like this The second condition keeps it calm when a large disk, almost empty, happens to grow for six hours. 4. One failure, one message A core switch fails. 400 servers behind it can't be reached. The system sends 401 messages, and the important one is number 212. Dependencies. Tell the tool what stands behind what. If the switch is down, the servers behind it are unknown , and not down . SolarWinds, PRTG and SCOM can all do this. It must be maintained, and nobody likes doing it. Grouping. Combine messages from the same place within, for example, 30 seconds. Maintenance. Planned work silences its own alerts, with an end time . An alert that was silenced \"until later\" is one of the usual findings after a large incident. And add the most useful line of all what was changed in the last two hours? If your change calendar can be read by a program, attach it to every severe alert. Very often the cause is standing right there. 5. What it should say at three in the morning ~~CRITICAL SRV APP 0417 HTTP check failed code 2 ~~ Invoices can't be created all users, since 02 51 Test order fails with a database timeout. The database itself answers. Last change firewall rule set, 02 45, by Rahmat. First step runbook \"Invoice, database timeout\". If it isn't clear by 03 20, call the database on call. Who is affected, since when, what is known, what to do first, and when to ask for help. A half asleep person reads the first line only. So the first line belongs to the user's problem and not to the server's name. A runbook is useful if a colleague from another team can"
+  },
+  {
    "slug": "azure-app-service",
    "title": "Azure App Service for business applications",
    "group": "cloud",
@@ -2720,7 +2752,7 @@
     "dynamic reconfiguration",
     "ras"
    ],
-   "words": 1176,
+   "words": 1206,
    "text": " Part 3 of the oracle sparc solaris SPARC and Solaris chapter . Previous solaris zfs zones Solaris administration . Next sparc to x86 migration leaving SPARC . The SPARC M12 2S is one of the platforms I worked with. This page describes the machine itself. An architect needs this level for three reasons what can fail together, what can grow, and what must be paid for. gap Interview the copy of me How many M12 2S building blocks did we buy for the primary and DR sites, and how were PPARs split? Did we use CPU activation to stage capacity? Any hardware fault where RAS kept SAP running a degraded DIMM or CPU ? 1. Building blocks Fujitsu and Oracle introduced the SPARC M12 in 2017. Its processor, SPARC64 XII , has 12 cores with 8 threads each. Model Idea M12 1 Small, one processor M12 2 Two processors, does not join with others M12 2S A block with one or two processors that joins with others into one large server The architecture reaches 16 blocks with 32 processors and 384 cores. The current Oracle data sheet offers up to 4 blocks, 8 processors and 96 cores . Use the data sheet for a purchase and the architecture for an exam. Blocks are joined by fast cables. Memory in another block is reachable, but further away. The operating system therefore tries to keep a program and its memory together. A database that spreads over four blocks does not run four times as fast as on one. This is the same effect as NUMA on x86 servers vsphere internals . 2. Partitions separate by electricity A physical partition PPAR consists of one or more blocks and behaves like a server of its own. Question Answer Does a hardware fault cross the border? No, partitions are electrically separate Can a block move to another partition? Yes, with planning What do they still share? The room, the power supply of the rack, and the people who administer the system The last row is a real risk. One wrong command at the controller concerns all partitions. Production and recovery therefore belong in different machines at different sites , and never in two partitions of one. The complete order is system → physical partition → logical domain → zone. Each step shares more and separates less sparc ldoms . 3. XSCF the controller Each block has a small computer that is always on, the XSCF . It controls power, partitions, firmware, error reports and consoles. In a joined system, one of them leads and the others stand ready. It resembles iLO on HPE servers, with more power hpe blade fujitsu . Commands for looking, which change nothing Partitions are changed with setpcl and addboard , started with poweron p <number , and a console is opened with console p <number . Look up the exact form in Fujitsu's manual for your firmware before you change anything. I do not reproduce those commands from memory, and nobody should. remember Whoever controls the XSCF controls the ERP Use a separate management network, personal accounts and a central log. Save its configuration dumpconfig after every change, outside the machine. Without it, a repair after a disaster begins with guessing. 4. Buy the machine, activate the cores You buy the processors, and activation keys decide how many cores may work. More can be activated later without installing anything. An invented plan for one system with 48 physical cores Year Activated Database cores Licences at factor 0.5 1 24 16 8 3 32 20 10 5 40 28 14 The factor must be checked in Oracle's current table for the processor in question. Without this plan, a company often licenses the final size on the first day. If one database licence costs $47,500 at list price, then 6 licences bought three years later instead of today defer $285,000 , and save 22% support on it for each of those years. For the purchase contract, agree the future price of activation now. Afterwards, there is only one seller procurement vendor management , oracle licensing . 5. Why such machines were bought Reliability inside one box. Memory errors are corrected, failing parts are switched"
   },
   {
@@ -2753,6 +2785,37 @@
    "text": " Part 4 of the oracle sparc solaris SPARC and Solaris chapter . Previous sparc m12 xscf the M12 2S machine . I built SAP infrastructure on SPARC. The next task for such platforms, in Indonesia as in Europe, is to leave them. There is time Fujitsu plans to end sales in fiscal year 2029 and support in 2034, and Oracle supports Solaris 11.4 until 2037. The application often has the earlier deadline. This page is study and planning material, and I have not carried out this migration. gap Interview the copy of me Is there already a plan to move the ERP off SPARC to x86, Exadata or S/4HANA ? Was I involved in the assessment? Which non SAP Oracle databases still run on Solaris, and how big are they? 1. Why the elegant way is blocked Between equal systems, Data Guard makes a move easy copy, follow, exchange roles. From SPARC to x86, this is not possible, because of byte order . The number 1,000 is 03 E8 in hexadecimal. SPARC stores 03 E8 . x86 stores E8 03 . A program that reads it the wrong way sees 59,395. An Oracle data file is full of such numbers, so it must be converted , or its content must be exported and imported . 2. Four methods Method How Interruption Good for Data Pump Export the content, import it Grows with size Small databases, or when cleaning up Files with incremental backups Convert the files while users work, bring them up to date repeatedly, move the description at the end Hours Large databases with one free weekend GoldenGate Copy once, then repeat each change logically Minutes No window, or a way back is required SAP's own procedure Export and import with SAP tools Many hours, can be optimised SAP systems How large is \"small\"? If export and import together manage 300 GB an hour, then 600 GB take 2 hours and 6 TB take 20 hours . Measure with your own data, because large objects and indexes change the speed a great deal. remember Size and window Small export. Large with a weekend files with incrementals. Large without a weekend logical replication. SAP the way that SAP supports. 3. Files with incremental backups The common mistake is to think about the files only. The last step, the description of all objects, often takes longer. Oracle's current procedure is called M5 . It uses normal RMAN backup sets together with full transportable export, and replaces the older \"V4\" scripts for new projects. Its main conditions are Source at 19.18 or later , Enterprise Edition, archive mode, COMPATIBLE at least 19.0.0. The same character set on both sides. Tablespaces in normal use, while SYSTEM , SYSAUX , UNDO and TEMP are not moved. An invented calculation for the night the last changes take 30 minutes, export of the description 90, import 120, checks 90. Together, 5.5 hours , although the database has 20 TB. Only a complete rehearsal shows the two numbers in the middle, because they depend on the number of objects and not on the size. An ERP with 200,000 tables and indexes behaves very differently from a data warehouse with 500. Afterwards, plan for optimiser statistics, database links, jobs, directories, passwords and grants to SYS objects. And performance the x86 processor is faster for a single thread, so some execution plans will change. Compare the 50 most important statements before the night. 4. The way back With roles exchanged in Data Guard, returning is simple. Here, it is not. As soon as users write to the new system, the old one is behind. Three choices 1. Decide before opening. Returning is possible until the first business transaction. 2. Reverse replication with GoldenGate, which keeps the old system up to date for some weeks. It costs money and effort, and gives real safety. 3. Go forward only. Accepted in writing. Many projects choose the third without noticing it. Say it aloud in the steering committee. 5. SAP has its own rules For SAP systems, changing the operating system or database is an OS/DB migration . SAP's rules, in short For a productive system, a consultant certified for this migration must do t"
   },
   {
+   "slug": "splunk-in-practice",
+   "title": "Monitoring deep dive 1: Splunk from the first log to a search you can trust",
+   "group": "infra",
+   "summary": "How a line of text becomes an answer. Collecting logs without losing them, eight settings that prevent wrong times and broken events, the retention trap where 90 days become six, fast and slow searches, and who may see what.",
+   "years": "",
+   "order": 13.05,
+   "tags": [
+    "splunk",
+    "logs",
+    "syslog",
+    "sc4s",
+    "forwarder",
+    "hec",
+    "props.conf",
+    "timestamp",
+    "line breaking",
+    "index",
+    "retention",
+    "frozen bucket",
+    "maxtotaldatasizemb",
+    "spl",
+    "tstats",
+    "search performance",
+    "licence volume",
+    "siem",
+    "personal data"
+   ],
+   "words": 1772,
+   "text": " Part 1 of the splunk observability monitoring chapter . Next alerting on call alerts and on call work . I delivered Splunk projects as a consultant at era dimension data Dimension Data , and later brought the infrastructure logs of two data centres into a real time dashboard project nonerp platform . This page describes how such a platform is typically built and kept healthy. The examples and numbers are invented. A dashboard is the last ten percent. The first ninety are dull did the line arrive, does it have the right time, and is it still there when somebody asks? 1. Collecting without losing Servers run a small program, the universal forwarder . It remembers how far it has read in each file. If the network fails, it waits and continues later, so nothing is lost. Network devices can't do that. They send syslog , often over UDP, which means \"send and forget\". If the receiver restarts for two minutes, those two minutes are gone. And a switch tends to say its most important sentences just when the network has trouble. Splunk's own advice https //help.splunk.com/en/splunk enterprise/splunk validated architectures/getting data in forwarding and preprocessing/syslog data collection is clear Not directly to the indexers. They are restarted more often than you think. A receiver near the senders , in each site. The longer the way, the more is lost with UDP. Use a real syslog service. Splunk offers SC4S , a ready container, for this purpose. How would you notice a loss? Let every site send one line per minute, for example from a scheduled job with a running number. Missing numbers show the loss, and how long it lasted. This costs nothing and answers the auditor's hardest question. 2. Eight settings, or the event from next year Splunk can guess where an event ends, and which time belongs to it. It guesses well, but not always, and it is slower than being told. Two typical accidents A date 03/04/2026 is read as the 4th of March, although the server meant the 3rd of April. The event is stored in the wrong month, and nobody finds it , because everybody searches for today. An error message of 40 lines becomes 40 events. The search for \"Exception\" finds the first line, and the cause was in line 23. So say it explicitly for every kind of source. Splunk's experts call these settings the Great 8 Lantern https //lantern.splunk.com/Splunk Success Framework/Reduce Costs A Prescriptive Splunk Outcome/Reducing your infrastructure footprint/Improving data onboarding with props.conf configurations %z is the time zone. With offices in several zones, a missing one moves events by hours. The best repair is at the source write UTC with an offset. This search shows sources whose clock or setting is wrong. It compares the time in the event with the time of its arrival One caution. Events that were placed in the future don't appear with earliest= 1h up to now. Look for those once a day with earliest=+5m latest=+1y . 3. The retention trap The security policy says logs are kept for 90 days. Somebody writes that into the configuration, and everybody is content. But an index also has a maximum size , and its default is 500,000 MB. Data is thrown out when either limit is reached documentation https //help.splunk.com/en/splunk enterprise/administer/manage indexers and indexer clusters/10.2/back up and archive your indexes/set a retirement and archiving policy . Take the cluster from the splunk observability overview , which stores 230 GB a day on three indexers If everything goes to one index, the \"90 days\" are in truth six and a half . No error appears. You find out when somebody asks about the attack of three weeks ago. For 90 days the limit must be about 7,000,000 MB on each indexer, and the disk must exist as well. Two more details from the same page \"Thrown out\" really means deleted , unless you configure an archive. A whole bucket goes at once, when its newest event is old enough. That's why some data lives longer than promised. For personal data with a le"
+  },
+  {
    "slug": "splunk-observability",
    "title": "Monitoring: Splunk, SolarWinds, PRTG, SCOM and Prometheus",
    "group": "infra",
@@ -2777,8 +2840,8 @@
     "logging",
     "alerting"
    ],
-   "words": 860,
-   "text": " Monitoring runs through everything I have done. I delivered Splunk and SolarWinds projects at era dimension data Dimension Data , sent the logs of two data centres into Splunk for the project nonerp platform non ERP platform , used PRTG and SCOM in operations, collected my research data with Prometheus vera paper , and use Langfuse and Grafana on the era ai platform AI platform . The tools changed completely. The question never did will we know before the users tell us? What each tool is for Tool How it learns Strong at Blind to SolarWinds, PRTG Polls devices over SNMP and reads flow records Is the link up, how full is it What happened inside an application SCOM An agent with knowledge packs for Microsoft products Windows, AD, SQL Server health Anything without a pack Splunk Receives events and indexes the text Asking a question you didn't plan for Cheap long term numbers; volume costs money Prometheus Scrapes /metrics endpoints at an interval Numbers over time, alert rules, Kubernetes Individual events Langfuse Receives traces from LLM applications What was asked, answered, and what it cost The hardware underneath Polling tools tell you that something is wrong. Logs tell you why . A team that has only one of them spends its incidents guessing. How Splunk works An indexer writes two things the compressed raw data and the index files that make it searchable. Data moves through buckets hot being written , warm, cold cheaper disk , then frozen deleted or archived . A search head sends each search to all indexers, so more indexers make searches faster as well as storage larger. Fields are mostly extracted when you search , not when data arrives. That is why Splunk accepts any text, and why a badly written search can read a month of data to find ten lines. Sizing storage a worked example Splunk's own planning figure for syslog like data is that it shrinks to about half 15% raw data plus 35% index files documentation https //help.splunk.com/en/data management/manage splunk enterprise indexers/10.0/deploy the indexer cluster/system requirements and other deployment considerations for indexer clusters . In a cluster, raw data is stored replication factor times and index files search factor times. Notice that the answer is larger than what was ingested 18 TB . People who remember only \"Splunk compresses by half\" underestimate a cluster by more than two times. Searches worth keeping The first one deserves the emphasis. A dead sender looks exactly like a healthy quiet server. Every logging platform needs an alert on absence. Two habits keep a shared platform fast always name the index and time range first, and filter before you calculate. Alerts people believe 1. Page on what users feel errors, slowness, unavailability. High CPU is a clue, not an emergency. 2. Every page needs an action. If the response is \"wait and see\", it belongs on a dashboard. 3. One failure, one alert. A core switch going down shouldn't send four hundred messages. Use dependencies and grouping. 4. Review monthly. Delete the alerts nobody acted on. An ignored alert is worse than a missing one, because it teaches people to ignore the next one too. remember LTES Latency, Traffic, Errors, Saturation Google's four golden signals. For an LLM service add time to first token and cost per request. References Splunk, System requirements and other deployment considerations for indexer clusters help.splunk.com https //help.splunk.com/en/data management/manage splunk enterprise indexers/10.0/deploy the indexer cluster/system requirements and other deployment considerations for indexer clusters Beyer, B. et al. 2016 . Site Reliability Engineering , ch. 6, Monitoring Distributed Systems sre.google https //sre.google/sre book/monitoring distributed systems/ Prometheus, Overview prometheus.io https //prometheus.io/docs/introduction/overview/ Langfuse documentation langfuse.com https //langfuse.com/docs "
+   "words": 877,
+   "text": " This page is the overview. Two deep dives follow splunk in practice Splunk in practice and alerting on call alerts and on call work . Monitoring runs through everything I have done. I delivered Splunk and SolarWinds projects at era dimension data Dimension Data , sent the logs of two data centres into Splunk for the project nonerp platform non ERP platform , used PRTG and SCOM in operations, collected my research data with Prometheus vera paper , and use Langfuse and Grafana on the era ai platform AI platform . The tools changed completely. The question never did will we know before the users tell us? What each tool is for Tool How it learns Strong at Blind to SolarWinds, PRTG Polls devices over SNMP and reads flow records Is the link up, how full is it What happened inside an application SCOM An agent with knowledge packs for Microsoft products Windows, AD, SQL Server health Anything without a pack Splunk Receives events and indexes the text Asking a question you didn't plan for Cheap long term numbers; volume costs money Prometheus Scrapes /metrics endpoints at an interval Numbers over time, alert rules, Kubernetes Individual events Langfuse Receives traces from LLM applications What was asked, answered, and what it cost The hardware underneath Polling tools tell you that something is wrong. Logs tell you why . A team that has only one of them spends its incidents guessing. How Splunk works An indexer writes two things the compressed raw data and the index files that make it searchable. Data moves through buckets hot being written , warm, cold cheaper disk , then frozen deleted or archived . A search head sends each search to all indexers, so more indexers make searches faster as well as storage larger. Fields are mostly extracted when you search , not when data arrives. That is why Splunk accepts any text, and why a badly written search can read a month of data to find ten lines. Sizing storage a worked example Splunk's own planning figure for syslog like data is that it shrinks to about half 15% raw data plus 35% index files documentation https //help.splunk.com/en/data management/manage splunk enterprise indexers/10.0/deploy the indexer cluster/system requirements and other deployment considerations for indexer clusters . In a cluster, raw data is stored replication factor times and index files search factor times. Notice that the answer is larger than what was ingested 18 TB . People who remember only \"Splunk compresses by half\" underestimate a cluster by more than two times. Searches worth keeping The first one deserves the emphasis. A dead sender looks exactly like a healthy quiet server. Every logging platform needs an alert on absence. Two habits keep a shared platform fast always name the index and time range first, and filter before you calculate. Alerts people believe 1. Page on what users feel errors, slowness, unavailability. High CPU is a clue, not an emergency. 2. Every page needs an action. If the response is \"wait and see\", it belongs on a dashboard. 3. One failure, one alert. A core switch going down shouldn't send four hundred messages. Use dependencies and grouping. 4. Review monthly. Delete the alerts nobody acted on. An ignored alert is worse than a missing one, because it teaches people to ignore the next one too. remember LTES Latency, Traffic, Errors, Saturation Google's four golden signals. For an LLM service add time to first token and cost per request. References Splunk, System requirements and other deployment considerations for indexer clusters help.splunk.com https //help.splunk.com/en/data management/manage splunk enterprise indexers/10.0/deploy the indexer cluster/system requirements and other deployment considerations for indexer clusters Beyer, B. et al. 2016 . Site Reliability Engineering , ch. 6, Monitoring Distributed Systems sre.google https //sre.google/sre book/monitoring distributed systems/ Prometheus, Overview prometheus.io https //prometheus.io/docs/introduction/overview/ Langfus"
   },
   {
    "slug": "sql-server-ha-performance",
@@ -3507,6 +3570,10 @@
   },
   {
    "source": "ad-operations-security",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "ad-operations-security",
    "target": "splunk-observability"
   },
   {
@@ -3740,6 +3807,46 @@
   {
    "source": "ai-use-cases-interview",
    "target": "vllm-internals-tuning"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "edge-ai-vss"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "era-infra-engineer"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "itil-incident-problem-change"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "observability-opentelemetry"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "splunk-observability"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "sre-bridge"
+  },
+  {
+   "source": "alerting-on-call",
+   "target": "stakeholder-management"
   },
   {
    "source": "azure-app-service",
@@ -4275,6 +4382,10 @@
   },
   {
    "source": "capacity-planning",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "capacity-planning",
    "target": "splunk-observability"
   },
   {
@@ -4536,6 +4647,10 @@
   {
    "source": "cisco-networking-aci",
    "target": "sap-infrastructure"
+  },
+  {
+   "source": "cisco-networking-aci",
+   "target": "splunk-in-practice"
   },
   {
    "source": "cisco-networking-aci",
@@ -4988,6 +5103,10 @@
   {
    "source": "era-dimension-data",
    "target": "interview-the-copy-of-me"
+  },
+  {
+   "source": "era-dimension-data",
+   "target": "splunk-in-practice"
   },
   {
    "source": "era-dimension-data",
@@ -5595,6 +5714,10 @@
   },
   {
    "source": "linux-performance",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "linux-performance",
    "target": "splunk-observability"
   },
   {
@@ -5972,6 +6095,10 @@
   {
    "source": "observability-opentelemetry",
    "target": "sla-slo-kpi"
+  },
+  {
+   "source": "observability-opentelemetry",
+   "target": "splunk-in-practice"
   },
   {
    "source": "observability-opentelemetry",
@@ -6523,6 +6650,10 @@
   },
   {
    "source": "project-nonerp-platform",
+   "target": "splunk-in-practice"
+  },
+  {
+   "source": "project-nonerp-platform",
    "target": "splunk-observability"
   },
   {
@@ -6824,6 +6955,10 @@
   {
    "source": "sparc-m12-xscf",
    "target": "vsphere-internals"
+  },
+  {
+   "source": "splunk-in-practice",
+   "target": "splunk-observability"
   },
   {
    "source": "splunk-observability",
