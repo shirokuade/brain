@@ -4,8 +4,10 @@ group: erp
 summary: A whole data centre row in one cabinet: what is inside a SuperCluster, why the storage does part of the database work, how one machine is divided, the price of having one vendor, and where owners go now that it is no longer sold.
 order: 3
 tags: supercluster, engineered system, exadata, smart scan, infiniband, sparc m7, sparc m8, zfs storage appliance, domains
-links: exadata-smart-scan, sparc-ldoms, sparc-to-x86-migration, oracle-sparc-solaris, project-erp-migration, oracle-database-rac, oracle-licensing, sap-infrastructure
+links: engineered-system-lifecycle, exadata-smart-scan, sparc-ldoms, sparc-to-x86-migration, oracle-sparc-solaris, project-erp-migration, oracle-database-rac, oracle-licensing, sap-infrastructure
 ---
+
+*This page is the overview. A deep dive follows: [[engineered-system-lifecycle|patching, ageing and leaving]].*
 
 I have worked with **Oracle SuperCluster**, a cabinet in which Oracle combined its own processors, storage, network and software. It is called an **engineered system**: you don't choose parts that should work together, you buy the result.
 

@@ -4,8 +4,10 @@ group: infra
 summary: What changes when a request crosses thirty services. How traces are stitched together, a working Collector pipeline, sampling and cardinality, burn-rate alerts explained with numbers, and how the same ideas apply to LLM applications.
 order: 13.1
 tags: observability, opentelemetry, otel, collector, traces, spans, context propagation, sampling, cardinality, prometheus, grafana, loki, tempo, burn rate, slo, llm
-links: splunk-observability, sla-slo-kpi, sre-bridge, kubernetes, linux-performance, llmops-evaluation, llm-gateway-observability, azure-app-service
+links: otel-in-practice, splunk-observability, sla-slo-kpi, sre-bridge, kubernetes, linux-performance, llmops-evaluation, llm-gateway-observability, azure-app-service
 ---
+
+*This page is the overview. A deep dive follows: [[otel-in-practice|introducing it without drowning in data]].*
 
 Classic monitoring asks questions you wrote down in advance: is the disk full, is the port open? **Observability** is the ability to ask a *new* question about a running system without changing it. The difference became important when one click started to touch dozens of services, and "which server is broken?" stopped having an answer.
 

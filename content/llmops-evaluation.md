@@ -4,8 +4,10 @@ group: cloud
 summary: How to run a language-model application like any other production service. Test sets, how many questions you really need, judges that can be trusted, release gates, guardrails and cost.
 order: 13
 tags: llmops, mlops, evaluation, ragas, llm as judge, guardrails, prompt versioning, model registry, langfuse, cost, red teaming
-links: rag-and-agents, llm-serving-vllm, ai-governance, ai-platform-architecture, observability-opentelemetry, gpu-infrastructure, era-ai-platform
+links: ai-platform-operations, rag-and-agents, llm-serving-vllm, ai-governance, ai-platform-architecture, observability-opentelemetry, gpu-infrastructure, era-ai-platform
 ---
+
+*This page is the overview. A deep dive follows: [[ai-platform-operations|a week in the life of an AI platform]].*
 
 Ordinary software fails loudly. A language-model application fails politely: the service is up, latency is fine, and the answer is wrong. Monitoring built for servers will not notice. **LLMOps** adds the missing part, which is a repeatable way to measure whether the answers are good.
 
