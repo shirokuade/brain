@@ -25,7 +25,7 @@ So it isn't a risk but an appointment. Prepare for it:
 - **Two complete, tested backups** before the move, one of them in another building. The machine on the truck *isn't* a copy.
 - **A trial two weeks before:** switch it off and on at the old place, on a quiet evening. Whatever is going to fail should do so there, where the spare part is.
 - **Spare disks, power supplies and cables** on the truck. A second person of the same trade in the new building.
-- Two failures in the *same* group are the real danger. That's why the backup must be younger than the last invoice ([[storage-fundamentals]]).
+- Two failures in the *same* group are the real danger. That's why the backup must be from the same evening ([[storage-fundamentals]]).
 - Ask the manufacturer *beforehand* whether the support contract survives if you carry it yourselves. And ask the insurer who pays if the truck brakes.
 
 ## 2. Labels are stronger than memory
@@ -44,7 +44,7 @@ Take photographs of the front and the back of each rack before anything is pulle
 
 ```mermaid
 flowchart LR
-  A[Fri 18:00<br/>last backup<br/>checked] --> B[20:00<br/>switch off<br/>in order] --> C[22:00<br/>carry] --> D[Sat 02:00<br/>install,<br/>network] --> E[06:00<br/>switch on<br/>in reverse] --> F[10:00<br/>technical<br/>checks] --> G[14:00<br/>users test] --> H{16:00<br/>decision}
+  A[Fri 18:00<br/>last backup,<br/>switch off] --> C[22:00<br/>carry] --> D[Sat 02:00<br/>install,<br/>network] --> E[06:00<br/>switch on,<br/>check] --> G[14:00<br/>users test] --> H{16:00<br/>decide}
 ```
 
 **Off in one order, on in the reverse.** Off: users, applications, databases, storage, network. On: network, storage, databases, applications, users. It sounds childish. Anyone who has once started a database before its storage never forgets it.

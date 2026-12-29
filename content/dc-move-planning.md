@@ -46,7 +46,7 @@ A colleague's list isn't enough here. An author at Red Hat who closed a data cen
 
 ```mermaid
 flowchart LR
-  W0[Wave 0<br/>network, names,<br/>sign-in, backup] --> W1[Wave 1<br/>10 harmless ones] --> W2[Waves 2–8<br/>25 each,<br/>every second week] --> W3[Wave 9<br/>ERP, alone] --> W4[Wave 10<br/>leftovers] --> X[Close]
+  W0[Wave 0<br/>network,<br/>sign-in,<br/>backup] --> W1[Wave 1<br/>10 easy<br/>ones] --> W2[Waves 2–8<br/>25 each] --> W3[Wave 9<br/>ERP,<br/>alone] --> W4[Wave 10<br/>the rest] --> X[Close]
 ```
 
 **Wave 0 is the most important and is forgotten.** Without sign-in, name service, time, monitoring and backup *in the new room*, each moved server lives on a rope across the city.
