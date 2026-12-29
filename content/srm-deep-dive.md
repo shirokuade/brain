@@ -158,4 +158,4 @@ Why prefer subnet rules to addresses per machine? | New machines are included au
 - VMware, *Live Site Recovery: operational limits*: [docs.vmware.com](https://docs.vmware.com/en/VMware-Live-Recovery/services/vmware-live-site-recovery/GUID-3AD7D565-8A27-450C-8493-7B53F995BB14.html)
 - VMware, *Site Recovery Manager technical overview*: [vmware.com](https://vmware.com/docs/site-recovery-manager-technical-overview)
 - Broadcom KB 444864, *Transition to VCF Protection and Recovery 9.1*: [knowledge.broadcom.com](https://knowledge.broadcom.com/external/article/444864/vcf-protection-and-recovery-91-transitio.html)
-- NetApp, *SnapMirror replication concepts*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-replication-concept.html)
+- NetApp, *How SnapMirror supports disaster recovery and data transfer*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/concepts/snapmirror-disaster-recovery-data-transfer-concept.html)

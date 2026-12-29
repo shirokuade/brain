@@ -2627,6 +2627,59 @@
    "text": " Part 4 of the sap infrastructure SAP chapter . Previous s4hana hana infrastructure S/4HANA and HANA . Cover the answers and speak first. ✏️ marks a detail that only you can add. 1. \"Describe the SAP infrastructure you designed.\" Short. Two sites for the ERP system of a large energy company first recovery, then a new primary, and then the migration. Full. Oracle SPARC servers with Solaris, NetApp storage, NetBackup and a Cisco ACI network, sized to SAP's requirements for performance and availability. I was project manager and technical lead from 2019 to 2022. The migration had a value of $13.6 million and finished with minimal downtime. ✏️ Add three numbers systems, database size, normal number of users project erp migration . Next question \"What was the most difficult design decision?\" ✏️ Prepare this one. It is asked almost every time. 2. \"Why recovery site first?\" Short. Because the risky work afterwards then has a safety net. Full. The team learns the new platform where mistakes are cheap. The primary site inherits the corrections. And during the migration, a working copy exists elsewhere. The price is that the first investment brings no visible benefit to users, so the sponsor must understand the reason. This is how I explain the order today. ✏️ Add who made the decision then, and on what grounds. 3. \"How do you make SAP highly available?\" Short. Protect what exists once, and multiply the rest. Full. The lock and message service runs in a cluster, and a second copy of the lock table lives on another node. The database has its own cluster or standby. Shared files are on highly available storage. There is one application server more than needed. Everything that can move has a virtual name. For proof, I open a document, stop the node, and check in SM12 that the lock is still there sap ha dr . 4. \"What is in your cutover runbook?\" Short. Stop cleanly, move, check, prove, decide, open. Full. Users are locked and jobs suspended. The update requests and queues are emptied, because they hold work that users believe is saved. The database changes roles, and names move. Technical checks follow while interfaces stay closed. Key users prove the business result. The sponsor decides against criteria that were signed in advance. Only then do interfaces open, because that is the point of no return sap cutover runbook . 5. \"What goes wrong most often?\" Short. Interfaces, not the database. Full. A bank that accepts one address, a certificate for the old name, a job that nobody documented. I look for them in the network and not in documents one full month of recorded connections, including a month end. The second most common problem is the licence key for the new hardware, which costs one email if you think of it in time. 6. \"How do you size SAP?\" Short. From the busiest measured hour, in SAPS, with a reserve for growth and failure. Full. 100 SAPS equal 2,000 order lines per hour. If the busiest hour has 600,000 lines, that is 30,000 SAPS at full load, 46,000 at 65%, and about 61,000 after three years of 10% growth. Then I divide between database and application and add one server. For storage, I look at the delay of log writes first and capacity second. For HANA, memory comes first sap infrastructure . 7. \"ENSA1 or ENSA2?\" ENSA1 requires that the lock service starts on the node where the copy is. ENSA2 can start on any node and fetches the copy over the network, so larger clusters are possible. It has been the default since ABAP Platform 1809. Limit I know this from documentation. ✏️ Add which one your system used. 8. \"We run ECC on Oracle. What should we do?\" Short. Choose the route with the business, and reduce the data now. Full. Mainstream maintenance ends on 31 December 2027 for enhancement packages 6 to 8, and it has already ended for older ones. If you cannot finish before that, extended maintenance until the end of 2030 is available at extra cost. It buys time, not a solution. I would start with what helps every route archive data,"
   },
   {
+   "slug": "service-owner-decisions",
+   "title": "Service owner deep dive 2: difficult decisions, and interview questions",
+   "group": "practice",
+   "summary": "Six situations without a comfortable answer, from a vendor who is always nearly good enough to a director who wants an exception. A calculation for keep or replace, a handover you can refuse, and eight interview questions with full answers.",
+   "years": "",
+   "order": 4.2,
+   "tags": [
+    "service owner",
+    "decision making",
+    "vendor escalation",
+    "exceptions",
+    "handover",
+    "acceptance",
+    "keep or replace",
+    "break-even",
+    "outsourcing",
+    "insourcing",
+    "prioritisation",
+    "single point of failure",
+    "interview questions",
+    "leadership"
+   ],
+   "words": 1682,
+   "text": " Part 2 of the service ownership lifecycle service ownership chapter . Previous service owner year one service, one year . A service owner rarely has the authority to order anybody. The network belongs to another team, the technician to a vendor, and the money to finance. What remains is preparation, clear words and a good memory. The six cases are invented, and the answers are typical practice. 1. The vendor who is always nearly good enough The target is 95% of visits on time. The vendor delivers 93, 94, 92, 94. Each month there is an apology and an explanation. Nothing is bad enough for a scandal. What helps stop discussing the month and show the year . Four misses in a row aren't bad luck, they are the vendor's normal performance. Then ask one question \"What will you change, so that this is different in March?\" A promise to \"pay more attention\" isn't a change. A second technician in the south is one. Write it down, with a date. If March looks the same, use the next step in the contract, and tell the vendor so in advance . And be honest with yourself if 93% has hurt nobody for a year, perhaps the target is wrong and you are paying for it procurement vendor management . 2. The director wants an exception The standard is one type of room. A director wants a different screen, and by Thursday. What helps don't say \"no\", and don't say \"of course\". Say what it costs over its life Then offer the other way \"With the standard you'll have a working room on Thursday. If you need the special one, I need your signature for €13,200 and an end date.\" Surprisingly often, the need was simply \"bigger\". Keep a list of exceptions, each with an owner and an end date. An exception without an end date is a second standard. 3. The project wants to hand over on Friday The project is finished, the party is ordered, and operations will take over on Monday. The restore was never tested, and two of five administrators have been trained. What helps a list that was agreed at the start of the project, so that nobody invents rules at the end. Then there are three answers, and not two Answer When Yes Everything important is there Yes, with a list Gaps are small. Each has a name and a date, and the project keeps the money and the people until they're closed Not yet Something is missing that you'd need in the worst night a restore, access, somebody to call An untested restore belongs to the third row. The sentence is \"I'd like to accept it. Show me one restore, and I'll sign the same day.\" 4. Keep the old one, or replace it? The old platform costs €240,000 a year. A new one costs €300,000 once and then €150,000 a year. After Old New 1 year €240,000 €450,000 2 years €480,000 €600,000 3 years €720,000 €750,000 4 years €960,000 €900,000 5 years €1,200,000 €1,050,000 The saving is €90,000 a year, so the investment returns after 300 ÷ 90 = 3.3 years . Is this good? It depends on a question that isn't in the table how long will we need the service? With a plan for ten years, yes. If the office moves in three, no. Two mistakes are common. The first is to forget the months in which both are running half a year costs €120,000 for the old one, and moves the break even from 3.3 to 4.7 years. The second is to defend the old one with the money already spent. That money is gone in both columns. 5. Only one person knows how it works Everybody goes to Budi invented . Budi hasn't had a real holiday in two years. The service is green, because of Budi. What helps treat it as what it is, a single point of failure , and put it on the risk list risk management . Then take work away before adding \"please document everything\" For two weeks, somebody else takes each request first, with Budi beside them. What Budi explains twice becomes a page. The other person writes it, because they know what was unclear. Then Budi takes a holiday, planned, with the telephone off. It's a disaster recovery test for people. And say in public that sharing the knowledge is the achievement. Whoever is pra"
+  },
+  {
+   "slug": "service-owner-year",
+   "title": "Service owner deep dive 1: one service, one year",
+   "group": "practice",
+   "summary": "Follow an invented meeting-room service with 60 rooms from January to December. What it really costs, how to find the office that suffers behind a green average, what to do when the budget shrinks, and how one retirement is done properly.",
+   "years": "",
+   "order": 4.1,
+   "tags": [
+    "service owner",
+    "service review",
+    "roadmap",
+    "budget",
+    "total cost",
+    "replacement plan",
+    "end of support",
+    "certification",
+    "capacity",
+    "availability",
+    "retirement",
+    "meeting rooms",
+    "handover",
+    "customer satisfaction",
+    "annual cycle"
+   ],
+   "words": 1658,
+   "text": " Part 1 of the service ownership lifecycle service ownership chapter . Next service owner decisions difficult decisions and interview questions . The service ownership lifecycle overview explains the parts promise, cost, partners, plan. This page puts them in motion. The British government's description of the role is a good starting line a service owner is accountable for the quality, performance, benefits and outcomes of a service https //understand digital data roles skills.service.gov.uk/role/service owner/ . Not for the equipment. For what comes out of it. The example is an invented company with 60 meeting rooms in 11 offices . I was responsible for a multimedia service myself era service delivery , but the figures, events and people below are made up, and the methods are typical practice. January what do we actually have? A new owner's first month isn't for improvements. It's for four lists. List The question that finds the truth What we have Walk into five rooms. Does the list agree with the wall? Who pays, and how much Which costs are in somebody else's budget? Who we depend on Which contracts end this year, and who gets the reminder? Who is unhappy Ask the reception desk. They have always known The second list is a surprise in most companies. Here is ours for one year Cost Calculation Per year Support contract 60 rooms × €1,600 €96,000 Replacement 60 rooms × €9,000, every 6 years €90,000 People 1.5 positions × €50,000 €75,000 Licences 60 × €480 €28,800 Spare parts €9,000 Total €298,800 That's €415 a room each month . The line in bold is the one that is usually missing. Nobody pays it this year, so nobody mentions it. After six years all the rooms are old at once, and the service \"suddenly\" needs half a million. A service without a replacement line isn't cheap. It is borrowing. March the office behind the average The promise is rooms usable 99% of office hours . The February report Now the same 38 hours, sorted by office. Twenty six of them belong to one office with five rooms The report was right, and for the people in that office it was wrong. So sort before you average by place, by time of day, by type of room. In the story, all the faults there have one cause. The room controllers lose their network address after the weekly restart of a switch. That's a problem and not 14 incidents itil incident problem change , and it's repaired in an hour by somebody who was never asked. Count something else as well the faults that nobody reports . People who meet a broken screen twice stop calling. They sit around a laptop. A room with no bookings and no tickets isn't a perfect room. tip Three numbers for one page The worst office, next to the average. The number of repeated faults. And the answer to one question, asked in ten meetings each month \"Did it work when you came in?\" June what will bite us next year? Good owners are bored by surprises. Twice a year they put every date on one line Date What ends What must be ready before it 31 March Support contract Decision by September , because a tender takes about six months Next August Certification of the older room devices Replacement plan Next October Office in the harbour closes What happens to its 6 rooms The second line is a real trap. A meeting room device has a certification with an end date, and it depends on the Android version inside, not on the day of purchase. For Teams, Microsoft says that it's committed to supporting its app for two years after the certification ends https //learn.microsoft.com/en us/microsoftteams/devices/certified hardware android , and keeps the right to change that. So a device bought at a discount, late in its life, can be a bad bargain. Ask for the certification date before the price. Work backwards from each date. The day a contract ends isn't the deadline. The deadline is the last day on which you still have a choice. September the budget is 10% smaller €298,800 must lose €29,880. The easy answer is \"10% less of everything\". It's also the wo"
+  },
+  {
    "slug": "service-ownership-lifecycle",
    "title": "Service ownership and the service lifecycle",
    "group": "practice",
@@ -2647,8 +2700,8 @@
     "product owner",
     "service review"
    ],
-   "words": 940,
-   "text": " I have carried several services through their lives private cloud and VDI as an architect, then CCTV, multimedia and office networks as service owner across eleven offices era service delivery . A system owner asks \"is it running?\" A service owner asks \"is it worth what it costs, to the people who depend on it, and will that still be true in three years?\" The page every service needs If this fits on one page and people agree with it, the service has an owner. If nobody can fill it in, it has only administrators. Line Example illustrative For whom, to do what Meeting rooms for all office staff start a video call in under a minute Included Room equipment, remote support, yearly check Not included Events, home equipment Promise Rooms usable 99% of office hours; a broken room answered in 1 hour, fixed in 1 working day Cost Per room per month chargeback finops Depends on Office network, identity, one hardware vendor Main risk Room controllers lose vendor support next year Owner and deputy Two names Promises form a chain An SLA faces the customer, an OLA faces an internal team, and an underpinning contract faces a supplier. Two calculations keep the promise honest. Time adds up. Routing takes 0.5 hours, network diagnosis 2, the vendor's arrival 4, and the repair 1.5. That is 8 hours with nothing left over . An 8 hour SLA will be missed whenever any step is late. Either buy a faster contract or promise next working day. Availability multiplies. A service that needs the network 99.9% , identity 99.9% and a vendor platform 99.5% can reach at best 0.999 × 0.999 × 0.995 = 99.3% , before its own faults. Promising 99.9% on top of those would be a hope, not a commitment sla slo kpi . Check the clock as well. A contract measured in business hours can't support a promise measured round the clock. The lifecycle Two gates deserve strictness. Into live. Operations should be able to refuse. A short acceptance list monitoring in place, a restore tested, known faults written down, support contract active, access documented, and the people on call trained. Projects are measured on delivery dates, so without this gate the unfinished work moves quietly to the night shift. Out of live. Retirement is a project with its own plan 1. Find out who really uses it. Ask the logs, not only the owners. 2. Offer the alternative before announcing the end. 3. Decide what must be kept by law, and move it somewhere readable. 4. Switch off, but don't delete, for a month. Someone always appears. 5. End contracts, licences, certificates, firewall rules, accounts and backups. 6. Report the saving. It pays for the next improvement. The yearly rhythm When What Result Monthly Service review with vendors performance, open risks Actions with names and dates Quarterly Talk with customers about value, not only incidents Changes to the roadmap Every half year Cost, capacity and end of support dates Budget request with reasons Yearly Continue, change or retire? A decision, written down Watch for the watermelon green outside, red inside. Every SLA is met and the users are unhappy. It usually means that the measure is easy rather than important. \"Tickets closed in time\" is a favourite, since a ticket can be closed without the problem being solved. Keep one measure that comes from the users themselves. Service owner or product owner? Service owner Product owner Starts from A running promise A user problem Main tool SLA, contracts, reviews Backlog, experiments Horizon Whole life, including the end Next most valuable change Typical blind spot Improving what nobody needs Forgetting operations and retirement Internal platforms need both. ITIL now describes product and service management together itil4 service management . remember Promise, price, partner, plan What we promise, what it costs, who we depend on, and where it goes next. If you can answer those four without looking them up, you own the service. References AXELOS 2019 . ITIL Foundation, ITIL 4 Edition. TSO. ISBN 978011331607"
+   "words": 959,
+   "text": " This page is the overview. Two deep dives follow service owner year one service, one year and service owner decisions difficult decisions and interview questions . I have carried several services through their lives private cloud and VDI as an architect, then CCTV, multimedia and office networks as service owner across eleven offices era service delivery . A system owner asks \"is it running?\" A service owner asks \"is it worth what it costs, to the people who depend on it, and will that still be true in three years?\" The page every service needs If this fits on one page and people agree with it, the service has an owner. If nobody can fill it in, it has only administrators. Line Example illustrative For whom, to do what Meeting rooms for all office staff start a video call in under a minute Included Room equipment, remote support, yearly check Not included Events, home equipment Promise Rooms usable 99% of office hours; a broken room answered in 1 hour, fixed in 1 working day Cost Per room per month chargeback finops Depends on Office network, identity, one hardware vendor Main risk Room controllers lose vendor support next year Owner and deputy Two names Promises form a chain An SLA faces the customer, an OLA faces an internal team, and an underpinning contract faces a supplier. Two calculations keep the promise honest. Time adds up. Routing takes 0.5 hours, network diagnosis 2, the vendor's arrival 4, and the repair 1.5. That is 8 hours with nothing left over . An 8 hour SLA will be missed whenever any step is late. Either buy a faster contract or promise next working day. Availability multiplies. A service that needs the network 99.9% , identity 99.9% and a vendor platform 99.5% can reach at best 0.999 × 0.999 × 0.995 = 99.3% , before its own faults. Promising 99.9% on top of those would be a hope, not a commitment sla slo kpi . Check the clock as well. A contract measured in business hours can't support a promise measured round the clock. The lifecycle Two gates deserve strictness. Into live. Operations should be able to refuse. A short acceptance list monitoring in place, a restore tested, known faults written down, support contract active, access documented, and the people on call trained. Projects are measured on delivery dates, so without this gate the unfinished work moves quietly to the night shift. Out of live. Retirement is a project with its own plan 1. Find out who really uses it. Ask the logs, not only the owners. 2. Offer the alternative before announcing the end. 3. Decide what must be kept by law, and move it somewhere readable. 4. Switch off, but don't delete, for a month. Someone always appears. 5. End contracts, licences, certificates, firewall rules, accounts and backups. 6. Report the saving. It pays for the next improvement. The yearly rhythm When What Result Monthly Service review with vendors performance, open risks Actions with names and dates Quarterly Talk with customers about value, not only incidents Changes to the roadmap Every half year Cost, capacity and end of support dates Budget request with reasons Yearly Continue, change or retire? A decision, written down Watch for the watermelon green outside, red inside. Every SLA is met and the users are unhappy. It usually means that the measure is easy rather than important. \"Tickets closed in time\" is a favourite, since a ticket can be closed without the problem being solved. Keep one measure that comes from the users themselves. Service owner or product owner? Service owner Product owner Starts from A running promise A user problem Main tool SLA, contracts, reviews Backlog, experiments Horizon Whole life, including the end Next most valuable change Typical blind spot Improving what nobody needs Forgetting operations and retirement Internal platforms need both. ITIL now describes product and service management together itil4 service management . remember Promise, price, partner, plan What we promise, what it costs, who we depend on, and where it go"
   },
   {
    "slug": "sla-slo-kpi",
@@ -2700,7 +2753,7 @@
     "srm",
     "sra"
    ],
-   "words": 1204,
+   "words": 1209,
    "text": " Part 2 of the netapp ontap NetApp chapter . Previous ontap internals how ONTAP works . Next netapp operations operations . SnapMirror needs little explanation once you know snapshots. It takes one, compares it with the previous one, and sends the blocks that differ. The interesting part is everything around it how old the copy really is, what is not copied, and how to come back. My CV confirms recovery sites with NetApp storage for non ERP and ERP systems. It does not say how the data was replicated, so that is a question for me. The text describes general practice. gap Interview the copy of me SnapMirror schedule and RPO for the non ERP platform; did we use SnapVault for backup retention? Was MetroCluster ever considered for the ERP? How did DR tests use SnapMirror FlexClone tests or real breaks? 1. The mechanism 1. Baseline everything is sent once. 2. Updates by schedule, only changed blocks. 3. The destination is read only until you break the relationship. Both sides need one common snapshot . If it is deleted, the whole baseline has to be sent again. At 1 Gbit/s with 70% usable, 87.5 MB per second, a baseline of 50 TB takes 6.6 days . Treat the common snapshot like a house key. The real recovery point \"We replicate every 15 minutes\" does not mean \"we lose at most 15 minutes\". Suppose 40 GB change in each interval. At 87.5 MB per second, the transfer takes 7.6 minutes . If the disaster comes one moment before a transfer finishes, the last complete copy is from the beginning of the previous interval worst case = interval + transfer = 15 + 7.6 ≈ 23 minutes If the change doubles during month end, the transfer takes 15.2 minutes, longer than the interval. From then on, the copy falls further behind with each round. Watch the lag , and never the schedule. The shortest schedule that NetApp supports for asynchronous replication is 5 minutes for normal volumes, 15 for a whole SVM and 30 for FlexGroups. A shorter one may simply be skipped. 2. Mirror, vault or both One engine, several policies Policy The destination keeps For MirrorAllSnapshots The same snapshots as the source Recovery XDPDefault vault Daily and weekly copies, longer than the source Long retention MirrorAndVault , Asynchronous Latest state plus daily and weekly copies Both Sync Each write, but continues if the link fails Almost no loss StrictSync Each write, and stops the source if the link fails No loss, less availability The difference between a mirror and a vault is important on the day when someone deletes a folder. A mirror repeats the deletion of old snapshots. A vault still has last month. 3. Copies without loss Protects Distance limit Application notices SnapMirror Synchronous Chosen volumes Low latency between sites A failover by hand SnapMirror active sync Groups of LUNs, and files from ONTAP 9.19.1 Less than 10 ms round trip Little servers have paths to both sites MetroCluster The whole system Metro distance, dedicated links Little the other site takes over Active sync needs a mediator at a third place. When the sites cannot see each other, both might continue. The mediator gives one of them the casting vote. If you put it in one of the two sites, it dies together with that site and helps nobody. Every synchronous method adds the travel time to each write. With 5 ms round trip, a write that took 0.5 ms takes 5.5. A database that commits one thousand times in sequence needs 5.5 seconds and not half a second. Measure with the application before you promise \"zero\". remember Schedule, transfer, lag Schedule is a wish. Transfer needs time. Lag is the truth. 4. What the storage does not know Databases. A snapshot is like a power cut. Databases survive that, but for a clean restore, a tool such as SnapCenter prepares the database first. Data and logs must be captured at the same moment, by a consistency group, if they are on several volumes. For Oracle, many teams use Data Guard for the database and SnapMirror for the files around it sap ha dr . Settings. Volume"
   },
   {
@@ -3008,7 +3061,7 @@
     "rpo",
     "rto"
    ],
-   "words": 1503,
+   "words": 1508,
    "text": " Part 3 of the vmware vsphere VMware chapter . Previous vsphere design operations design and troubleshooting . Next vmware interview questions and answers . Short version vmware srm . SRM is one of the tools that I worked with. My CV also confirms a 17 hour recovery test with business users project bcp chargeback , but it does not say which tool controlled which part, so that is a question below. The design advice here is general practice. gap Interview the copy of me Array based SnapMirror + SRA or vSphere Replication? How many protection groups and plans? Stretched networks or re IP? What did the first test recovery reveal? 1. The parts Both sites have their own vCenter and SRM. The recovery site must be able to work when the other one is silent. Placeholders are empty entries at the recovery site. They hold the place, folder, network and resource pool of each protected machine. Mappings translate networks, folders and resource pools from one site to the other. Most \"strange\" failures are a missing mapping. Two ways to copy By the array vSphere Replication Unit A whole datastore or a group of them One machine Needs Compatible arrays and the vendor's adapter SRA Only vSphere Smallest data loss Set by the array, down to zero with synchronous copy 1 minute with the enhanced mode, 5 minutes in older ones Fits Large estates, consistent groups Mixed storage, a few machines Watch Everything on the datastore is copied and must be protected New machines need to be added one by one Limits worth knowing For Live Site Recovery, VMware documents a maximum of 5,000 protected machines for a pair, 1,500 machines in one protection group, 500 protection groups, 250 recovery plans and 10 plans running at the same time . The limits count both directions together. A design with one plan for each of 40 applications is legal, but in a real disaster only ten would start at once. 2. Groups follow the storage, plans follow the business A protection group is the smallest thing that can fail over. With array replication, it is all machines on certain datastores. So the placement of machines on datastores decides your recovery options. If payroll and a test server share a datastore, they move together. A recovery plan contains one or more groups. A group may be part of several plans. That gives a useful pattern Plan Contains For ERP ERP group Loss of one system Tier 1 All tier 1 groups Partial disaster Whole site All groups Fire Within a plan, there are five priority groups . Priority 1 must be ready before priority 2 starts. Dependencies order machines inside one priority. \"Ready\" means that VMware Tools answers, within a time limit, and not that the application works. Add a script or a manual stop where the difference matters. 3. A plan calculated in minutes An invented plan for 150 machines, at most 20 starting at the same time and 4 minutes for each start Step Calculation Minutes Storage switched to writable, rescan Measured in tests 15 Priority 1 directory and names, 4 machines 1 round × 4 4 Priority 2 databases, 16 machines 1 round × 4, + 15 for recovery 19 Manual stop administrator confirms databases 10 Priority 3 applications, 70 machines 4 rounds × 4 16 Priority 4 web and interfaces, 60 machines 3 rounds × 4 12 Address changes About 2 extra minutes for each of 7 rounds 14 Checks 30 Total 120 If the target is 4 hours, two hours remain for discovery and decision. The table also shows where improvement is possible. Faster machine starts would save a few minutes. A script that checks the databases would save almost ten. 4. New addresses, or the same ones? Keep addresses stretched network Change addresses Applications Notice nothing May contain old addresses Network team Must stretch or move networks, with a risk of spreading faults Clean separation Names DNS No change Must be updated, and clients forget slowly Partial failover Difficult where is the gateway? Easy SRM can change the address of each machine, or translate a whole subnet by rule, for e"
   },
   {
@@ -3890,6 +3943,10 @@
   },
   {
    "source": "alerting-on-call",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "alerting-on-call",
    "target": "service-ownership-lifecycle"
   },
   {
@@ -4710,6 +4767,14 @@
   },
   {
    "source": "chargeback-finops",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "chargeback-finops",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "chargeback-finops",
    "target": "service-ownership-lifecycle"
   },
   {
@@ -5338,6 +5403,14 @@
   },
   {
    "source": "era-service-delivery",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "era-service-delivery",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "era-service-delivery",
    "target": "service-ownership-lifecycle"
   },
   {
@@ -5547,6 +5620,10 @@
   {
    "source": "itil-incident-problem-change",
    "target": "rac-operations"
+  },
+  {
+   "source": "itil-incident-problem-change",
+   "target": "service-owner-year"
   },
   {
    "source": "itil-incident-problem-change",
@@ -6542,6 +6619,10 @@
   },
   {
    "source": "pm-difficult-situations",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "pm-difficult-situations",
    "target": "service-ownership-lifecycle"
   },
   {
@@ -6563,6 +6644,10 @@
   {
    "source": "pm-money-change",
    "target": "risk-management"
+  },
+  {
+   "source": "pm-money-change",
+   "target": "service-owner-year"
   },
   {
    "source": "pm-money-change",
@@ -6607,6 +6692,14 @@
   {
    "source": "procurement-vendor-management",
    "target": "s3-operations-security"
+  },
+  {
+   "source": "procurement-vendor-management",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "procurement-vendor-management",
+   "target": "service-owner-year"
   },
   {
    "source": "procurement-vendor-management",
@@ -6898,6 +6991,14 @@
   },
   {
    "source": "risk-management",
+   "target": "service-owner-decisions"
+  },
+  {
+   "source": "risk-management",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "risk-management",
    "target": "service-ownership-lifecycle"
   },
   {
@@ -7011,6 +7112,34 @@
   {
    "source": "sap-infrastructure",
    "target": "sparc-to-x86-migration"
+  },
+  {
+   "source": "service-owner-decisions",
+   "target": "service-owner-year"
+  },
+  {
+   "source": "service-owner-decisions",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "service-owner-decisions",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "service-owner-decisions",
+   "target": "stakeholder-management"
+  },
+  {
+   "source": "service-owner-year",
+   "target": "service-ownership-lifecycle"
+  },
+  {
+   "source": "service-owner-year",
+   "target": "sla-slo-kpi"
+  },
+  {
+   "source": "service-owner-year",
+   "target": "stakeholder-management"
   },
   {
    "source": "service-ownership-lifecycle",

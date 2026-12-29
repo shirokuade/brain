@@ -104,5 +104,5 @@ Workflow or agent? | Workflow when the steps are known in advance; agent when th
 - Lewis, P. et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.* [arXiv:2005.11401](https://arxiv.org/abs/2005.11401)
 - MCP blog, *The 2026-07-28 specification*: [blog.modelcontextprotocol.io](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
 - Anthropic (2024), *Introducing the Model Context Protocol*: [anthropic.com](https://www.anthropic.com/news/model-context-protocol)
-- LangGraph documentation: [langchain-ai.github.io](https://langchain-ai.github.io/langgraph/)
+- LangGraph documentation: [docs.langchain.com](https://docs.langchain.com/oss/python/langgraph/overview)
 - Yao, S. et al. (2022). *ReAct: Synergizing Reasoning and Acting in Language Models.* [arXiv:2210.03629](https://arxiv.org/abs/2210.03629)

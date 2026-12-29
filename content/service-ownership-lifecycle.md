@@ -4,8 +4,10 @@ group: practice
 summary: What it means to be accountable for a service rather than a system. The one-page service definition, how promises chain from vendor to customer with real arithmetic, a yearly rhythm, retiring a service without drama, and how the role compares with a product owner.
 order: 4
 tags: service owner, service lifecycle, service catalogue, sla, ola, underpinning contract, kpi, roadmap, retirement, end of life, product owner, service review
-links: era-service-delivery, itil4-service-management, chargeback-finops, project-bcp-chargeback, procurement-vendor-management, sla-slo-kpi, stakeholder-management, risk-management, sre-bridge
+links: service-owner-year, service-owner-decisions, era-service-delivery, itil4-service-management, chargeback-finops, project-bcp-chargeback, procurement-vendor-management, sla-slo-kpi, stakeholder-management, risk-management, sre-bridge
 ---
+
+*This page is the overview. Two deep dives follow: [[service-owner-year|one service, one year]] and [[service-owner-decisions|difficult decisions and interview questions]].*
 
 I have carried several services through their lives: private cloud and VDI as an architect, then **CCTV, multimedia and office networks** as service owner across eleven offices ([[era-service-delivery]]).
 
@@ -95,8 +97,6 @@ Internal platforms need both. ITIL now describes product and service management 
 ::: remember Promise, price, partner, plan
 **What we promise, what it costs, who we depend on, and where it goes next.** If you can answer those four without looking them up, you own the service.
 :::
-
-
 
 ```flashcards
 SLA, OLA, underpinning contract: who does each face? | Customer, internal team, external supplier.

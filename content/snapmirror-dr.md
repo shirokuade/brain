@@ -137,7 +137,7 @@ Why is resync dangerous? | It discards everything written at the destination sin
 
 ## References
 
-- NetApp, *SnapMirror volume replication*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-replication-concept.html)
+- NetApp, *How SnapMirror supports disaster recovery and data transfer*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/concepts/snapmirror-disaster-recovery-data-transfer-concept.html)
 - NetApp, *Default protection policies*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/data-protection/default-protection-policies-concept.html)
 - NetApp KB, *Minimum supported SnapMirror schedules*: [kb.netapp.com](https://kb.netapp.com/onprem/ontap/dp/SnapMirror/What_are_the_minimum_supported_SnapMirror_schedules)
 - NetApp, *SnapMirror active sync prerequisites*: [docs.netapp.com](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html)
